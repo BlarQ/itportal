@@ -1,4 +1,8 @@
-import { getSupabaseAdmin } from './admin';
+import {
+  getSupabaseAdmin,
+  isSupabaseNetworkError,
+  markSupabaseUnreachable,
+} from './admin';
 import { isSupabaseConfigured } from './client';
 import type {
   Department,
@@ -31,21 +35,7 @@ export async function fetchFromSupabase(): Promise<DatabaseSchema | null> {
   if (!supabase) return null;
 
   try {
-    const [
-      { data: departments },
-      { data: categories },
-      { data: personnel },
-      { data: profiles },
-      { data: roles },
-      { data: permissions },
-      { data: tickets },
-      { data: comments },
-      { data: attachments },
-      { data: activityLogs },
-      { data: assignments },
-      { data: notifications },
-      { data: settings },
-    ] = await Promise.all([
+    const results = await Promise.all([
       supabase.from('departments').select('*'),
       supabase.from('ticket_categories').select('*').order('sort_order', { ascending: true }),
       supabase.from('it_personnel').select('*').order('created_at', { ascending: true }),
@@ -60,6 +50,27 @@ export async function fetchFromSupabase(): Promise<DatabaseSchema | null> {
       supabase.from('notifications').select('*').order('created_at', { ascending: false }),
       supabase.from('system_settings').select('*'),
     ]);
+
+    if (results.some((r) => r.error && isSupabaseNetworkError(r.error))) {
+      markSupabaseUnreachable();
+      return null;
+    }
+
+    const [
+      { data: departments },
+      { data: categories },
+      { data: personnel },
+      { data: profiles },
+      { data: roles },
+      { data: permissions },
+      { data: tickets },
+      { data: comments },
+      { data: attachments },
+      { data: activityLogs },
+      { data: assignments },
+      { data: notifications },
+      { data: settings },
+    ] = results;
 
     if (!departments || !categories || !personnel || !tickets) {
       return null;
@@ -82,7 +93,11 @@ export async function fetchFromSupabase(): Promise<DatabaseSchema | null> {
       system_settings: settings || [],
     };
   } catch (err) {
-    console.error('[Supabase DB] Error fetching workspace from Supabase:', err);
+    if (isSupabaseNetworkError(err)) {
+      markSupabaseUnreachable();
+    } else {
+      console.error('[Supabase DB] Error fetching workspace from Supabase:', err);
+    }
     return null;
   }
 }

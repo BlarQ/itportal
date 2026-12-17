@@ -1,6 +1,6 @@
 /*!
  * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.
- * Voluntarily designed for JoeHan Network Marketing LTD under limited internal-use terms.
+ * Built to support the IT team at JoeHan Network Marketing LTD. Not transferable to JoeHan; permitted for internal use by JoeHan only.
  */
 
 import type { TicketPriority, TicketStatus, UserRole } from '@/types';

@@ -1,6 +1,6 @@
 /*!
  * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.
- * Voluntarily designed for JoeHan Network Marketing LTD under limited internal-use terms.
+ * Built to support the IT team at JoeHan Network Marketing LTD. Not transferable to JoeHan; permitted for internal use by JoeHan only.
  */
 
 import type { Metadata } from 'next';
@@ -30,7 +30,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: `${IP_PRODUCT_NAME} — ${IP_BENEFICIARY_LEGAL}`,
-  description: `Enterprise IT Service Desk, Incident Reporting & Registered IT Personnel Portal for ${IP_BENEFICIARY_LEGAL}. Voluntarily designed and developed by ${IP_AUTHOR_WITH_EMAIL}.`,
+  description: `Enterprise IT Service Desk, Incident Reporting & Registered IT Personnel Portal for ${IP_BENEFICIARY_LEGAL}. Designed and built by ${IP_AUTHOR_WITH_EMAIL} to support the IT team at JoeHan (not transferable to JoeHan; permitted for internal use only).`,
   authors: [{ name: IP_AUTHOR_NAME, url: IP_AUTHOR_MAILTO }],
   creator: IP_AUTHOR_WITH_EMAIL,
   other: {

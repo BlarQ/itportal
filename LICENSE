@@ -4,52 +4,55 @@ PROPRIETARY SOFTWARE LICENSE & INTELLECTUAL PROPERTY NOTICE
 Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All Rights Reserved.
 Author Contact: collinsogunlala@gmail.com
 
-1. AUTHORSHIP & VOLUNTARY PROVISION
------------------------------------
+1. AUTHORSHIP & PURPOSE
+-----------------------
 This software product—including its source code, system architecture,
 database schema design, user interface (UI/UX), visual design system,
 workflows, scripts, copy, and documentation (collectively, the "Software")—
-was independently and voluntarily designed and developed by Adedamola
-Ogunlala ("Author" / "Owner") and is made available for the internal
-operational use of JoeHan Network Marketing LTD ("JoeHan").
+was independently designed and built by Adedamola Ogunlala ("Author" /
+"Owner") to support the IT team and internal support operations at JoeHan
+Network Marketing LTD ("JoeHan").
 
-2. EXCLUSIVE INTELLECTUAL PROPERTY OWNERSHIP (NO TRANSFER OF RIGHTS)
---------------------------------------------------------------------
-The voluntary design, development, customization, or deployment of this
-Software for JoeHan DOES NOT constitute:
-  (a) a transfer, assignment, sale, or gift of copyright or any other
-      intellectual property right;
+2. NON-TRANSFERABILITY TO JOEHAN & EXCLUSIVE IP OWNERSHIP
+---------------------------------------------------------
+THIS PRODUCT IS NOT TRANSFERABLE TO JOEHAN NETWORK MARKETING LTD ("JOEHAN"),
+BUT MAY BE USED BY JOEHAN SOLELY UNDER THE LIMITED PERMISSION BELOW.
+
+Designing, building, customizing, deploying, or making this Software
+available to support the team at JoeHan DOES NOT constitute:
+  (a) a transfer, assignment, sale, or gift of ownership, copyright, or any
+      other intellectual property right to JoeHan or any other party;
   (b) a work made for hire or commissioned ownership transfer; or
-  (c) a waiver, dedication to the public domain, or relinquishment of
-      any proprietary or moral rights.
+  (c) a waiver, dedication to the public domain, or relinquishment of any
+      proprietary or moral rights.
 
-All title, copyright, design rights, trade secrets, and other intellectual
-property rights in and to the Software—and any modifications, enhancements,
-or derivative works thereof—remain the sole and exclusive property of
-Adedamola Ogunlala worldwide. No ownership rights are transferred unless
-expressly executed in a separate written Intellectual Property Assignment
-Agreement signed personally by Adedamola Ogunlala.
+All title, ownership, copyright, design rights, trade secrets, and other
+intellectual property rights in and to the Software—and any modifications,
+enhancements, or derivative works thereof—are non-transferable to JoeHan
+and remain the sole and exclusive property of Adedamola Ogunlala worldwide.
+No ownership interest transfers to JoeHan through operational use, hosting,
+deployment, or team adoption of this Software.
 
-3. LIMITED LICENSE FOR INTERNAL OPERATIONAL USE
------------------------------------------------
-Subject to continuous compliance with all terms in this notice, Adedamola
-Ogunlala grants JoeHan Network Marketing LTD a limited, non-exclusive,
-non-transferable, non-sublicensable license to operate the Software solely
-for JoeHan's own internal IT service desk and support operations.
+3. PERMITTED INTERNAL USE BY JOEHAN (LIMITED, NON-TRANSFERABLE LICENSE)
+-----------------------------------------------------------------------
+Subject to continuous compliance with all terms in this notice, JoeHan
+Network Marketing LTD is permitted to use this Software under a limited,
+non-exclusive, non-transferable, non-sublicensable license strictly for
+JoeHan's internal IT service desk and team operations.
 
-This voluntary usage permission is personal to JoeHan Network Marketing LTD
-and may not be assigned, extended to third parties, or exploited
-commercially without the Author's prior written consent. The Author
-reserves the right to audit compliance and to revoke this permission upon
-material breach of these terms (including any unauthorized claim of
-ownership or removal of attribution).
+This right of use is personal to JoeHan Network Marketing LTD, conveys zero
+ownership rights, may not be transferred or assigned to any affiliate or
+third party, and may not be exploited commercially. The Author reserves the
+right to monitor compliance and to revoke this permission of use upon any
+material breach of these terms (including any claim of ownership or removal
+of attribution).
 
 4. STRICT RESTRICTIONS & ANTI-MISAPPROPRIATION
 ----------------------------------------------
 Without the express prior written authorization of Adedamola Ogunlala, no
 person, organization, affiliate, employee, contractor, or third party may:
-  (a) claim authorship, inventorship, ownership, or proprietary rights over
-      the Software, its design, or its underlying source code;
+  (a) claim authorship, inventorship, ownership, transfer of title, or
+      proprietary rights over the Software, its design, or its source code;
   (b) remove, conceal, obscure, alter, or suppress any copyright,
       authorship, attribution, or intellectual property notice displayed in
       the user interface, source files, HTML metadata, HTTP headers, emails,
@@ -64,8 +67,8 @@ person, organization, affiliate, employee, contractor, or third party may:
 ------------------------------
 Adedamola Ogunlala expressly asserts and retains all moral rights in the
 Software, including the perpetual right to be identified as the sole author
-and designer of the Software and the right to object to false attribution
-or derogatory treatment of the work.
+and creator of the Software and the right to object to false attribution or
+derogatory treatment of the work.
 
 6. SEPARATION OF TRADEMARKS & ORGANIZATIONAL DATA
 -------------------------------------------------
@@ -86,9 +89,9 @@ licenses with respect to those third-party components alone.
 
 8. DISCLAIMER
 -------------
-THE SOFTWARE IS PROVIDED VOLUNTARILY "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT.
 
 All rights not expressly granted herein are strictly reserved by:
 Adedamola Ogunlala (Copyright Holder & Original Creator)

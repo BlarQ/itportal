@@ -1,6 +1,7 @@
 /*!
  * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.
- * Voluntarily designed for JoeHan Network Marketing LTD under limited internal-use terms.
+ * Designed and built to support the IT team at JoeHan Network Marketing LTD.
+ * Not transferable to JoeHan; permitted for internal use by JoeHan only.
  */
 
 import type { NextConfig } from "next";
@@ -27,7 +28,7 @@ const nextConfig: NextConfig = {
           {
             key: "X-License-Notice",
             value:
-              "Proprietary - Voluntarily designed for JoeHan internal use only; all IP retained by Adedamola Ogunlala (collinsogunlala@gmail.com). See /legal",
+              "Proprietary - Built by Adedamola Ogunlala (collinsogunlala@gmail.com) to support the JoeHan team; not transferable to JoeHan, permitted for internal use by JoeHan only. See /legal",
           },
         ],
       },

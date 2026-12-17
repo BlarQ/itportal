@@ -1,10 +1,10 @@
 /*!
  * @license Proprietary — All Rights Reserved
  * Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>.
- * Voluntarily designed and developed by Adedamola Ogunlala (collinsogunlala@gmail.com)
- * for the internal operational use of JoeHan Network Marketing LTD. Voluntary provision
- * grants limited internal operational use only and does NOT transfer or assign
- * intellectual property ownership. See /LICENSE and /legal for full terms.
+ * Designed and built by Adedamola Ogunlala (collinsogunlala@gmail.com) to support
+ * the IT team at JoeHan Network Marketing LTD. This product is NOT transferable
+ * to JoeHan, but may be used by JoeHan strictly for internal team operations.
+ * See /LICENSE and /legal for full terms.
  */
 
 export const IP_AUTHOR_NAME = 'Adedamola Ogunlala' as const;
@@ -27,16 +27,16 @@ export function getCopyrightLine(currentYear?: number): string {
   return `© ${getCopyrightYearRange(currentYear)} ${IP_AUTHOR_NAME}. All rights reserved.`;
 }
 
-export function getVoluntaryCreditLine(): string {
-  return `Voluntarily designed for ${IP_BENEFICIARY_SHORT} by ${IP_AUTHOR_WITH_EMAIL}`;
+export function getAuthorCreditLine(): string {
+  return `Built to support the ${IP_BENEFICIARY_SHORT} team by ${IP_AUTHOR_WITH_EMAIL}`;
 }
 
 export function getFullAttributionSentence(currentYear?: number): string {
-  return `${getVoluntaryCreditLine()} · ${getCopyrightLine(currentYear)}`;
+  return `${getAuthorCreditLine()} · ${getCopyrightLine(currentYear)}`;
 }
 
 export const IP_SUMMARY_DECLARATION =
-  `This product was independently and voluntarily designed and developed by ${IP_AUTHOR_WITH_EMAIL} for the internal operational use of ${IP_BENEFICIARY_LEGAL}. All intellectual property rights in the software, source code, architecture, and design remain exclusively with ${IP_AUTHOR_NAME}.` as const;
+  `This product was independently designed and built by ${IP_AUTHOR_WITH_EMAIL} to support the IT team at ${IP_BENEFICIARY_LEGAL}. This product is not transferable to ${IP_BENEFICIARY_SHORT}, but may be used by ${IP_BENEFICIARY_SHORT} strictly for its internal operational needs. All intellectual property rights in the software, source code, architecture, and design remain exclusively with ${IP_AUTHOR_NAME}.` as const;
 
 export const IP_TRADEMARK_SEPARATION =
   `"${IP_BENEFICIARY_SHORT}", "${IP_BENEFICIARY_LEGAL}", its corporate logo, and all operational records submitted through this platform remain the property of ${IP_BENEFICIARY_LEGAL}.` as const;

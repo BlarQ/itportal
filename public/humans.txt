@@ -4,8 +4,8 @@ Contact: collinsogunlala@gmail.com
 Role: Independent Product Designer & Software Architect
 Copyright: Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.
 
-/* PROVISION & LICENSE */
-Provided For: JoeHan Network Marketing LTD (Limited Internal Operational Use)
-Provision Basis: Independently and voluntarily designed and developed by Adedamola Ogunlala for JoeHan.
-IP Notice: Voluntary provision grants limited internal operational use only and does not transfer copyright, authorship, or intellectual property ownership. All rights reserved by Adedamola Ogunlala.
+/* USAGE & NON-TRANSFERABILITY TERMS */
+Permitted User: JoeHan Network Marketing LTD (Limited Internal Operational Use Only)
+Purpose: Independently designed and built by Adedamola Ogunlala to support the IT team at JoeHan.
+IP Notice: This product is NOT transferable to JoeHan, but may be used by JoeHan strictly for internal operational support. All ownership, copyright, authorship, and intellectual property rights remain exclusively with Adedamola Ogunlala.
 Full Notice: /legal

@@ -6,11 +6,11 @@ Enterprise IT Service Desk, Incident Reporting, Ticket Tracking, and Registered 
 
 ## Authorship & Intellectual Property Notice
 
-> **Voluntarily designed and developed by Adedamola Ogunlala ([collinsogunlala@gmail.com](mailto:collinsogunlala@gmail.com)) for JoeHan Network Marketing LTD.**  
+> **Designed and built by Adedamola Ogunlala ([collinsogunlala@gmail.com](mailto:collinsogunlala@gmail.com)) to support the IT team at JoeHan Network Marketing LTD.**  
 > **Copyright © 2026 Adedamola Ogunlala. All rights reserved.**
 
 - **Exclusive Ownership:** All software source code, system architecture, database schema design, user interface (UI/UX), workflows, and documentation are the exclusive intellectual property of **Adedamola Ogunlala** ([collinsogunlala@gmail.com](mailto:collinsogunlala@gmail.com)).
-- **Voluntary Provision — No Transfer of Rights:** This product was independently and voluntarily created for JoeHan's internal operational use under a limited, non-exclusive, non-transferable license. Voluntary provision does **not** constitute an assignment, sale, gift of copyright, or work-made-for-hire transfer. No ownership rights transfer absent a separate written agreement signed by Adedamola Ogunlala.
+- **Not Transferable to JoeHan — Permitted for Internal Use:** This product is **not transferable to JoeHan Network Marketing LTD ("JoeHan")**, but **may be used by JoeHan** solely for its internal IT service desk and team operations under a limited, non-exclusive, non-transferable permission of use. Building and deploying this product to support the team does **not** transfer ownership, assign copyright, or constitute a work-made-for-hire transfer to JoeHan.
 - **Attribution & Restrictions:** Removing or altering copyright/attribution notices, claiming authorship or ownership, or redistributing, reselling, sublicensing, or white-labeling this software without prior written consent from Adedamola Ogunlala is strictly prohibited.
 - **Trademarks & Data:** The "JoeHan" name, corporate logo, and all operational ticket/staff data remain the sole property of **JoeHan Network Marketing LTD**.
 

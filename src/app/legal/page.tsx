@@ -1,6 +1,6 @@
 /*!
  * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.
- * Voluntarily designed for JoeHan Network Marketing LTD under limited internal-use terms.
+ * Built to support the IT team at JoeHan Network Marketing LTD. Not transferable to JoeHan; permitted for internal use by JoeHan only.
  */
 
 import React from 'react';
@@ -31,7 +31,7 @@ import {
 
 export const metadata: Metadata = {
   title: `Intellectual Property & Licensing Notice — ${IP_PRODUCT_NAME}`,
-  description: `Authorship, voluntary provision terms, and exclusive intellectual property notice for ${IP_PRODUCT_NAME}, voluntarily designed and developed by ${IP_AUTHOR_NAME} for ${IP_BENEFICIARY_LEGAL}.`,
+  description: `Authorship, non-transferability terms, permitted internal use, and exclusive intellectual property notice for ${IP_PRODUCT_NAME}, designed and built by ${IP_AUTHOR_NAME} to support the IT team at ${IP_BENEFICIARY_LEGAL}.`,
 };
 
 export default function LegalNoticePage() {
@@ -93,12 +93,16 @@ export default function LegalNoticePage() {
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
               This platform ({IP_PRODUCT_NAME}) was{' '}
               <strong className="text-white">
-                independently and voluntarily designed and developed by {IP_AUTHOR_NAME}
+                independently designed and built by {IP_AUTHOR_NAME}
               </strong>{' '}
-              for the internal operational use of{' '}
-              <strong className="text-white">{IP_BENEFICIARY_LEGAL}</strong> ({IP_BENEFICIARY_SHORT}).
-              All software intellectual property rights remain exclusively reserved by{' '}
-              <strong className="text-white">{IP_AUTHOR_NAME}</strong>.
+              to support the IT team at{' '}
+              <strong className="text-white">{IP_BENEFICIARY_LEGAL}</strong> ({IP_BENEFICIARY_SHORT}).{' '}
+              <strong className="text-white">
+                This product is not transferable to {IP_BENEFICIARY_SHORT}, but may be used by{' '}
+                {IP_BENEFICIARY_SHORT}
+              </strong>{' '}
+              strictly for internal operational needs. All intellectual property rights remain
+              exclusively reserved by <strong className="text-white">{IP_AUTHOR_NAME}</strong>.
             </p>
 
             {/* Quick Summary Grid */}
@@ -124,10 +128,10 @@ export default function LegalNoticePage() {
               </div>
               <div className="rounded-xl bg-white/5 border border-white/10 p-3">
                 <span className="block text-[10px] uppercase tracking-wider text-sky-300 font-semibold">
-                  License Status
+                  Ownership &amp; Transfer Status
                 </span>
                 <span className="mt-1 block font-bold text-white">
-                  Proprietary · All Rights Reserved ({yearRange})
+                  Not Transferable to {IP_BENEFICIARY_SHORT} ({yearRange})
                 </span>
               </div>
             </div>
@@ -143,16 +147,16 @@ export default function LegalNoticePage() {
                 <Award className="w-4 h-4" />
               </div>
               <h2 className="text-sm sm:text-base font-bold text-[#0a192f]">
-                1. Authorship &amp; Voluntary Provision
+                1. Authorship &amp; Purpose
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               This software product—including its source code, system architecture, database schema
               design, user interface (UI/UX), visual design system, workflows, automation logic,
               copy, and technical documentation (collectively, the <strong>&ldquo;Software&rdquo;</strong>)—was
-              independently and voluntarily designed and developed by{' '}
-              <strong>{IP_AUTHOR_NAME}</strong> and made available for the internal IT service desk
-              operations of <strong>{IP_BENEFICIARY_LEGAL}</strong> (&ldquo;{IP_BENEFICIARY_SHORT}&rdquo;).
+              independently designed and built by{' '}
+              <strong>{IP_AUTHOR_NAME}</strong> to support the IT team and internal service desk
+              operations at <strong>{IP_BENEFICIARY_LEGAL}</strong> (&ldquo;{IP_BENEFICIARY_SHORT}&rdquo;).
             </p>
           </section>
 
@@ -163,21 +167,27 @@ export default function LegalNoticePage() {
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <h2 className="text-sm sm:text-base font-bold text-[#0a192f]">
-                2. Exclusive Intellectual Property Ownership (No Transfer of Rights)
+                2. Non-Transferability to {IP_BENEFICIARY_SHORT} &amp; Exclusive Ownership
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              <strong>{copyrightLine}</strong> Full legal and beneficial ownership of all copyright,
-              design rights, trade secrets, and other intellectual property rights in and to the
-              Software remains solely and exclusively with <strong>{IP_AUTHOR_NAME}</strong>.
+              <strong>{copyrightLine}</strong>{' '}
+              <strong>
+                This product is not transferable to {IP_BENEFICIARY_LEGAL} (&ldquo;{IP_BENEFICIARY_SHORT}&rdquo;),
+                but can be used by {IP_BENEFICIARY_SHORT} strictly under the limited usage terms
+                below.
+              </strong>{' '}
+              Full legal and beneficial ownership of all copyright, design rights, trade secrets,
+              and other intellectual property rights in and to the Software remains solely and
+              exclusively with <strong>{IP_AUTHOR_NAME}</strong>.
             </p>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              The voluntary design, development, customization, or deployment of this Software for{' '}
-              {IP_BENEFICIARY_SHORT} does <strong>not</strong> constitute a transfer, assignment,
-              sale, gift of copyright, work-made-for-hire transfer, dedication to the public domain,
-              or waiver of any proprietary or moral rights. No ownership rights are transferred
-              unless expressly executed in a separate written Intellectual Property Assignment
-              Agreement signed personally by {IP_AUTHOR_NAME}.
+              Building, customizing, deploying, or making this Software available to support the
+              team at {IP_BENEFICIARY_SHORT} does <strong>not</strong> transfer ownership, assign
+              copyright, constitute a sale, gift of IP, work-made-for-hire transfer, dedication to
+              the public domain, or waive any proprietary or moral rights. Operational use,
+              hosting, or internal adoption by {IP_BENEFICIARY_SHORT} conveys zero ownership title
+              in the Software.
             </p>
           </section>
 
@@ -188,16 +198,17 @@ export default function LegalNoticePage() {
                 <FileCheck2 className="w-4 h-4" />
               </div>
               <h2 className="text-sm sm:text-base font-bold text-[#0a192f]">
-                3. Limited Voluntary License for Internal Operational Use
+                3. Permitted Internal Use by {IP_BENEFICIARY_SHORT} (Limited, Non-Transferable License)
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Subject to continued compliance with these terms, {IP_AUTHOR_NAME} grants{' '}
-              {IP_BENEFICIARY_LEGAL} a limited, non-exclusive, non-transferable, non-sublicensable
-              license to operate the Software strictly for {IP_BENEFICIARY_SHORT}&rsquo;s internal
-              IT support and incident management operations. This permission is personal to{' '}
-              {IP_BENEFICIARY_LEGAL}, conveys no title to the underlying Software, and may be
-              revoked upon material breach of these terms.
+              Subject to continued compliance with these terms, {IP_BENEFICIARY_LEGAL} is permitted
+              to use this Software under a limited, non-exclusive, non-transferable,
+              non-sublicensable license strictly for {IP_BENEFICIARY_SHORT}&rsquo;s internal IT
+              support and team operations. This permission of use is personal to{' '}
+              {IP_BENEFICIARY_LEGAL}, is not transferable to {IP_BENEFICIARY_SHORT} as an owned
+              asset or to any third party, and may be revoked by {IP_AUTHOR_NAME} upon material
+              breach of these terms.
             </p>
           </section>
 
@@ -320,7 +331,7 @@ export default function LegalNoticePage() {
         {/* Bottom signature bar */}
         <div className="mt-6 text-center text-[11px] text-slate-500 space-y-1">
           <p className="font-semibold text-slate-700">
-            Voluntarily designed for {IP_BENEFICIARY_SHORT} by {IP_AUTHOR_NAME} ·{' '}
+            Built to support the {IP_BENEFICIARY_SHORT} team by {IP_AUTHOR_NAME} ·{' '}
             <a
               href={IP_AUTHOR_MAILTO}
               className="text-[#0284c7] hover:text-[#0f2d59] hover:underline"

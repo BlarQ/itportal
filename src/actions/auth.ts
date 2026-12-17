@@ -1,8 +1,15 @@
 'use server';
 
 import crypto from 'node:crypto';
+import { cookies } from 'next/headers';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { getSupabaseAdmin } from '@/lib/supabase/admin';
+import {
+  getSupabaseAdmin,
+  isSupabaseNetworkError,
+  isSupabaseTemporarilyUnreachable,
+  markSupabaseUnreachable,
+} from '@/lib/supabase/admin';
+import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { ensureStaffAuthUsersExist } from '@/lib/supabase/auth-admin';
 import { requireStaff, getCurrentUser, homeForRole, STAFF_ROLES, type StaffRole } from '@/lib/auth';
 import { loginSchema, requestPasswordResetOtpSchema, verifyOtpAndResetPasswordSchema } from '@/lib/validations';
@@ -13,12 +20,71 @@ import {
   syncPasswordResetOtpUsedToSupabase,
   syncActivityLogInsertToSupabase,
 } from '@/lib/supabase/db';
-import { hashPassword } from '@/lib/security/password';
+import { burnPasswordCheck, hashPassword, verifyPassword } from '@/lib/security/password';
+import {
+  SESSION_COOKIE_NAME,
+  SESSION_REMEMBER_TTL_SECONDS,
+  SESSION_TTL_SECONDS,
+  signSessionToken,
+} from '@/lib/security/session-token';
 import type { PasswordResetOtp, Profile, TicketActivityLog } from '@/types';
 
+async function setLocalSessionCookie(
+  uid: string,
+  role: StaffRole,
+  rememberMe: boolean
+): Promise<void> {
+  const ttlSeconds = rememberMe ? SESSION_REMEMBER_TTL_SECONDS : SESSION_TTL_SECONDS;
+  const token = await signSessionToken(uid, role, ttlSeconds);
+  const cookieStore = await cookies();
+  cookieStore.set(SESSION_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: ttlSeconds,
+  });
+}
+
+async function clearLocalSessionCookie(): Promise<void> {
+  try {
+    const cookieStore = await cookies();
+    cookieStore.delete(SESSION_COOKIE_NAME);
+  } catch {
+    // Ignore cookie errors outside request context
+  }
+}
+
+async function recordLoginAudit(profile: Profile): Promise<void> {
+  const nowIso = new Date().toISOString();
+  const loginLog: TicketActivityLog = {
+    id: generateUuid('act'),
+    ticket_id: 'system-audit',
+    actor_id: profile.id,
+    actor_name: profile.full_name,
+    actor_role: profile.role,
+    action: 'user_login',
+    old_value: null,
+    new_value: 'Active Session',
+    description: `${profile.full_name} (${profile.email}) signed in to the IT dashboard.`,
+    created_at: nowIso,
+  };
+
+  mutateDatabase((db) => {
+    db.ticket_activity_logs.unshift(loginLog);
+    return { ok: true };
+  });
+
+  try {
+    await syncActivityLogInsertToSupabase(loginLog);
+  } catch (err) {
+    console.error('[Auth Action] Failed to sync login audit log:', err);
+  }
+}
+
 /**
- * Signs in a staff member or administrator using Supabase Auth.
- * Authentication, password hashing, and session tokens are 100% managed by the Supabase database.
+ * Signs in a staff member or administrator via Supabase Auth when reachable,
+ * or falls back seamlessly to local database scrypt verification + signed HMAC session cookie.
  */
 export async function loginAction(rawInput: {
   email: string;
@@ -35,115 +101,170 @@ export async function loginAction(rawInput: {
   const password = parsed.data.password;
   const isRememberMe = Boolean(rawInput.rememberMe ?? rawInput.remember_me);
 
-  try {
-    const supabase = await createServerSupabaseClient({ rememberMe: isRememberMe });
-    const admin = getSupabaseAdmin() || supabase;
+  let shouldUseLocalFallback = !isSupabaseConfigured() || isSupabaseTemporarilyUnreachable();
 
-    // Attempt native Supabase Auth sign-in
-    let { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+  // 1. Try native Supabase Auth when configured and reachable
+  if (!shouldUseLocalFallback) {
+    try {
+      const supabase = await createServerSupabaseClient({ rememberMe: isRememberMe });
+      const admin = getSupabaseAdmin() || supabase;
 
-    // If user is not yet created in Supabase Auth, attempt automatic staff provisioning
-    if (error && error.message.includes('Invalid login credentials')) {
-      await ensureStaffAuthUsersExist();
-      const retry = await supabase.auth.signInWithPassword({ email, password });
-      data = retry.data;
-      error = retry.error;
+      let { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error && isSupabaseNetworkError(error)) {
+        markSupabaseUnreachable();
+        shouldUseLocalFallback = true;
+      } else {
+        // If user is not yet created in Supabase Auth, attempt automatic staff provisioning
+        if (error && error.message.includes('Invalid login credentials')) {
+          await ensureStaffAuthUsersExist();
+          const retry = await supabase.auth.signInWithPassword({ email, password });
+          data = retry.data;
+          error = retry.error;
+        }
+
+        if (error && isSupabaseNetworkError(error)) {
+          markSupabaseUnreachable();
+          shouldUseLocalFallback = true;
+        } else if (error || !data.user) {
+          return {
+            ok: false,
+            error: error?.message || 'Invalid official email or password.',
+          };
+        } else {
+          // Fetch authorized staff profile from Supabase profiles table
+          let { data: profile } = await admin
+            .from('profiles')
+            .select('*')
+            .or(`id.eq.${data.user.id},email.eq.${email}`)
+            .maybeSingle();
+
+          // If profile row was not yet created, create it from auth metadata
+          if (!profile) {
+            const meta = data.user.user_metadata || {};
+            const newProfile: Partial<Profile> = {
+              id: data.user.id,
+              email,
+              full_name: meta.full_name || email.split('@')[0],
+              staff_id: meta.staff_id || 'STAFF-001',
+              role: (meta.role as StaffRole) || 'it_support',
+              role_id: `role-${(meta.role as string) || 'it-support'}`,
+              job_title: meta.job_title || 'IT Systems Specialist',
+              phone: meta.phone || null,
+              department_name: meta.department_name || 'IT Operations & Infrastructure',
+              is_active: true,
+            };
+
+            await admin.from('profiles').upsert([newProfile]);
+            profile = newProfile as Profile;
+          }
+
+          if (!STAFF_ROLES.includes(profile.role as StaffRole)) {
+            await supabase.auth.signOut();
+            return {
+              ok: false,
+              error: 'Access restricted to registered IT personnel and administrators.',
+            };
+          }
+
+          if (!profile.is_active) {
+            await supabase.auth.signOut();
+            return {
+              ok: false,
+              error: 'This personnel account is deactivated. Contact the administrator.',
+            };
+          }
+
+          await setLocalSessionCookie(profile.id, profile.role as StaffRole, isRememberMe);
+          await recordLoginAudit(profile as Profile);
+
+          return {
+            ok: true,
+            user: profile as Profile,
+            redirectTo: homeForRole(profile.role),
+          };
+        }
+      }
+    } catch (err: unknown) {
+      if (isSupabaseNetworkError(err)) {
+        markSupabaseUnreachable();
+        shouldUseLocalFallback = true;
+      } else {
+        console.error('[Auth Action] Sign-in exception:', err);
+        return {
+          ok: false,
+          error: 'An error occurred during authentication. Please verify your connection.',
+        };
+      }
     }
+  }
 
-    if (error || !data.user) {
+  // 2. Local database authentication fallback (when Supabase is unconfigured or unreachable)
+  try {
+    const db = readDatabase();
+    const localProfile = db.profiles.find((p) => p.email.toLowerCase() === email);
+
+    if (!localProfile) {
+      burnPasswordCheck(password);
       return {
         ok: false,
-        error: error?.message || 'Invalid official email or password.',
+        error: 'Invalid official email or password.',
       };
     }
 
-    // Fetch authorized staff profile from Supabase profiles table
-    let { data: profile } = await admin
-      .from('profiles')
-      .select('*')
-      .or(`id.eq.${data.user.id},email.eq.${email}`)
-      .maybeSingle();
-
-    // If profile row was not yet created, create it from auth metadata
-    if (!profile) {
-      const meta = data.user.user_metadata || {};
-      const newProfile: Partial<Profile> = {
-        id: data.user.id,
-        email,
-        full_name: meta.full_name || email.split('@')[0],
-        staff_id: meta.staff_id || 'STAFF-001',
-        role: (meta.role as StaffRole) || 'it_support',
-        role_id: `role-${(meta.role as string) || 'it-support'}`,
-        job_title: meta.job_title || 'IT Systems Specialist',
-        phone: meta.phone || null,
-        department_name: meta.department_name || 'IT Operations & Infrastructure',
-        is_active: true,
+    if (!localProfile.password_hash) {
+      return {
+        ok: false,
+        error: 'No password is set for this account yet. Use "Forgot password?" to set one via email OTP.',
       };
-
-      await admin.from('profiles').upsert([newProfile]);
-      profile = newProfile as Profile;
     }
 
-    if (!STAFF_ROLES.includes(profile.role as StaffRole)) {
-      await supabase.auth.signOut();
+    const validPassword = verifyPassword(password, localProfile.password_hash);
+    if (!validPassword) {
+      return {
+        ok: false,
+        error: 'Invalid official email or password.',
+      };
+    }
+
+    if (!STAFF_ROLES.includes(localProfile.role as StaffRole)) {
       return {
         ok: false,
         error: 'Access restricted to registered IT personnel and administrators.',
       };
     }
 
-    if (!profile.is_active) {
-      await supabase.auth.signOut();
+    if (!localProfile.is_active) {
       return {
         ok: false,
         error: 'This personnel account is deactivated. Contact the administrator.',
       };
     }
 
-    const nowIso = new Date().toISOString();
-    const loginLog: TicketActivityLog = {
-      id: generateUuid('act'),
-      ticket_id: 'system-audit',
-      actor_id: profile.id,
-      actor_name: profile.full_name,
-      actor_role: profile.role,
-      action: 'user_login',
-      old_value: null,
-      new_value: 'Active Session',
-      description: `${profile.full_name} (${profile.email}) signed in to the IT dashboard.`,
-      created_at: nowIso,
-    };
-
-    mutateDatabase((db) => {
-      db.ticket_activity_logs.unshift(loginLog);
-      return { ok: true };
-    });
-
-    try {
-      await syncActivityLogInsertToSupabase(loginLog);
-    } catch (err) {
-      console.error('[Auth Action] Failed to sync login audit log:', err);
-    }
+    const cleanProfile: Profile = { ...localProfile };
+    delete (cleanProfile as { password_hash?: string }).password_hash;
+    await setLocalSessionCookie(cleanProfile.id, cleanProfile.role as StaffRole, isRememberMe);
+    await recordLoginAudit(cleanProfile);
 
     return {
       ok: true,
-      user: profile as Profile,
-      redirectTo: homeForRole(profile.role),
+      user: cleanProfile,
+      redirectTo: homeForRole(cleanProfile.role),
     };
-  } catch (err: unknown) {
-    console.error('[Auth Action] Sign-in exception:', err);
+  } catch (err) {
+    console.error('[Auth Action] Local sign-in exception:', err);
     return {
       ok: false,
-      error: 'An error occurred during authentication. Please verify your connection.',
+      error: 'An error occurred during authentication. Please try again.',
     };
   }
 }
 
 /**
- * Signs out the current user session via Supabase Auth.
+ * Signs out the current user session (clears signed local cookie and Supabase session).
  */
 export async function logoutAction(): Promise<{ ok: boolean }> {
   try {
@@ -175,8 +296,12 @@ export async function logoutAction(): Promise<{ ok: boolean }> {
       }
     }
 
-    const supabase = await createServerSupabaseClient();
-    await supabase.auth.signOut();
+    await clearLocalSessionCookie();
+
+    if (isSupabaseConfigured() && !isSupabaseTemporarilyUnreachable()) {
+      const supabase = await createServerSupabaseClient();
+      await supabase.auth.signOut();
+    }
   } catch (err) {
     console.error('[Auth Action] Sign-out exception:', err);
   }
@@ -184,10 +309,8 @@ export async function logoutAction(): Promise<{ ok: boolean }> {
 }
 
 /**
- * Requests a password reset via Supabase Auth email service.
- */
-/**
  * Requests a 6-digit password reset OTP and emails it directly to the user.
+ * Checks Supabase when reachable and falls back to the local personnel database.
  */
 export async function requestPasswordResetOtpAction(rawEmail: string): Promise<{
   ok: boolean;
@@ -203,26 +326,63 @@ export async function requestPasswordResetOtpAction(rawEmail: string): Promise<{
 
   try {
     const admin = getSupabaseAdmin();
-    let recipientName = 'Staff Member';
+    let recipientName: string | null = null;
 
-    // Verify account existence in Supabase
+    // 1. Check Supabase first if configured and reachable
     if (admin) {
-      const { data: profile } = await admin
-        .from('profiles')
-        .select('full_name')
-        .ilike('email', email)
-        .maybeSingle();
+      try {
+        const { data: profile, error: profErr } = await admin
+          .from('profiles')
+          .select('full_name, is_active')
+          .ilike('email', email)
+          .maybeSingle();
 
-      if (profile?.full_name) {
-        recipientName = profile.full_name;
-      } else {
-        const { data: users } = await admin.auth.admin.listUsers();
-        const found = users?.users.find((u) => u.email?.toLowerCase() === email);
-        if (!found) {
-          return { ok: false, error: 'No registered personnel account found with this email address.' };
+        if (profErr && isSupabaseNetworkError(profErr)) {
+          markSupabaseUnreachable();
+        } else if (profile?.full_name) {
+          if (profile.is_active === false) {
+            return { ok: false, error: 'This personnel account is deactivated. Contact the administrator.' };
+          }
+          recipientName = profile.full_name;
+        } else if (!profErr) {
+          const { data: users, error: listErr } = await admin.auth.admin.listUsers();
+          if (listErr && isSupabaseNetworkError(listErr)) {
+            markSupabaseUnreachable();
+          } else {
+            const found = users?.users.find((u) => u.email?.toLowerCase() === email);
+            if (found) {
+              recipientName = found.user_metadata?.full_name || 'Staff Member';
+            }
+          }
         }
-        recipientName = found.user_metadata?.full_name || 'Staff Member';
+      } catch (err) {
+        if (isSupabaseNetworkError(err)) {
+          markSupabaseUnreachable();
+        }
       }
+    }
+
+    // 2. Fall back to local database (profiles + registered it_personnel)
+    if (!recipientName) {
+      const db = readDatabase();
+      const localProfile = db.profiles.find((p) => p.email.toLowerCase() === email);
+      const localPersonnel = db.it_personnel.find((p) => p.email.toLowerCase() === email);
+
+      if (localProfile) {
+        if (!localProfile.is_active) {
+          return { ok: false, error: 'This personnel account is deactivated. Contact the administrator.' };
+        }
+        recipientName = localProfile.full_name;
+      } else if (localPersonnel) {
+        if (localPersonnel.account_status !== 'active') {
+          return { ok: false, error: 'This personnel account is inactive. Contact the administrator.' };
+        }
+        recipientName = localPersonnel.full_name;
+      }
+    }
+
+    if (!recipientName) {
+      return { ok: false, error: 'No registered personnel account found with this email address.' };
     }
 
     // Generate guaranteed 6-digit numeric OTP (100000 to 999999)
@@ -241,20 +401,32 @@ export async function requestPasswordResetOtpAction(rawEmail: string): Promise<{
       created_at: nowIso,
     };
 
-    // Store in Supabase and local DB fallback
-    await syncPasswordResetOtpToSupabase(tokenRecord);
+    // Store in local DB and best-effort sync to Supabase
     mutateDatabase((db) => {
       if (!db.password_reset_tokens) db.password_reset_tokens = [];
       db.password_reset_tokens.push(tokenRecord);
       return { ok: true };
     });
 
+    try {
+      await syncPasswordResetOtpToSupabase(tokenRecord);
+    } catch {
+      // Non-fatal: local OTP store is authoritative fallback
+    }
+
     // Deliver directly to the user's email inbox
-    await sendPasswordResetOtpEmail({
+    const mailRes = await sendPasswordResetOtpEmail({
       to: email,
       name: recipientName,
       otp,
     });
+
+    if (!mailRes.ok) {
+      return {
+        ok: false,
+        error: 'Unable to send the verification code email right now. Please check your mail server connection and try again.',
+      };
+    }
 
     return {
       ok: true,
@@ -267,7 +439,8 @@ export async function requestPasswordResetOtpAction(rawEmail: string): Promise<{
 }
 
 /**
- * Verifies the 6-digit OTP code and updates the password directly in Supabase Auth.
+ * Verifies the 6-digit OTP code and updates the password in both Supabase Auth (when reachable)
+ * and the local database so the user can sign in immediately.
  */
 export async function verifyOtpAndResetPasswordAction(rawInput: {
   email: string;
@@ -289,37 +462,52 @@ export async function verifyOtpAndResetPasswordAction(rawInput: {
     const admin = getSupabaseAdmin();
     let isValid = false;
 
-    // Check token in Supabase
+    // 1. Check token in Supabase when reachable
     if (admin) {
-      const { data: token } = await admin
-        .from('password_reset_tokens')
-        .select('*')
-        .ilike('email', cleanEmail)
-        .eq('used', false)
-        .gt('expires_at', new Date().toISOString())
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      try {
+        const { data: token, error: tokenErr } = await admin
+          .from('password_reset_tokens')
+          .select('*')
+          .ilike('email', cleanEmail)
+          .eq('used', false)
+          .gt('expires_at', new Date().toISOString())
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
 
-      if (token && token.otp_hash === hash) {
-        isValid = true;
-        await syncPasswordResetOtpUsedToSupabase(token.id);
+        if (tokenErr && isSupabaseNetworkError(tokenErr)) {
+          markSupabaseUnreachable();
+        } else if (token && token.otp_hash === hash) {
+          isValid = true;
+          await syncPasswordResetOtpUsedToSupabase(token.id);
+        }
+      } catch (err) {
+        if (isSupabaseNetworkError(err)) {
+          markSupabaseUnreachable();
+        }
       }
     }
 
-    // Local fallback check
+    // 2. Check & persist consumption in local DB
     if (!isValid) {
-      const db = readDatabase();
-      const localToken = db.password_reset_tokens?.find(
-        (t) =>
-          t.email.toLowerCase() === cleanEmail &&
-          !t.used &&
-          new Date(t.expires_at) > new Date() &&
-          t.otp_hash === hash
-      );
-      if (localToken) {
+      const localCheck = mutateDatabase((db) => {
+        const now = new Date();
+        const matchingTokens = (db.password_reset_tokens || []).filter(
+          (t) =>
+            t.email.toLowerCase() === cleanEmail &&
+            !t.used &&
+            new Date(t.expires_at) > now &&
+            t.otp_hash === hash
+        );
+        const latestMatch = matchingTokens[matchingTokens.length - 1];
+        if (!latestMatch) {
+          return { matched: false };
+        }
+        latestMatch.used = true;
+        return { matched: true };
+      });
+      if (localCheck.matched) {
         isValid = true;
-        localToken.used = true;
       }
     }
 
@@ -327,25 +515,60 @@ export async function verifyOtpAndResetPasswordAction(rawInput: {
       return { ok: false, error: 'Invalid or expired 6-digit verification code. Please request a new code.' };
     }
 
-    // Update password in Supabase Auth
-    if (admin) {
-      const { data: users } = await admin.auth.admin.listUsers();
-      const foundUser = users?.users.find((u) => u.email?.toLowerCase() === cleanEmail);
-      if (foundUser) {
-        const { error: adminUpdateError } = await admin.auth.admin.updateUserById(foundUser.id, {
-          password: newPassword,
-        });
-        if (adminUpdateError) {
-          return { ok: false, error: adminUpdateError.message };
+    // 3. Best-effort update password in Supabase Auth if reachable
+    const liveAdmin = getSupabaseAdmin();
+    if (liveAdmin) {
+      try {
+        const { data: users, error: listErr } = await liveAdmin.auth.admin.listUsers();
+        if (listErr && isSupabaseNetworkError(listErr)) {
+          markSupabaseUnreachable();
+        } else {
+          const foundUser = users?.users.find((u) => u.email?.toLowerCase() === cleanEmail);
+          if (foundUser) {
+            const { error: adminUpdateError } = await liveAdmin.auth.admin.updateUserById(foundUser.id, {
+              password: newPassword,
+            });
+            if (adminUpdateError && !isSupabaseNetworkError(adminUpdateError)) {
+              return { ok: false, error: adminUpdateError.message };
+            }
+          }
+        }
+      } catch (err) {
+        if (isSupabaseNetworkError(err)) {
+          markSupabaseUnreachable();
         }
       }
     }
 
-    // Keep password hash updated in local db
+    // 4. Persist password hash in local DB (and ensure profile exists if user is in it_personnel)
+    const newHash = hashPassword(newPassword);
     mutateDatabase((db) => {
       const prof = db.profiles.find((p) => p.email.toLowerCase() === cleanEmail);
       if (prof) {
-        prof.password_hash = hashPassword(newPassword);
+        prof.password_hash = newHash;
+        prof.is_active = true;
+      } else {
+        const itp = db.it_personnel.find((p) => p.email.toLowerCase() === cleanEmail);
+        if (itp) {
+          const newProfileId = itp.profile_id || generateUuid('usr');
+          itp.profile_id = newProfileId;
+          db.profiles.push({
+            id: newProfileId,
+            full_name: itp.full_name,
+            staff_id: itp.staff_id,
+            email: cleanEmail,
+            department_id: 'dept-it',
+            department_name: itp.department_unit || 'IT Support',
+            role_id: 'role-it-support',
+            role: 'it_support',
+            job_title: itp.designation,
+            phone: itp.contact_phone,
+            avatar_url: itp.avatar_url,
+            is_active: itp.account_status === 'active',
+            password_hash: newHash,
+            created_at: new Date().toISOString(),
+          });
+        }
       }
       return { ok: true };
     });
@@ -361,7 +584,7 @@ export async function verifyOtpAndResetPasswordAction(rawInput: {
 }
 
 /**
- * Updates the current staff member's profile details in Supabase database.
+ * Updates the current staff member's profile details in Supabase database (with local store persistence).
  */
 export async function updateOwnProfileAction(input: {
   full_name: string;
@@ -372,42 +595,53 @@ export async function updateOwnProfileAction(input: {
   const auth = await requireStaff();
   if (!auth.ok) return { ok: false, error: auth.error };
 
-  const supabase = await createServerSupabaseClient();
-  const admin = getSupabaseAdmin() || supabase;
+  const updatePayload = {
+    full_name: input.full_name.trim(),
+    job_title: input.job_title.trim(),
+    phone: input.phone.trim() || null,
+    department_id: input.department_id || null,
+    updated_at: new Date().toISOString(),
+  };
 
-  try {
-    const updatePayload = {
-      full_name: input.full_name.trim(),
-      job_title: input.job_title.trim(),
-      phone: input.phone.trim() || null,
-      department_id: input.department_id || null,
-      updated_at: new Date().toISOString(),
-    };
-
-    const { data, error } = await admin
-      .from('profiles')
-      .update(updatePayload)
-      .eq('id', auth.session.profile.id)
-      .select('*')
-      .maybeSingle();
-
-    if (error || !data) {
-      // Fallback to local store mutation
-      return mutateDatabase((db) => {
-        const p = db.profiles.find((x) => x.id === auth.session.profile.id);
-        if (p) {
-          p.full_name = updatePayload.full_name;
-          p.job_title = updatePayload.job_title;
-          p.phone = updatePayload.phone;
-          p.department_id = updatePayload.department_id;
-        }
-        return { ok: true, profile: auth.session.profile };
-      });
+  // Persist to local store
+  const localResult = mutateDatabase((db) => {
+    const p = db.profiles.find((x) => x.id === auth.session.profile.id);
+    if (p) {
+      p.full_name = updatePayload.full_name;
+      p.job_title = updatePayload.job_title;
+      p.phone = updatePayload.phone;
+      p.department_id = updatePayload.department_id;
+      const clean: Profile = { ...p };
+      delete (clean as { password_hash?: string }).password_hash;
+      return { ok: true, profile: clean };
     }
+    return { ok: true, profile: auth.session.profile };
+  });
 
-    return { ok: true, profile: data as Profile };
-  } catch (err) {
-    console.error('[Auth Action] updateOwnProfileAction exception:', err);
-    return { ok: false, error: 'Could not update profile.' };
+  // Best-effort sync to Supabase
+  const admin = getSupabaseAdmin();
+  if (admin) {
+    try {
+      const { data, error } = await admin
+        .from('profiles')
+        .update(updatePayload)
+        .eq('id', auth.session.profile.id)
+        .select('*')
+        .maybeSingle();
+
+      if (error && isSupabaseNetworkError(error)) {
+        markSupabaseUnreachable();
+      } else if (data) {
+        return { ok: true, profile: data as Profile };
+      }
+    } catch (err) {
+      if (isSupabaseNetworkError(err)) {
+        markSupabaseUnreachable();
+      } else {
+        console.error('[Auth Action] updateOwnProfileAction sync exception:', err);
+      }
+    }
   }
+
+  return localResult;
 }

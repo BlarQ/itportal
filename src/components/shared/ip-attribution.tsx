@@ -1,6 +1,6 @@
 /*!
  * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.
- * Voluntarily designed for JoeHan Network Marketing LTD under limited internal-use terms.
+ * Built to support the IT team at JoeHan Network Marketing LTD. Not transferable to JoeHan; permitted for internal use by JoeHan only.
  */
 
 import React from 'react';
@@ -36,7 +36,7 @@ export function IpAttribution({
         )}
       >
         <p className="text-slate-300/90 font-medium">
-          Voluntarily designed for {IP_BENEFICIARY_SHORT} by{' '}
+          Built to support the {IP_BENEFICIARY_SHORT} team by{' '}
           <a
             href={IP_AUTHOR_MAILTO}
             className="text-white font-semibold hover:text-sky-300 transition-colors"
@@ -76,7 +76,7 @@ export function IpAttribution({
       >
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
           <span>
-            Voluntarily designed for {IP_BENEFICIARY_SHORT} by{' '}
+            Built to support the {IP_BENEFICIARY_SHORT} team by{' '}
             <a
               href={IP_AUTHOR_MAILTO}
               className="text-slate-200 font-semibold hover:text-sky-300 transition-colors"
@@ -122,7 +122,7 @@ export function IpAttribution({
     >
       <p className="flex flex-wrap items-center justify-center sm:justify-start gap-x-1.5 gap-y-0.5 text-center sm:text-left">
         <span>
-          Voluntarily designed for {IP_BENEFICIARY_SHORT} by{' '}
+          Built to support the {IP_BENEFICIARY_SHORT} team by{' '}
           <a
             href={IP_AUTHOR_MAILTO}
             className="font-semibold text-slate-700 hover:text-[#0284c7] transition-colors"

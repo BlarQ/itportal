@@ -2,7 +2,7 @@
 
 /*!
  * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.
- * Voluntarily designed for JoeHan Network Marketing LTD under limited internal-use terms.
+ * Built to support the IT team at JoeHan Network Marketing LTD. Not transferable to JoeHan; permitted for internal use by JoeHan only.
  */
 
 import React, { Suspense, useState } from 'react';
@@ -207,7 +207,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen w-screen overflow-y-auto flex flex-col font-sans relative bg-[#07172f]">
+    <div className="min-h-screen lg:h-screen w-full overflow-x-hidden lg:overflow-hidden flex flex-col font-sans relative bg-[#07172f]">
       {/* Top Floating Return Link */}
       <div className="absolute top-4 right-6 z-30">
         <Link
@@ -219,9 +219,9 @@ export default function LoginPage() {
         </Link>
       </div>
 
-      <div className="flex-1 w-full grid grid-cols-1 lg:grid-cols-12 min-h-screen lg:h-full">
+      <div className="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-12">
         {/* Left Side: Deep Blue Brand Side with Building Backdrop & Features */}
-        <div className="lg:col-span-6 relative bg-[#07172f] text-white flex flex-col justify-between p-6 sm:p-10 lg:p-14">
+        <div className="lg:col-span-6 relative overflow-hidden bg-[#07172f] text-white flex flex-col justify-between p-6 sm:p-8 lg:px-12 lg:py-10">
           {/* Architecture Photographic Background */}
           <div
             className="absolute inset-0 bg-cover bg-center pointer-events-none opacity-20 mix-blend-luminosity"
@@ -310,7 +310,7 @@ export default function LoginPage() {
         </div>
 
         {/* Right Side: Clean Light Background with Centered Floating Login Card */}
-        <div className="lg:col-span-6 bg-slate-50 flex items-center justify-center p-6 sm:p-8 relative">
+        <div className="lg:col-span-6 overflow-hidden bg-slate-50 flex items-center justify-center p-6 sm:p-8 relative">
           {/* Subtle background glow */}
           <div className="absolute inset-0 bg-gradient-to-tr from-sky-50/50 via-transparent to-slate-100/50 pointer-events-none" />
 

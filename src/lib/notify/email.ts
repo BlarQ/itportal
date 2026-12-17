@@ -1,6 +1,6 @@
 /*!
  * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.
- * Voluntarily designed for JoeHan Network Marketing LTD under limited internal-use terms.
+ * Built to support the IT team at JoeHan Network Marketing LTD. Not transferable to JoeHan; permitted for internal use by JoeHan only.
  */
 
 import nodemailer, { type Transporter } from 'nodemailer';
@@ -278,7 +278,7 @@ function buildBrandedHtmlEmail(options: {
                 This is an automated system notification. For assistance, visit the IT Support Desk or contact your system administrator.
               </p>
               <p style="margin:0;font-size:10px;color:#64748b;">
-                Voluntarily designed for ${escapeHtml(IP_BENEFICIARY_SHORT)} by ${escapeHtml(IP_AUTHOR_NAME)} (<a href="${escapeHtml(IP_AUTHOR_MAILTO)}" style="color:#0284c7;text-decoration:none;">${escapeHtml(IP_AUTHOR_EMAIL)}</a>) · ${escapeHtml(getCopyrightLine())}
+                Built to support the ${escapeHtml(IP_BENEFICIARY_SHORT)} team by ${escapeHtml(IP_AUTHOR_NAME)} (<a href="${escapeHtml(IP_AUTHOR_MAILTO)}" style="color:#0284c7;text-decoration:none;">${escapeHtml(IP_AUTHOR_EMAIL)}</a>) · ${escapeHtml(getCopyrightLine())}
               </p>
             </td>
           </tr>

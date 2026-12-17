@@ -180,9 +180,12 @@ export default function AdminSystemSettingsPage() {
             </div>
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
               <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Authorized Internal Organization
+                Permitted Internal User
               </span>
               <span className="mt-0.5 block font-bold text-slate-900">{IP_BENEFICIARY_LEGAL}</span>
+              <span className="mt-1 block text-[10px] text-slate-500">
+                Permitted for internal use only · Not transferable to JoeHan
+              </span>
             </div>
           </div>
 

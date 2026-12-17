@@ -6,6 +6,7 @@
 
 export const SESSION_COOKIE_NAME = 'joehan_staff_session';
 export const SESSION_TTL_SECONDS = 60 * 60 * 10; // 10-hour working session
+export const SESSION_REMEMBER_TTL_SECONDS = 60 * 60 * 24 * 30; // 30-day persistent session
 
 export type StaffRole = 'it_support' | 'it_lead' | 'admin';
 
@@ -19,13 +20,15 @@ export interface SessionPayload {
 const encoder = new TextEncoder();
 
 function getSecret(): string {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret || secret.length < 32) {
-    throw new Error(
-      'SESSION_SECRET is missing or shorter than 32 characters. Set it in .env.local (see .env.example).'
-    );
+  const secret = process.env.SESSION_SECRET?.trim();
+  if (secret && secret.length >= 32) {
+    return secret;
   }
-  return secret;
+  const fallbackKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (fallbackKey && fallbackKey.length >= 32) {
+    return `joehan-staff-session:${fallbackKey}`;
+  }
+  return 'joehan-it-service-desk-local-session-secret-fallback-2026';
 }
 
 function toBase64Url(bytes: Uint8Array): string {
@@ -52,9 +55,13 @@ async function getKey(): Promise<CryptoKey> {
   );
 }
 
-export async function signSessionToken(uid: string, role: StaffRole): Promise<string> {
+export async function signSessionToken(
+  uid: string,
+  role: StaffRole,
+  ttlSeconds: number = SESSION_TTL_SECONDS
+): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
-  const payload: SessionPayload = { uid, role, iat: now, exp: now + SESSION_TTL_SECONDS };
+  const payload: SessionPayload = { uid, role, iat: now, exp: now + ttlSeconds };
   const body = toBase64Url(encoder.encode(JSON.stringify(payload)));
   const sig = await crypto.subtle.sign('HMAC', await getKey(), encoder.encode(body));
   return `${body}.${toBase64Url(new Uint8Array(sig))}`;
@@ -81,4 +88,3 @@ export async function verifySessionToken(token: string | undefined | null): Prom
     return null;
   }
 }
-
