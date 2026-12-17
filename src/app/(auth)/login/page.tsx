@@ -1,7 +1,7 @@
 'use client';
 
 /*!
- * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala. All rights reserved.
+ * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.
  * Voluntarily designed for JoeHan Network Marketing LTD under limited internal-use terms.
  */
 

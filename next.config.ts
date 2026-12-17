@@ -1,5 +1,5 @@
 /*!
- * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala. All rights reserved.
+ * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.
  * Voluntarily designed for JoeHan Network Marketing LTD under limited internal-use terms.
  */
 
@@ -18,16 +18,16 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "X-Author",
-            value: "Adedamola Ogunlala",
+            value: "Adedamola Ogunlala <collinsogunlala@gmail.com>",
           },
           {
             key: "X-Copyright",
-            value: "Copyright (c) 2026 Adedamola Ogunlala. All rights reserved.",
+            value: "Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.",
           },
           {
             key: "X-License-Notice",
             value:
-              "Proprietary - Voluntarily designed for JoeHan internal use only; all IP retained by Adedamola Ogunlala. See /legal",
+              "Proprietary - Voluntarily designed for JoeHan internal use only; all IP retained by Adedamola Ogunlala (collinsogunlala@gmail.com). See /legal",
           },
         ],
       },

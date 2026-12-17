@@ -1,7 +1,8 @@
 /* AUTHOR & INTELLECTUAL PROPERTY OWNER */
 Creator & Designer: Adedamola Ogunlala
+Contact: collinsogunlala@gmail.com
 Role: Independent Product Designer & Software Architect
-Copyright: Copyright (c) 2026 Adedamola Ogunlala. All rights reserved.
+Copyright: Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.
 
 /* PROVISION & LICENSE */
 Provided For: JoeHan Network Marketing LTD (Limited Internal Operational Use)

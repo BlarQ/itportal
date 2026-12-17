@@ -1,10 +1,13 @@
 {
   "name": "itportal",
   "version": "0.1.0",
-  "description": "JoeHan IT Service Desk — Voluntarily designed and developed by Adedamola Ogunlala for JoeHan Network Marketing LTD. All intellectual property rights retained exclusively by Adedamola Ogunlala.",
-  "author": "Adedamola Ogunlala",
+  "description": "JoeHan IT Service Desk — Voluntarily designed and developed by Adedamola Ogunlala (collinsogunlala@gmail.com) for JoeHan Network Marketing LTD. All intellectual property rights retained exclusively by Adedamola Ogunlala.",
+  "author": {
+    "name": "Adedamola Ogunlala",
+    "email": "collinsogunlala@gmail.com"
+  },
   "license": "SEE LICENSE IN LICENSE",
-  "copyright": "Copyright (c) 2026 Adedamola Ogunlala. All rights reserved.",
+  "copyright": "Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.",
   "private": true,
   "scripts": {
     "dev": "next dev",

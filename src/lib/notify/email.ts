@@ -1,12 +1,19 @@
 /*!
- * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala. All rights reserved.
+ * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.
  * Voluntarily designed for JoeHan Network Marketing LTD under limited internal-use terms.
  */
 
 import nodemailer, { type Transporter } from 'nodemailer';
 import type { Ticket } from '@/types';
 import { ORGANIZATION_NAME, PORTAL_TITLE } from '@/lib/constants';
-import { getFullAttributionSentence } from '@/lib/ip-notice';
+import {
+  IP_AUTHOR_EMAIL,
+  IP_AUTHOR_MAILTO,
+  IP_AUTHOR_NAME,
+  IP_BENEFICIARY_SHORT,
+  getCopyrightLine,
+  getFullAttributionSentence,
+} from '@/lib/ip-notice';
 
 /**
  * Open-Source Mailing Platform for JoeHan IT Service Desk.
@@ -271,7 +278,7 @@ function buildBrandedHtmlEmail(options: {
                 This is an automated system notification. For assistance, visit the IT Support Desk or contact your system administrator.
               </p>
               <p style="margin:0;font-size:10px;color:#64748b;">
-                ${escapeHtml(getFullAttributionSentence())}
+                Voluntarily designed for ${escapeHtml(IP_BENEFICIARY_SHORT)} by ${escapeHtml(IP_AUTHOR_NAME)} (<a href="${escapeHtml(IP_AUTHOR_MAILTO)}" style="color:#0284c7;text-decoration:none;">${escapeHtml(IP_AUTHOR_EMAIL)}</a>) · ${escapeHtml(getCopyrightLine())}
               </p>
             </td>
           </tr>

@@ -1,5 +1,5 @@
 /*!
- * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala. All rights reserved.
+ * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.
  * Voluntarily designed for JoeHan Network Marketing LTD under limited internal-use terms.
  */
 
@@ -16,8 +16,11 @@ import {
   Award,
   Building2,
   Code2,
+  Mail,
 } from 'lucide-react';
 import {
+  IP_AUTHOR_EMAIL,
+  IP_AUTHOR_MAILTO,
   IP_AUTHOR_NAME,
   IP_BENEFICIARY_LEGAL,
   IP_BENEFICIARY_SHORT,
@@ -105,6 +108,13 @@ export default function LegalNoticePage() {
                   Creator &amp; IP Owner
                 </span>
                 <span className="mt-1 block font-bold text-white">{IP_AUTHOR_NAME}</span>
+                <a
+                  href={IP_AUTHOR_MAILTO}
+                  className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-sky-300 hover:text-sky-200 hover:underline break-all"
+                >
+                  <Mail className="w-3 h-3 shrink-0" />
+                  <span>{IP_AUTHOR_EMAIL}</span>
+                </a>
               </div>
               <div className="rounded-xl bg-white/5 border border-white/10 p-3">
                 <span className="block text-[10px] uppercase tracking-wider text-sky-300 font-semibold">
@@ -280,12 +290,43 @@ export default function LegalNoticePage() {
               by its own respective open-source license.
             </p>
           </section>
+
+          {/* Section 8 */}
+          <section className="p-6 sm:p-7 space-y-3 bg-slate-50/60">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-[#0284c7] flex items-center justify-center shrink-0">
+                <Mail className="w-4 h-4" />
+              </div>
+              <h2 className="text-sm sm:text-base font-bold text-[#0a192f]">
+                8. Author Contact &amp; Licensing Inquiries
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              For product inquiries, customization requests, written permissions, or formal
+              licensing discussions, please contact <strong>{IP_AUTHOR_NAME}</strong> directly:
+            </p>
+            <div>
+              <a
+                href={IP_AUTHOR_MAILTO}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0f2d59] hover:bg-[#163e77] text-white text-xs font-semibold shadow-xs transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 text-sky-300" />
+                <span>{IP_AUTHOR_EMAIL}</span>
+              </a>
+            </div>
+          </section>
         </div>
 
         {/* Bottom signature bar */}
         <div className="mt-6 text-center text-[11px] text-slate-500 space-y-1">
           <p className="font-semibold text-slate-700">
-            Voluntarily designed for {IP_BENEFICIARY_SHORT} by {IP_AUTHOR_NAME}
+            Voluntarily designed for {IP_BENEFICIARY_SHORT} by {IP_AUTHOR_NAME} ·{' '}
+            <a
+              href={IP_AUTHOR_MAILTO}
+              className="text-[#0284c7] hover:text-[#0f2d59] hover:underline"
+            >
+              {IP_AUTHOR_EMAIL}
+            </a>
           </p>
           <p>{copyrightLine} Full license terms also documented in repository LICENSE &amp; NOTICE files.</p>
         </div>

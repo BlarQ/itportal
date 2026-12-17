@@ -2,11 +2,13 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Scale, Sliders } from 'lucide-react';
+import { CheckCircle2, Mail, Scale, Sliders } from 'lucide-react';
 import { PortalShell } from '@/components/layout/portal-shell';
 import { useWorkspace } from '@/components/providers/workspace-provider';
 import { updateSystemSettingAction } from '@/actions/admin';
 import {
+  IP_AUTHOR_EMAIL,
+  IP_AUTHOR_MAILTO,
   IP_AUTHOR_NAME,
   IP_BENEFICIARY_LEGAL,
   IP_LEGAL_PATH,
@@ -168,6 +170,13 @@ export default function AdminSystemSettingsPage() {
                 Author &amp; IP Holder
               </span>
               <span className="mt-0.5 block font-bold text-slate-900">{IP_AUTHOR_NAME}</span>
+              <a
+                href={IP_AUTHOR_MAILTO}
+                className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#0284c7] hover:text-[#0f2d59] hover:underline break-all"
+              >
+                <Mail className="w-3 h-3 shrink-0" />
+                <span>{IP_AUTHOR_EMAIL}</span>
+              </a>
             </div>
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
               <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">

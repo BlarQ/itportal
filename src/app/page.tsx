@@ -1,7 +1,7 @@
 'use client';
 
 /*!
- * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala. All rights reserved.
+ * @license Proprietary — Copyright (c) 2026 Adedamola Ogunlala <collinsogunlala@gmail.com>. All rights reserved.
  * Voluntarily designed for JoeHan Network Marketing LTD under limited internal-use terms.
  */
 
@@ -701,6 +701,9 @@ export default function LandingPage() {
                       Name: <span className="font-bold text-[#0a192f]">Engr. Ebere Emelike</span>
                     </p>
                     <p className="font-semibold text-slate-800">
+                      Position: <span className="font-medium text-slate-700">IT Team Lead</span>
+                    </p>
+                    <p className="font-semibold text-slate-800">
                       Hotline:{' '}
                       <a href="tel:+2348034093347" className="font-mono text-[#0284c7] hover:underline">
                         +234 803 409 3347
@@ -717,6 +720,9 @@ export default function LandingPage() {
                   <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1 text-[11px]">
                     <p className="font-semibold text-slate-800">
                       Name: <span className="font-bold text-[#0a192f]">Adedamola Ogunlala</span>
+                    </p>
+                    <p className="font-semibold text-slate-800">
+                      Position: <span className="font-medium text-slate-700">Application Support Engineer</span>
                     </p>
                     <p className="font-semibold text-slate-800">
                       Hotline:{' '}

@@ -6,10 +6,10 @@ Enterprise IT Service Desk, Incident Reporting, Ticket Tracking, and Registered 
 
 ## Authorship & Intellectual Property Notice
 
-> **Voluntarily designed and developed by Adedamola Ogunlala for JoeHan Network Marketing LTD.**  
+> **Voluntarily designed and developed by Adedamola Ogunlala ([collinsogunlala@gmail.com](mailto:collinsogunlala@gmail.com)) for JoeHan Network Marketing LTD.**  
 > **Copyright © 2026 Adedamola Ogunlala. All rights reserved.**
 
-- **Exclusive Ownership:** All software source code, system architecture, database schema design, user interface (UI/UX), workflows, and documentation are the exclusive intellectual property of **Adedamola Ogunlala**.
+- **Exclusive Ownership:** All software source code, system architecture, database schema design, user interface (UI/UX), workflows, and documentation are the exclusive intellectual property of **Adedamola Ogunlala** ([collinsogunlala@gmail.com](mailto:collinsogunlala@gmail.com)).
 - **Voluntary Provision — No Transfer of Rights:** This product was independently and voluntarily created for JoeHan's internal operational use under a limited, non-exclusive, non-transferable license. Voluntary provision does **not** constitute an assignment, sale, gift of copyright, or work-made-for-hire transfer. No ownership rights transfer absent a separate written agreement signed by Adedamola Ogunlala.
 - **Attribution & Restrictions:** Removing or altering copyright/attribution notices, claiming authorship or ownership, or redistributing, reselling, sublicensing, or white-labeling this software without prior written consent from Adedamola Ogunlala is strictly prohibited.
 - **Trademarks & Data:** The "JoeHan" name, corporate logo, and all operational ticket/staff data remain the sole property of **JoeHan Network Marketing LTD**.
