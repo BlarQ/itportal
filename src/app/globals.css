@@ -1,26 +1,168 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ------------------------------------------------------------------
+   Motion system — entrance, overlay and micro-interaction animations.
+   Entrance animations use `backwards` fill so no transform lingers after
+   they finish (keeps `position: fixed` descendants anchored to the viewport).
+   ------------------------------------------------------------------ */
+@theme {
+  --animate-fade-in: fade-in 0.35s ease-out backwards;
+  --animate-fade-in-up: fade-in-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-fade-in-down: fade-in-down 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-fade-in-left: fade-in-left 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-fade-in-right: fade-in-right 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-scale-in: scale-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-pop: pop-in 0.16s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-grow-x: grow-x 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-float: float 6s ease-in-out infinite;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fade-in-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in-down {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in-left {
+    from { opacity: 0; transform: translateX(-22px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in-right {
+    from { opacity: 0; transform: translateX(22px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.94) translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes grow-x {
+    from { transform: scaleX(0); }
+    to { transform: none; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes row-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 }
 
+:root {
+  --navy-950: #0a101d;
+  --navy-900: #0f172a;
+  --navy-800: #1e293b;
+  --surface-canvas: #f8fafc;
+  --surface-white: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border-subtle: #e2e8f0;
+  --border-faint: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent-green: #15803d;
+  --accent-green-hover: #166534;
+  --accent-green-subtle: #f0fdf4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Smooth interactions for buttons, links and form fields (kept in the base
+   layer so explicit Tailwind transition utilities still take precedence). */
+@layer base {
+  a,
+  button,
+  input,
+  textarea {
+    transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+    transition-duration: 160ms;
+    transition-timing-function: ease;
+  }
+
+  button:not(:disabled):active {
+    scale: 0.97;
+  }
+}
+
+/* Staggered entrance for grids of cards / widgets */
+.stagger-children > * {
+  animation: fade-in-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-children > *:nth-child(2) { animation-delay: 70ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 140ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 210ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 280ms; }
+.stagger-children > *:nth-child(6) { animation-delay: 350ms; }
+.stagger-children > *:nth-child(7) { animation-delay: 420ms; }
+.stagger-children > *:nth-child(8) { animation-delay: 490ms; }
+.stagger-children > *:nth-child(n + 9) { animation-delay: 560ms; }
+
+/* Table rows fade in (opacity only, so row action popovers stay anchored) */
+tbody > tr {
+  animation: row-in 0.35s ease-out backwards;
+}
+tbody > tr:nth-child(2) { animation-delay: 40ms; }
+tbody > tr:nth-child(3) { animation-delay: 80ms; }
+tbody > tr:nth-child(4) { animation-delay: 120ms; }
+tbody > tr:nth-child(5) { animation-delay: 160ms; }
+tbody > tr:nth-child(n + 6) { animation-delay: 200ms; }
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Subtle custom scrollbars for fixed dark sidebar & tables */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #1e293b transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: #1e293b;
+  border-radius: 3px;
 }

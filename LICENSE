@@ -1,0 +1,93 @@
+PROPRIETARY SOFTWARE LICENSE & INTELLECTUAL PROPERTY NOTICE
+===========================================================
+
+Copyright (c) 2026 Adedamola Ogunlala. All Rights Reserved.
+
+1. AUTHORSHIP & VOLUNTARY PROVISION
+-----------------------------------
+This software product—including its source code, system architecture,
+database schema design, user interface (UI/UX), visual design system,
+workflows, scripts, copy, and documentation (collectively, the "Software")—
+was independently and voluntarily designed and developed by Adedamola
+Ogunlala ("Author" / "Owner") and is made available for the internal
+operational use of JoeHan Network Marketing LTD ("JoeHan").
+
+2. EXCLUSIVE INTELLECTUAL PROPERTY OWNERSHIP (NO TRANSFER OF RIGHTS)
+--------------------------------------------------------------------
+The voluntary design, development, customization, or deployment of this
+Software for JoeHan DOES NOT constitute:
+  (a) a transfer, assignment, sale, or gift of copyright or any other
+      intellectual property right;
+  (b) a work made for hire or commissioned ownership transfer; or
+  (c) a waiver, dedication to the public domain, or relinquishment of
+      any proprietary or moral rights.
+
+All title, copyright, design rights, trade secrets, and other intellectual
+property rights in and to the Software—and any modifications, enhancements,
+or derivative works thereof—remain the sole and exclusive property of
+Adedamola Ogunlala worldwide. No ownership rights are transferred unless
+expressly executed in a separate written Intellectual Property Assignment
+Agreement signed personally by Adedamola Ogunlala.
+
+3. LIMITED LICENSE FOR INTERNAL OPERATIONAL USE
+-----------------------------------------------
+Subject to continuous compliance with all terms in this notice, Adedamola
+Ogunlala grants JoeHan Network Marketing LTD a limited, non-exclusive,
+non-transferable, non-sublicensable license to operate the Software solely
+for JoeHan's own internal IT service desk and support operations.
+
+This voluntary usage permission is personal to JoeHan Network Marketing LTD
+and may not be assigned, extended to third parties, or exploited
+commercially without the Author's prior written consent. The Author
+reserves the right to audit compliance and to revoke this permission upon
+material breach of these terms (including any unauthorized claim of
+ownership or removal of attribution).
+
+4. STRICT RESTRICTIONS & ANTI-MISAPPROPRIATION
+----------------------------------------------
+Without the express prior written authorization of Adedamola Ogunlala, no
+person, organization, affiliate, employee, contractor, or third party may:
+  (a) claim authorship, inventorship, ownership, or proprietary rights over
+      the Software, its design, or its underlying source code;
+  (b) remove, conceal, obscure, alter, or suppress any copyright,
+      authorship, attribution, or intellectual property notice displayed in
+      the user interface, source files, HTML metadata, HTTP headers, emails,
+      or repository documentation;
+  (c) copy, reproduce, redistribute, publish, resell, lease, sublicense,
+      white-label, or deploy the Software (in whole or in part) for any
+      other entity or commercial purpose; or
+  (d) fork, decompile, or create derivative products intended to strip,
+      replace, or circumvent the Author's ownership or attribution.
+
+5. RESERVATION OF MORAL RIGHTS
+------------------------------
+Adedamola Ogunlala expressly asserts and retains all moral rights in the
+Software, including the perpetual right to be identified as the sole author
+and designer of the Software and the right to object to false attribution
+or derogatory treatment of the work.
+
+6. SEPARATION OF TRADEMARKS & ORGANIZATIONAL DATA
+-------------------------------------------------
+The names "JoeHan" and "JoeHan Network Marketing LTD", the JoeHan corporate
+logo, and all operational records, tickets, attachments, and employee data
+entered into this platform remain the exclusive property of JoeHan Network
+Marketing LTD. Inclusion of JoeHan's branding in this deployment is solely
+for internal organizational identification and confers no ownership or
+copyright interest in the underlying Software.
+
+7. THIRD-PARTY OPEN-SOURCE COMPONENTS
+-------------------------------------
+This Software incorporates third-party open-source libraries (such as
+Next.js, React, Tailwind CSS, Lucide Icons, Zod, and Nodemailer), each of
+which remains governed by its respective open-source license. Nothing in
+this notice restricts rights granted under those separate third-party
+licenses with respect to those third-party components alone.
+
+8. DISCLAIMER
+-------------
+THE SOFTWARE IS PROVIDED VOLUNTARILY "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT.
+
+All rights not expressly granted herein are strictly reserved by:
+Adedamola Ogunlala (Copyright Holder & Original Creator)
