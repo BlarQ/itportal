@@ -185,7 +185,7 @@ export default function AdminDepartmentsPage() {
             ) : (
               <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
             )}
-            <span className="font-medium">{banner.text}</span>
+            <span className="font-normal">{banner.text}</span>
           </div>
           <button
             type="button"
@@ -209,7 +209,7 @@ export default function AdminDepartmentsPage() {
           </h2>
 
           <div>
-            <label className="block font-medium text-slate-700 mb-1">
+            <label className="block font-normal text-slate-700 mb-1">
               Department Name *
             </label>
             <input
@@ -223,7 +223,7 @@ export default function AdminDepartmentsPage() {
           </div>
 
           <div>
-            <label className="block font-medium text-slate-700 mb-1">
+            <label className="block font-normal text-slate-700 mb-1">
               Short Code *
             </label>
             <input
@@ -238,7 +238,7 @@ export default function AdminDepartmentsPage() {
           </div>
 
           <div>
-            <label className="block font-medium text-slate-700 mb-1">
+            <label className="block font-normal text-slate-700 mb-1">
               Description
             </label>
             <textarea
@@ -285,14 +285,14 @@ export default function AdminDepartmentsPage() {
                       <span className="font-semibold text-slate-900 text-sm">
                         {dept.name}
                       </span>
-                      <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 font-semibold">
+                      <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 font-semibold">
                         {dept.code}
                       </span>
                     </div>
                     {dept.description && (
                       <p className="text-slate-500">{dept.description}</p>
                     )}
-                    <div className="text-[11px] font-mono text-slate-400">
+                    <div className="text-xs font-mono text-slate-400">
                       {deptTicketCount} ticket(s) submitted by this department
                     </div>
                   </div>
@@ -304,7 +304,7 @@ export default function AdminDepartmentsPage() {
                         await toggleDepartmentStatusAction(dept.id);
                         await refreshWorkspace();
                       }}
-                      className={`px-3 py-1 rounded border text-[11px] font-semibold transition-colors ${dept.is_active
+                      className={`px-3 py-1 rounded border text-xs font-semibold transition-colors ${dept.is_active
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
                           : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
                         }`}
@@ -346,7 +346,7 @@ export default function AdminDepartmentsPage() {
           <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
               <div>
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-semibold text-slate-900">
                   Edit Department — {editingDept.name}
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -453,7 +453,7 @@ export default function AdminDepartmentsPage() {
                 <Trash2 className="w-5 h-5 text-red-600" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-semibold text-slate-900">
                   Delete Department?
                 </h3>
                 <p className="text-xs text-slate-500">

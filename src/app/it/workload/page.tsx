@@ -20,7 +20,7 @@ export default function TeamWorkloadOverviewPage() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <th className="py-3.5 px-5">IT Specialist</th>
                 <th className="py-3.5 px-4">Unit & Specialisation</th>
                 <th className="py-3.5 px-4">Status</th>
@@ -50,14 +50,14 @@ export default function TeamWorkloadOverviewPage() {
                   <tr key={person.id} className="hover:bg-slate-50/70">
                     <td className="py-4 px-5">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-[#0b1220] text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#0b1220] text-emerald-300 font-semibold text-xs flex items-center justify-center shrink-0">
                           {getInitials(person.full_name)}
                         </div>
                         <div>
                           <div className="font-semibold text-slate-900">
                             {person.full_name}
                           </div>
-                          <div className="text-[11px] font-mono text-slate-400">
+                          <div className="text-xs font-mono text-slate-400">
                             {person.staff_id} · {person.designation}
                           </div>
                         </div>
@@ -65,10 +65,10 @@ export default function TeamWorkloadOverviewPage() {
                     </td>
 
                     <td className="py-4 px-4">
-                      <div className="font-medium text-slate-800">
+                      <div className="font-normal text-slate-800">
                         {person.department_unit}
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs text-slate-500">
                         {person.specialisation}
                       </div>
                     </td>
@@ -98,7 +98,7 @@ export default function TeamWorkloadOverviewPage() {
                     <td className="py-4 px-5 text-right">
                       <Link
                         href="/it/assigned"
-                        className="px-3 py-1.5 rounded border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700"
+                        className="px-3 py-1.5 rounded border border-slate-200 bg-white hover:bg-slate-50 text-xs font-normal text-slate-700"
                       >
                         Inspect Queue
                       </Link>

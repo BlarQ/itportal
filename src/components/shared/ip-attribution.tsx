@@ -31,11 +31,11 @@ export function IpAttribution({
     return (
       <div
         className={cn(
-          'px-4 py-3.5 border-t border-white/10 bg-[#051124]/60 text-[10px] leading-relaxed text-slate-400',
+          'px-4 py-3.5 border-t border-white/10 bg-[#051124]/60 text-xs leading-relaxed text-slate-400',
           className
         )}
       >
-        <p className="text-slate-300/90 font-medium">
+        <p className="text-slate-300/90 font-normal">
           Built to support the {IP_BENEFICIARY_SHORT} team by{' '}
           <a
             href={IP_AUTHOR_MAILTO}
@@ -47,17 +47,17 @@ export function IpAttribution({
         </p>
         <a
           href={IP_AUTHOR_MAILTO}
-          className="mt-1 inline-flex items-center gap-1 text-[10px] text-sky-400/90 hover:text-sky-300 transition-colors break-all"
+          className="mt-1 inline-flex items-center gap-1 text-xs text-sky-400/90 hover:text-sky-300 transition-colors break-all"
         >
           <Mail className="w-2.5 h-2.5 shrink-0" />
           <span>{IP_AUTHOR_EMAIL}</span>
         </a>
-        <div className="mt-1 flex items-center justify-between gap-2 text-[10px] text-slate-400">
+        <div className="mt-1 flex items-center justify-between gap-2 text-xs text-slate-400">
           <span className="truncate">{copyrightLine}</span>
         </div>
         <Link
           href={IP_LEGAL_PATH}
-          className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold text-sky-400 hover:text-sky-300 transition-colors"
+          className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-sky-400 hover:text-sky-300 transition-colors"
         >
           <Shield className="w-3 h-3 shrink-0" />
           <span>IP &amp; License Notice</span>
@@ -70,7 +70,7 @@ export function IpAttribution({
     return (
       <div
         className={cn(
-          'text-[10px] sm:text-[11px] leading-relaxed text-slate-400 space-y-0.5',
+          'text-xs leading-relaxed text-slate-400 space-y-0.5',
           className
         )}
       >
@@ -103,7 +103,7 @@ export function IpAttribution({
           </span>
           <Link
             href={IP_LEGAL_PATH}
-            className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 font-medium underline-offset-2 hover:underline transition-colors"
+            className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 font-normal underline-offset-2 hover:underline transition-colors"
           >
             <Shield className="w-2.5 h-2.5 shrink-0" />
             <span>IP &amp; License Notice</span>
@@ -116,7 +116,7 @@ export function IpAttribution({
   return (
     <footer
       className={cn(
-        'text-[11px] text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-4',
+        'text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-4',
         className
       )}
     >
@@ -136,7 +136,7 @@ export function IpAttribution({
         </span>
         <a
           href={IP_AUTHOR_MAILTO}
-          className="inline-flex items-center gap-1 font-medium text-[#0284c7] hover:text-[#0f2d59] hover:underline underline-offset-2 transition-colors"
+          className="inline-flex items-center gap-1 font-normal text-[#0284c7] hover:text-[#0f2d59] hover:underline underline-offset-2 transition-colors"
         >
           <Mail className="w-3 h-3 shrink-0" />
           <span>{IP_AUTHOR_EMAIL}</span>

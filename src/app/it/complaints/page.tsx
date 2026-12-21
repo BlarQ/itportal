@@ -29,7 +29,7 @@ export default function PersonnelReferencedTicketsPage() {
           <button
             type="button"
             onClick={() => setFilterMode('all_referenced')}
-            className={`px-3 py-1.5 rounded font-medium transition-colors ${
+            className={`px-3 py-1.5 rounded font-normal transition-colors ${
               filterMode === 'all_referenced'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900'
@@ -40,7 +40,7 @@ export default function PersonnelReferencedTicketsPage() {
           <button
             type="button"
             onClick={() => setFilterMode('complaints_only')}
-            className={`px-3 py-1.5 rounded font-medium transition-colors ${
+            className={`px-3 py-1.5 rounded font-normal transition-colors ${
               filterMode === 'complaints_only'
                 ? 'bg-amber-700 text-white'
                 : 'text-slate-600 hover:text-slate-900'

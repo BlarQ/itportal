@@ -259,8 +259,8 @@ export default function LandingPage() {
             className="h-8 w-auto object-contain"
             priority
           />
-          <span className="text-slate-300 font-light text-lg">|</span>
-          <span className="text-xs sm:text-sm font-bold text-[#0f2d59] tracking-tight">
+          <span className="text-slate-300 font-normal text-sm">|</span>
+          <span className="text-sm font-semibold text-[#0f2d59] tracking-tight">
             IT Support Desk
           </span>
         </Link>
@@ -312,14 +312,14 @@ export default function LandingPage() {
         {/* Left Side: Headline & 3 Features */}
         <div className="lg:col-span-6 space-y-4 lg:space-y-5 flex flex-col justify-center">
           <div>
-            <span className="block text-[11px] font-bold tracking-[0.2em] text-[#0284c7] uppercase">
+            <span className="block text-xs font-semibold tracking-[0.2em] text-[#0284c7] uppercase">
               JoeHan IT SERVICE DESK
             </span>
-            <h1 className="mt-1.5 text-2xl sm:text-3xl xl:text-4xl font-extrabold tracking-tight text-[#0a192f] leading-[1.15]">
+            <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#0a192f] leading-[1.15]">
               Log an Issue <br />
               or Service Request
             </h1>
-            <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md">
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed max-w-md">
               Report IT-related issues, system faults or service requests to the IT Team for prompt attention and resolution.
             </p>
           </div>
@@ -330,8 +330,8 @@ export default function LandingPage() {
               <div className="w-7 h-7 flex items-center justify-center text-[#0284c7]">
                 <Zap className="w-5 h-5" strokeWidth={2.2} />
               </div>
-              <h4 className="text-xs font-bold text-[#0a192f]">Quick & Simple</h4>
-              <p className="text-[10px] text-slate-500 leading-tight">
+              <h4 className="text-xs font-semibold text-[#0a192f]">Quick & Simple</h4>
+              <p className="text-xs text-slate-500 leading-tight">
                 Submit a log in minutes without any login required
               </p>
             </div>
@@ -340,8 +340,8 @@ export default function LandingPage() {
               <div className="w-7 h-7 flex items-center justify-center text-[#0284c7]">
                 <Layers className="w-5 h-5" strokeWidth={2.2} />
               </div>
-              <h4 className="text-xs font-bold text-[#0a192f]">Attach Evidence</h4>
-              <p className="text-[10px] text-slate-500 leading-tight">
+              <h4 className="text-xs font-semibold text-[#0a192f]">Attach Evidence</h4>
+              <p className="text-xs text-slate-500 leading-tight">
                 Upload a screenshot or document of the issue
               </p>
             </div>
@@ -350,8 +350,8 @@ export default function LandingPage() {
               <div className="w-7 h-7 flex items-center justify-center text-[#0284c7]">
                 <Clock className="w-5 h-5" strokeWidth={2.2} />
               </div>
-              <h4 className="text-xs font-bold text-[#0a192f]">Get Resolution</h4>
-              <p className="text-[10px] text-slate-500 leading-tight">
+              <h4 className="text-xs font-semibold text-[#0a192f]">Get Resolution</h4>
+              <p className="text-xs text-slate-500 leading-tight">
                 Your log will be reviewed and treated by the IT Team
               </p>
             </div>
@@ -371,20 +371,20 @@ export default function LandingPage() {
                       <BadgeCheck className="w-7 h-7" />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-[#0a192f]">
+                      <h3 className="text-sm font-semibold text-[#0a192f]">
                         Log Submitted Successfully
                       </h3>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
+                      <p className="text-xs text-slate-500 mt-0.5">
                         Your issue report has been received by JoeHan IT Service Desk.
                       </p>
                     </div>
 
                     <div className="p-3 rounded-xl bg-[#0f2d59] text-white flex items-center justify-between gap-3">
                       <div className="text-left">
-                        <span className="block text-[9px] uppercase font-mono tracking-wider text-sky-300 font-semibold">
+                        <span className="block text-xs uppercase font-mono tracking-wider text-sky-300 font-semibold">
                           Reference ID
                         </span>
-                        <span className="text-base font-mono font-bold tracking-tight">
+                        <span className="text-sm font-mono font-semibold tracking-tight">
                           {receipt.reference}
                         </span>
                       </div>
@@ -402,16 +402,16 @@ export default function LandingPage() {
                       <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs flex items-center gap-2 text-left">
                         <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                         <div>
-                          <span className="block text-[10px] text-emerald-600 font-medium">Assigned IT Specialist:</span>
-                          <span className="font-bold text-xs">{receipt.referenced_personnel_name}</span>
+                          <span className="block text-xs text-emerald-600 font-normal">Assigned IT Specialist:</span>
+                          <span className="font-semibold text-xs">{receipt.referenced_personnel_name}</span>
                         </div>
                       </div>
                     ) : (
                       <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs flex items-center gap-2 text-left">
                         <Users className="w-4 h-4 text-slate-500 shrink-0" />
                         <div>
-                          <span className="block text-[10px] text-slate-400 font-medium">Routing:</span>
-                          <span className="font-bold text-xs">General IT Support Queue</span>
+                          <span className="block text-xs text-slate-400 font-normal">Routing:</span>
+                          <span className="font-semibold text-xs">General IT Support Queue</span>
                         </div>
                       </div>
                     )}
@@ -438,17 +438,17 @@ export default function LandingPage() {
                         <FileText className="w-4 h-4" strokeWidth={2} />
                       </div>
                       <div>
-                        <h2 className="text-sm sm:text-base font-bold text-[#0a192f] tracking-tight">
+                        <h2 className="text-sm font-semibold text-[#0a192f] tracking-tight">
                           Log an Issue
                         </h2>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-xs text-slate-500">
                           Provide the details of the issue you are experiencing.
                         </p>
                       </div>
                     </div>
 
                     {globalError && (
-                      <div className="mb-2.5 p-2 rounded-lg bg-red-50 border border-red-200 text-red-800 text-[11px] flex items-center gap-1.5">
+                      <div className="mb-2.5 p-2 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-1.5">
                         <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-600" />
                         <span>{globalError}</span>
                       </div>
@@ -458,7 +458,7 @@ export default function LandingPage() {
                       {/* Row 1: Full Name & Official Email */}
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                          <label className="block text-xs font-semibold text-slate-700 mb-0.5">
                             Full Name <span className="text-red-500">*</span>
                           </label>
                           <div className="relative">
@@ -469,16 +469,16 @@ export default function LandingPage() {
                               value={fullName}
                               onChange={(e) => setFullName(e.target.value)}
                               placeholder="Enter your full name"
-                              className="w-full h-9 pl-8 pr-2 rounded-md border border-slate-200 text-[11px] text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none"
+                              className="w-full h-9 pl-8 pr-2 rounded-md border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none"
                             />
                           </div>
                           {errors.full_name && (
-                            <p className="mt-0.5 text-[10px] text-red-500 font-medium">{errors.full_name}</p>
+                            <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.full_name}</p>
                           )}
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                          <label className="block text-xs font-semibold text-slate-700 mb-0.5">
                             Official Email <span className="text-red-500">*</span>
                           </label>
                           <div className="relative">
@@ -489,18 +489,18 @@ export default function LandingPage() {
                               value={email}
                               onChange={(e) => setEmail(e.target.value)}
                               placeholder="e.g. name@joehan.com"
-                              className="w-full h-9 pl-8 pr-2 rounded-md border border-slate-200 text-[11px] text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none"
+                              className="w-full h-9 pl-8 pr-2 rounded-md border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none"
                             />
                           </div>
                           {errors.email && (
-                            <p className="mt-0.5 text-[10px] text-red-500 font-medium">{errors.email}</p>
+                            <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.email}</p>
                           )}
                         </div>
                       </div>
 
                       {/* Row 2: Log Title */}
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                        <label className="block text-xs font-semibold text-slate-700 mb-0.5">
                           Log Title <span className="text-red-500">*</span>
                         </label>
                         <div className="relative">
@@ -511,17 +511,17 @@ export default function LandingPage() {
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             placeholder="Brief title of the issue"
-                            className="w-full h-9 pl-8 pr-2 rounded-md border border-slate-200 text-[11px] text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none"
+                            className="w-full h-9 pl-8 pr-2 rounded-md border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none"
                           />
                         </div>
                         {errors.title && (
-                          <p className="mt-0.5 text-[10px] text-red-500 font-medium">{errors.title}</p>
+                          <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.title}</p>
                         )}
                       </div>
 
                       {/* Row 3: Issue Description */}
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                        <label className="block text-xs font-semibold text-slate-700 mb-0.5">
                           Issue Description <span className="text-red-500">*</span>
                         </label>
                         <div className="relative">
@@ -533,20 +533,20 @@ export default function LandingPage() {
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="Describe the issue in detail (what happened, when, and any error message if available)"
-                            className="w-full pl-8 pr-2 py-2 rounded-md border border-slate-200 text-[11px] text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none resize-none"
+                            className="w-full pl-8 pr-2 py-2 rounded-md border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none resize-none"
                           />
                         </div>
                         {errors.description && (
-                          <p className="mt-0.5 text-[10px] text-red-500 font-medium">{errors.description}</p>
+                          <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.description}</p>
                         )}
-                        <div className="text-right text-[9px] text-slate-400 mt-0.5">
+                        <div className="text-right text-xs text-slate-400 mt-0.5">
                           {description.length}/500
                         </div>
                       </div>
 
                       {/* Row 4: Attach Image (optional) */}
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
                           Attach Image (optional)
                         </label>
                         <div
@@ -570,10 +570,10 @@ export default function LandingPage() {
                             className="hidden"
                           />
                           <UploadCloud className="w-4 h-4 text-[#0284c7] mb-0.5" />
-                          <p className="text-[11px] font-medium text-slate-700">
+                          <p className="text-xs font-normal text-slate-700">
                             Click to upload or drag and drop
                           </p>
-                          <p className="text-[9px] text-slate-400">
+                          <p className="text-xs text-slate-400">
                             PNG, JPG or JPEG (Max. 10MB)
                           </p>
                         </div>
@@ -582,7 +582,7 @@ export default function LandingPage() {
                         {attachments.length > 0 && (
                           <div className="mt-1.5 space-y-1">
                             {attachments.map((f, i) => (
-                              <div key={i} className="flex items-center justify-between text-[10px] px-2 py-1 bg-slate-50 border border-slate-200 rounded">
+                              <div key={i} className="flex items-center justify-between text-xs px-2 py-1 bg-slate-50 border border-slate-200 rounded">
                                 <span className="truncate max-w-[220px] text-slate-700">{f.name}</span>
                                 <button type="button" onClick={() => removeFile(i)} className="text-slate-400 hover:text-red-600">
                                   <X className="w-3 h-3" />
@@ -625,14 +625,14 @@ export default function LandingPage() {
                     <Clock className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-[#0a192f]">Track Your Log</h3>
-                    <p className="text-[11px] text-slate-500">Check resolution progress.</p>
+                    <h3 className="text-sm font-semibold text-[#0a192f]">Track Your Log</h3>
+                    <p className="text-xs text-slate-500">Check resolution progress.</p>
                   </div>
                 </div>
 
                 <form onSubmit={handleTrackSubmit} className="space-y-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-0.5">
                       Ticket Reference ID
                     </label>
                     <input
@@ -646,7 +646,7 @@ export default function LandingPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-0.5">
                       Official Email or Staff ID
                     </label>
                     <input
@@ -660,7 +660,7 @@ export default function LandingPage() {
                   </div>
 
                   {trackError && (
-                    <div className="p-2 rounded bg-red-50 text-red-800 text-[11px]">
+                    <div className="p-2 rounded bg-red-50 text-red-800 text-xs">
                       {trackError}
                     </div>
                   )}
@@ -677,8 +677,8 @@ export default function LandingPage() {
                 {trackResult && (
                   <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
                     <div className="flex justify-between items-center">
-                      <span className="font-mono font-bold text-slate-900">{trackResult.reference}</span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800 uppercase">
+                      <span className="font-mono font-semibold text-slate-900">{trackResult.reference}</span>
+                      <span className="px-2 py-0.5 rounded text-xs font-semibold bg-sky-100 text-sky-800 uppercase">
                         {trackResult.status}
                       </span>
                     </div>
@@ -691,17 +691,17 @@ export default function LandingPage() {
             {/* TAB 3: HELP */}
             {activeTab === 'help' && (
               <div className="space-y-3 py-1 text-xs">
-                <h3 className="text-sm font-bold text-[#0a192f]">IT Support Help Desk</h3>
-                <p className="text-slate-600 text-[11px]">
+                <h3 className="text-sm font-semibold text-[#0a192f]">IT Support Help Desk</h3>
+                <p className="text-slate-600 text-xs">
                   For urgent network or server emergencies, contact central IT:
                 </p>
                 <div className="space-y-2.5">
-                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1 text-[11px]">
+                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1 text-xs">
                     <p className="font-semibold text-slate-800">
-                      Name: <span className="font-bold text-[#0a192f]">Engr. Ebere Emelike</span>
+                      Name: <span className="font-semibold text-[#0a192f]">Engr. Ebere Emelike</span>
                     </p>
                     <p className="font-semibold text-slate-800">
-                      Position: <span className="font-medium text-slate-700">IT Team Lead</span>
+                      Position: <span className="font-normal text-slate-700">IT Team Lead</span>
                     </p>
                     <p className="font-semibold text-slate-800">
                       Hotline:{' '}
@@ -717,12 +717,12 @@ export default function LandingPage() {
                     </p>
                   </div>
 
-                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1 text-[11px]">
+                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1 text-xs">
                     <p className="font-semibold text-slate-800">
-                      Name: <span className="font-bold text-[#0a192f]">Adedamola Ogunlala</span>
+                      Name: <span className="font-semibold text-[#0a192f]">Adedamola Ogunlala</span>
                     </p>
                     <p className="font-semibold text-slate-800">
-                      Position: <span className="font-medium text-slate-700">Application Support Engineer</span>
+                      Position: <span className="font-normal text-slate-700">Application Support Engineer</span>
                     </p>
                     <p className="font-semibold text-slate-800">
                       Hotline:{' '}
@@ -766,7 +766,7 @@ export default function LandingPage() {
                   <UserCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-[#0a192f] tracking-tight">
+                  <h3 className="text-sm font-semibold text-[#0a192f] tracking-tight">
                     Assign to IT Personnel
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -803,14 +803,14 @@ export default function LandingPage() {
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900">
+                      <span className="text-xs font-semibold text-slate-900">
                         General IT Support Queue
                       </span>
-                      <span className="text-[10px] font-semibold text-sky-700 bg-sky-100/80 px-1.5 py-0.5 rounded">
+                      <span className="text-xs font-semibold text-sky-700 bg-sky-100/80 px-1.5 py-0.5 rounded">
                         Auto-triage
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                    <p className="text-xs text-slate-500 mt-0.5 truncate">
                       Assigned to the first available IT specialist
                     </p>
                   </div>
@@ -829,7 +829,7 @@ export default function LandingPage() {
 
               <div className="relative py-1 flex items-center">
                 <div className="flex-grow border-t border-slate-200" />
-                <span className="flex-shrink mx-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <span className="flex-shrink mx-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">
                   Or select a specialist
                 </span>
                 <div className="flex-grow border-t border-slate-200" />
@@ -855,20 +855,20 @@ export default function LandingPage() {
                       )}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-[#07172f] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-[#07172f] text-white flex items-center justify-center text-xs font-semibold shrink-0">
                           {getInitials(p.full_name)}
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-slate-900 truncate">
+                            <span className="text-xs font-semibold text-slate-900 truncate">
                               {p.full_name}
                             </span>
                             <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Active" />
                           </div>
-                          <p className="text-[11px] text-slate-600 font-medium truncate">
+                          <p className="text-xs text-slate-600 font-normal truncate">
                             {p.designation}
                           </p>
-                          <p className="text-[10px] text-slate-400 truncate">
+                          <p className="text-xs text-slate-400 truncate">
                             {p.department_unit} {p.staff_id ? `· ${p.staff_id}` : ''}
                           </p>
                         </div>

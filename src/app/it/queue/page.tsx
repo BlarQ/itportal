@@ -51,7 +51,7 @@ export default function GeneralTicketQueuePage() {
           <button
             type="button"
             onClick={() => setMode('all')}
-            className={`px-3 py-1.5 rounded font-medium transition-colors ${
+            className={`px-3 py-1.5 rounded font-normal transition-colors ${
               mode === 'all'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900'
@@ -62,7 +62,7 @@ export default function GeneralTicketQueuePage() {
           <button
             type="button"
             onClick={() => setMode('unassigned')}
-            className={`px-3 py-1.5 rounded font-medium transition-colors ${
+            className={`px-3 py-1.5 rounded font-normal transition-colors ${
               mode === 'unassigned'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900'

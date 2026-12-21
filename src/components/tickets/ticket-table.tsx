@@ -143,7 +143,7 @@ export function TicketTable({
                 setPriorityFilter('all');
                 setCategoryFilter('all');
               }}
-              className="h-9 px-2.5 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-xs font-medium text-slate-600"
+              className="h-9 px-2.5 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-xs font-normal text-slate-600"
             >
               Reset
             </button>
@@ -155,7 +155,7 @@ export function TicketTable({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <th className="py-3 px-4">Reference & Issue</th>
               {showRequester && <th className="py-3 px-4">Requester</th>}
               <th className="py-3 px-4">Category</th>
@@ -188,15 +188,15 @@ export function TicketTable({
                 {showRequester && (
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[10px] flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center shrink-0">
                         {getInitials(t.requester_name)}
                       </div>
                       <div>
-                        <div className="font-medium text-slate-900">
+                        <div className="font-normal text-slate-900">
                           {t.requester_name}
                         </div>
                         {t.requester_staff_id && (
-                          <div className="text-[11px] text-slate-400 font-mono">
+                          <div className="text-xs text-slate-400 font-mono">
                             {t.requester_staff_id}
                           </div>
                         )}
@@ -205,7 +205,7 @@ export function TicketTable({
                   </td>
                 )}
 
-                <td className="py-3.5 px-4 whitespace-nowrap text-slate-700 font-medium">
+                <td className="py-3.5 px-4 whitespace-nowrap text-slate-700 font-normal">
                   {t.category_name}
                 </td>
 
@@ -221,29 +221,29 @@ export function TicketTable({
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     {t.assigned_personnel_name ? (
                       <div>
-                        <div className="font-medium text-slate-900">
+                        <div className="font-normal text-slate-900">
                           {t.assigned_personnel_name}
                         </div>
-                        <div className="text-[11px] text-slate-400 font-mono">
+                        <div className="text-xs text-slate-400 font-mono">
                           {t.assigned_personnel_staff_id}
                         </div>
                       </div>
                     ) : t.target_personnel_name ? (
                       <div>
-                        <div className="font-medium text-amber-800">
+                        <div className="font-normal text-amber-800">
                           Referred: {t.target_personnel_name}
                         </div>
-                        <div className="text-[11px] text-amber-600 font-mono">
+                        <div className="text-xs text-amber-600 font-mono">
                           Awaiting assignment
                         </div>
                       </div>
                     ) : (
-                      <span className="text-slate-400 italic">Unassigned</span>
+                      <span className="text-slate-400">Unassigned</span>
                     )}
                   </td>
                 )}
 
-                <td className="py-3.5 px-4 whitespace-nowrap text-slate-500 font-mono text-[11px]">
+                <td className="py-3.5 px-4 whitespace-nowrap text-slate-500 font-mono text-xs">
                   {formatRelativeTime(t.updated_at)}
                 </td>
 
@@ -258,7 +258,7 @@ export function TicketTable({
                           await onQuickAccept(t.id);
                           setAcceptingId(null);
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-[11px] transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs transition-colors"
                       >
                         <UserCheck className="w-3 h-3" />
                         <span>{acceptingId === t.id ? 'Taking…' : 'Take'}</span>
@@ -267,7 +267,7 @@ export function TicketTable({
 
                     <Link
                       href={`${detailHrefPrefix}/${t.id}`}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-[11px]"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-normal text-xs"
                     >
                       <span>Open</span>
                       <ArrowUpRight className="w-3 h-3" />
@@ -288,7 +288,7 @@ export function TicketTable({
       </div>
 
       {/* Table Footer */}
-      <div className="px-4 py-3 border-t border-slate-200 bg-slate-50/40 flex items-center justify-between text-[11px] text-slate-500">
+      <div className="px-4 py-3 border-t border-slate-200 bg-slate-50/40 flex items-center justify-between text-xs text-slate-500">
         <span>
           Showing <strong className="text-slate-800">{filtered.length}</strong> of{' '}
           <strong className="text-slate-800">{tickets.length}</strong> ticket records

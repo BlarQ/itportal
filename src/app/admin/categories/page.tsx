@@ -197,7 +197,7 @@ export default function AdminCategoriesPage() {
             ) : (
               <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
             )}
-            <span className="font-medium">{banner.text}</span>
+            <span className="font-normal">{banner.text}</span>
           </div>
           <button
             type="button"
@@ -220,7 +220,7 @@ export default function AdminCategoriesPage() {
           </h2>
 
           <div>
-            <label className="block font-medium text-slate-700 mb-1">
+            <label className="block font-normal text-slate-700 mb-1">
               Category Name *
             </label>
             <input
@@ -235,7 +235,7 @@ export default function AdminCategoriesPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium text-slate-700 mb-1">
+              <label className="block font-normal text-slate-700 mb-1">
                 Default Priority
               </label>
               <CustomSelect
@@ -253,7 +253,7 @@ export default function AdminCategoriesPage() {
             </div>
 
             <div>
-              <label className="block font-medium text-slate-700 mb-1">
+              <label className="block font-normal text-slate-700 mb-1">
                 Target SLA (Hours)
               </label>
               <input
@@ -268,7 +268,7 @@ export default function AdminCategoriesPage() {
           </div>
 
           <div>
-            <label className="block font-medium text-slate-700 mb-1">
+            <label className="block font-normal text-slate-700 mb-1">
               Description
             </label>
             <textarea
@@ -315,14 +315,14 @@ export default function AdminCategoriesPage() {
                         {cat.name}
                       </span>
                       <PriorityBadge priority={cat.default_priority} size="xs" />
-                      <span className="font-mono text-[11px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                      <span className="font-mono text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
                         SLA: {cat.sla_hours}h
                       </span>
                     </div>
                     {cat.description && (
                       <p className="text-slate-500">{cat.description}</p>
                     )}
-                    <div className="text-[11px] font-mono text-slate-400">
+                    <div className="text-xs font-mono text-slate-400">
                       {count} ticket(s) logged under this category
                     </div>
                   </div>
@@ -334,7 +334,7 @@ export default function AdminCategoriesPage() {
                         await toggleCategoryStatusAction(cat.id);
                         await refreshWorkspace();
                       }}
-                      className={`px-3 py-1 rounded border text-[11px] font-semibold transition-colors ${
+                      className={`px-3 py-1 rounded border text-xs font-semibold transition-colors ${
                         cat.is_active
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
                           : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
@@ -377,7 +377,7 @@ export default function AdminCategoriesPage() {
           <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
               <div>
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-semibold text-slate-900">
                   Edit Category — {editingCat.name}
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -504,7 +504,7 @@ export default function AdminCategoriesPage() {
                 <Trash2 className="w-5 h-5 text-red-600" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-semibold text-slate-900">
                   Delete Category?
                 </h3>
                 <p className="text-xs text-slate-500">

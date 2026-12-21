@@ -87,14 +87,14 @@ export default function AdminSystemSettingsPage() {
                       {setting.key}
                     </code>
                     {savedKey === setting.key && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
                         <CheckCircle2 className="w-3 h-3" />
                         Saved
                       </span>
                     )}
                   </div>
                   <p className="text-slate-500">{setting.description}</p>
-                  <div className="text-[11px] font-mono text-slate-400">
+                  <div className="text-xs font-mono text-slate-400">
                     Updated {formatLagosDateTime(setting.updated_at)}
                   </div>
                 </div>
@@ -155,7 +155,7 @@ export default function AdminSystemSettingsPage() {
               Platform Authorship &amp; Intellectual Property
             </h2>
           </div>
-          <span className="text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700">
+          <span className="text-xs font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700">
             Immutable
           </span>
         </div>
@@ -164,33 +164,33 @@ export default function AdminSystemSettingsPage() {
           <p>{IP_SUMMARY_DECLARATION}</p>
           <p className="text-slate-500">{IP_TRADEMARK_SEPARATION}</p>
 
-          <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+          <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-              <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Author &amp; IP Holder
               </span>
-              <span className="mt-0.5 block font-bold text-slate-900">{IP_AUTHOR_NAME}</span>
+              <span className="mt-0.5 block font-semibold text-slate-900">{IP_AUTHOR_NAME}</span>
               <a
                 href={IP_AUTHOR_MAILTO}
-                className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#0284c7] hover:text-[#0f2d59] hover:underline break-all"
+                className="mt-1 inline-flex items-center gap-1 text-xs font-normal text-[#0284c7] hover:text-[#0f2d59] hover:underline break-all"
               >
                 <Mail className="w-3 h-3 shrink-0" />
                 <span>{IP_AUTHOR_EMAIL}</span>
               </a>
             </div>
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-              <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Permitted Internal User
               </span>
-              <span className="mt-0.5 block font-bold text-slate-900">{IP_BENEFICIARY_LEGAL}</span>
-              <span className="mt-1 block text-[10px] text-slate-500">
+              <span className="mt-0.5 block font-semibold text-slate-900">{IP_BENEFICIARY_LEGAL}</span>
+              <span className="mt-1 block text-xs text-slate-500">
                 Permitted for internal use only · Not transferable to JoeHan
               </span>
             </div>
           </div>
 
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 text-[11px]">
-            <span className="font-medium text-slate-700">{getCopyrightLine()}</span>
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 text-xs">
+            <span className="font-normal text-slate-700">{getCopyrightLine()}</span>
             <Link
               href={IP_LEGAL_PATH}
               className="font-semibold text-[#0284c7] hover:text-[#0f2d59] hover:underline"

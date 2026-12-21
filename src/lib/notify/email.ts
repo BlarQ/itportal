@@ -205,11 +205,11 @@ function buildBrandedHtmlEmail(options: {
               <table width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td>
-                    <span style="color:#ffffff;font-size:18px;font-weight:800;letter-spacing:-0.5px;">JoeHan</span>
-                    <span style="color:#38bdf8;font-size:13px;font-weight:600;margin-left:8px;">| IT Service Desk</span>
+                    <span style="color:#ffffff;font-size:14px;font-weight:600;letter-spacing:-0.5px;">JoeHan</span>
+                    <span style="color:#38bdf8;font-size:14px;font-weight:600;margin-left:8px;">| IT Service Desk</span>
                   </td>
                   <td align="right">
-                    <span style="color:#94a3b8;font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:600;">Automated Notification</span>
+                    <span style="color:#94a3b8;font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:600;">Automated Notification</span>
                   </td>
                 </tr>
               </table>
@@ -220,11 +220,11 @@ function buildBrandedHtmlEmail(options: {
           <tr>
             <td style="padding:32px;">
               ${options.badge
-      ? `<div style="display:inline-block;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:${options.badge.color};background-color:${options.badge.bg};margin-bottom:16px;">${escapeHtml(options.badge.text)}</div>`
+      ? `<div style="display:inline-block;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:${options.badge.color};background-color:${options.badge.bg};margin-bottom:16px;">${escapeHtml(options.badge.text)}</div>`
       : ''
     }
 
-              <h1 style="margin:0 0 16px 0;font-size:20px;font-weight:800;color:#0a192f;letter-spacing:-0.5px;line-height:1.3;">
+              <h1 style="margin:0 0 16px 0;font-size:24px;font-weight:600;color:#0a192f;letter-spacing:-0.5px;line-height:1.3;">
                 ${escapeHtml(options.title)}
               </h1>
 
@@ -238,16 +238,16 @@ function buildBrandedHtmlEmail(options: {
               ${options.calloutBox
       ? `
               <div style="margin:24px 0;padding:18px;border-radius:12px;background-color:#f8fafc;border-left:4px solid ${borderColor};border-top:1px solid #e2e8f0;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;">
-                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#475569;margin-bottom:12px;">
+                <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:#475569;margin-bottom:12px;">
                   ${escapeHtml(options.calloutBox.title)}
                 </div>
-                <table width="100%" cellpadding="0" cellspacing="0" style="font-size:13px;">
+                <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;">
                   ${options.calloutBox.items
         .map(
           (item) => `
                     <tr>
-                      <td style="padding:6px 0;color:#64748b;font-weight:500;width:38%;vertical-align:top;">${escapeHtml(item.label)}:</td>
-                      <td style="padding:6px 0;color:${item.isHighlight ? '#0284c7' : '#0f172a'};font-weight:${item.isHighlight ? '800' : '600'};vertical-align:top;">${escapeHtml(item.value)}</td>
+                      <td style="padding:6px 0;color:#64748b;font-weight:400;width:38%;vertical-align:top;">${escapeHtml(item.label)}:</td>
+                      <td style="padding:6px 0;color:${item.isHighlight ? '#0284c7' : '#0f172a'};font-weight:600;vertical-align:top;">${escapeHtml(item.value)}</td>
                     </tr>`
         )
         .join('')}
@@ -259,7 +259,7 @@ function buildBrandedHtmlEmail(options: {
               ${options.callToAction
       ? `
               <div style="margin:28px 0 8px 0;text-align:left;">
-                <a href="${options.callToAction.url}" style="display:inline-block;padding:12px 24px;border-radius:8px;background-color:#0f2d59;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:0.2px;">
+                <a href="${options.callToAction.url}" style="display:inline-block;padding:12px 24px;border-radius:8px;background-color:#0f2d59;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;letter-spacing:0.2px;">
                   ${escapeHtml(options.callToAction.label)} &rarr;
                 </a>
               </div>`
@@ -274,10 +274,10 @@ function buildBrandedHtmlEmail(options: {
               <p style="margin:0 0 6px 0;font-size:12px;font-weight:600;color:#475569;">
                 ${escapeHtml(ORGANIZATION_NAME)} · ${escapeHtml(PORTAL_TITLE)}
               </p>
-              <p style="margin:0 0 8px 0;font-size:11px;color:#94a3b8;">
+              <p style="margin:0 0 8px 0;font-size:12px;color:#94a3b8;">
                 This is an automated system notification. For assistance, visit the IT Support Desk or contact your system administrator.
               </p>
-              <p style="margin:0;font-size:10px;color:#64748b;">
+              <p style="margin:0;font-size:12px;color:#64748b;">
                 Built to support the ${escapeHtml(IP_BENEFICIARY_SHORT)} team by ${escapeHtml(IP_AUTHOR_NAME)} (<a href="${escapeHtml(IP_AUTHOR_MAILTO)}" style="color:#0284c7;text-decoration:none;">${escapeHtml(IP_AUTHOR_EMAIL)}</a>) · ${escapeHtml(getCopyrightLine())}
               </p>
             </td>

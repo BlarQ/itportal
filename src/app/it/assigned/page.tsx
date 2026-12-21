@@ -42,7 +42,7 @@ export default function AssignedTicketsPage() {
         <CustomSelect
           value={selectedPersonnelId}
           onChange={(e) => setSelectedPersonnelId(e.target.value)}
-          className="h-9 px-3 rounded-md border border-slate-300 bg-white text-xs font-medium text-slate-800"
+          className="h-9 px-3 rounded-md border border-slate-300 bg-white text-xs font-normal text-slate-800"
         >
           <option value="mine">
             My Queue ({myPersonnelRecord?.full_name || 'Current Specialist'})

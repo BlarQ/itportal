@@ -215,10 +215,10 @@ export function PortalShell({
               priority
             />
             <div className="flex flex-col">
-              <span className="text-base font-extrabold tracking-tight text-white leading-none">
+              <span className="text-sm font-semibold tracking-tight text-white leading-none">
                 JoeHan
               </span>
-              <span className="text-[11px] font-medium text-sky-400 tracking-wide mt-1">
+              <span className="text-xs font-normal text-sky-400 tracking-wide mt-1">
                 IT Support Desk
               </span>
             </div>
@@ -239,7 +239,7 @@ export function PortalShell({
             <div key={group.title} className="space-y-1">
               <div
                 className={cn(
-                  'px-3.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400/80',
+                  'px-3.5 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-400/80',
                   groupIdx > 0 && 'pt-3 border-t border-white/10'
                 )}
               >
@@ -257,7 +257,7 @@ export function PortalShell({
                       'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition-all',
                       active
                         ? 'bg-[#0f2d59] border border-sky-500/30 text-white font-semibold shadow-sm'
-                        : 'text-slate-400 hover:text-white hover:bg-white/5 hover:translate-x-0.5 font-medium'
+                        : 'text-slate-400 hover:text-white hover:bg-white/5 hover:translate-x-0.5 font-normal'
                     )}
                   >
                     <Icon
@@ -269,7 +269,7 @@ export function PortalShell({
                     <span className="truncate">{item.label}</span>
                     {typeof item.badge === 'number' && item.badge > 0 && (
                       <span
-                        className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white leading-none animate-pop"
+                        className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500 text-white leading-none animate-pop"
                       >
                         {item.badge}
                       </span>
@@ -288,7 +288,7 @@ export function PortalShell({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 lg:ml-64 h-screen overflow-y-auto">
         {/* Topbar matching mockup */}
-        <header className="sticky top-0 z-20 h-14 shrink-0 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-4 animate-fade-in-down">
+        <header className="sticky top-0 z-20 min-h-14 py-2 shrink-0 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-4 animate-fade-in-down">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -299,7 +299,7 @@ export function PortalShell({
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-xl font-extrabold text-[#0a192f] tracking-tight truncate">
+              <h1 className="text-2xl leading-tight font-semibold text-[#0a192f] tracking-tight truncate">
                 {title}
               </h1>
               {subtitle && (
@@ -350,12 +350,12 @@ export function PortalShell({
                   <div className="fixed inset-0 z-30" onClick={() => setNotifOpen(false)} />
                   <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-slate-200 shadow-xl z-40 py-3 origin-top-right animate-pop">
                     <div className="px-4 pb-2 border-b border-slate-100 flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-900">Notifications</span>
+                      <span className="text-xs font-semibold text-slate-900">Notifications</span>
                       {unreadNotifs.length > 0 && (
                         <button
                           type="button"
                           onClick={() => void handleMarkAllNotifications()}
-                          className="text-[11px] text-[#0284c7] hover:underline font-medium"
+                          className="text-xs text-[#0284c7] hover:underline font-normal"
                         >
                           Mark all read
                         </button>
@@ -377,8 +377,8 @@ export function PortalShell({
                             )}
                           >
                             <p className="font-semibold text-slate-800">{n.title}</p>
-                            <p className="text-[11px] text-slate-500 mt-0.5">{n.body}</p>
-                            <span className="text-[10px] text-slate-400 mt-1 block">
+                            <p className="text-xs text-slate-500 mt-0.5">{n.body}</p>
+                            <span className="text-xs text-slate-400 mt-1 block">
                               {formatRelativeTime(n.created_at)}
                             </span>
                           </div>
@@ -423,15 +423,15 @@ export function PortalShell({
                   <div className="absolute right-0 mt-1.5 w-80 bg-white rounded-2xl border border-slate-200 shadow-xl z-40 p-4 origin-top-right animate-pop">
                     {/* User Profile Card Header */}
                     <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-                      <div className="w-11 h-11 rounded-full bg-linear-to-tr from-[#0b224d] to-[#1a3a70] text-white font-bold text-sm flex items-center justify-center shadow-xs shrink-0">
+                      <div className="w-11 h-11 rounded-full bg-linear-to-tr from-[#0b224d] to-[#1a3a70] text-white font-semibold text-sm flex items-center justify-center shadow-xs shrink-0">
                         {getInitials(currentUser?.full_name || 'U')}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <p className="text-sm font-bold text-slate-900 truncate">
+                          <p className="text-sm font-semibold text-slate-900 truncate">
                             {currentUser?.full_name}
                           </p>
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                             Active
                           </span>
@@ -446,7 +446,7 @@ export function PortalShell({
                     <div className="py-3 space-y-2 text-xs border-b border-slate-100">
                       <div className="flex items-center justify-between text-slate-600">
                         <span className="text-slate-400">Staff ID</span>
-                        <span className="font-mono font-semibold text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded text-[11px]">
+                        <span className="font-mono font-semibold text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded text-xs">
                           {currentUser?.staff_id || 'N/A'}
                         </span>
                       </div>
@@ -460,13 +460,13 @@ export function PortalShell({
                       </div>
                       <div className="flex items-center justify-between text-slate-600">
                         <span className="text-slate-400">Designation</span>
-                        <span className="font-medium text-slate-800 text-right truncate max-w-[160px]">
+                        <span className="font-normal text-slate-800 text-right truncate max-w-[160px]">
                           {currentUser?.job_title || 'IT Specialist'}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-slate-600">
                         <span className="text-slate-400">Department</span>
-                        <span className="font-medium text-slate-800 text-right truncate max-w-[160px]">
+                        <span className="font-normal text-slate-800 text-right truncate max-w-[160px]">
                           {currentUser?.department_name || currentPersonnel?.department_unit || 'Information Technology'}
                         </span>
                       </div>
@@ -477,12 +477,12 @@ export function PortalShell({
                       <Link
                         href="/it/assigned"
                         onClick={() => setProfileMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-normal text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
                       >
                         <RefreshCw className="w-3.5 h-3.5 text-slate-400" />
                         <span>My In-Progress Logs</span>
                         {myAssignedCount > 0 && (
-                          <span className="ml-auto bg-sky-100 text-sky-800 font-semibold px-1.5 py-0.2 rounded text-[10px]">
+                          <span className="ml-auto bg-sky-100 text-sky-800 font-semibold px-1.5 py-0.2 rounded text-xs">
                             {myAssignedCount}
                           </span>
                         )}
@@ -491,7 +491,7 @@ export function PortalShell({
                       <Link
                         href="/forgot-password"
                         onClick={() => setProfileMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-normal text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
                       >
                         <Lock className="w-3.5 h-3.5 text-slate-400" />
                         <span>Change Password</span>
@@ -500,7 +500,7 @@ export function PortalShell({
                       <button
                         type="button"
                         onClick={() => void handleSignOut()}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-normal text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5 text-red-500" />
                         <span>Sign Out</span>

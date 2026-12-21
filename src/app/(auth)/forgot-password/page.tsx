@@ -165,10 +165,10 @@ export default function ForgotPasswordPage() {
                 priority
               />
               <div className="flex flex-col">
-                <span className="text-lg font-extrabold tracking-tight text-white leading-none">
+                <span className="text-sm font-semibold tracking-tight text-white leading-none">
                   JoeHan
                 </span>
-                <span className="text-[11px] font-medium text-sky-400 tracking-wide mt-1">
+                <span className="text-xs font-normal text-sky-400 tracking-wide mt-1">
                   IT Support Desk
                 </span>
               </div>
@@ -180,10 +180,10 @@ export default function ForgotPasswordPage() {
             <div className="flex items-start gap-3.5">
               <div className="w-1.5 h-12 bg-[#0284c7] rounded-full shrink-0 mt-1 shadow-sm shadow-sky-500/50" />
               <div>
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-[1.15]">
+                <h1 className="text-2xl font-semibold text-white tracking-tight leading-[1.15]">
                   Self-Service Password Recovery
                 </h1>
-                <p className="mt-2 text-xs sm:text-sm text-slate-300 font-normal leading-relaxed">
+                <p className="mt-2 text-sm text-slate-300 font-normal leading-relaxed">
                   Reset your IT staff password securely with a 6-digit One-Time Password (OTP) delivered directly to your registered email.
                 </p>
               </div>
@@ -196,10 +196,10 @@ export default function ForgotPasswordPage() {
                   <Smartphone className="w-5 h-5" strokeWidth={2.2} />
                 </div>
                 <div>
-                  <span className="text-xs sm:text-sm font-bold text-white tracking-tight block">
+                  <span className="text-sm font-semibold text-white tracking-tight block">
                     1. Instant OTP Delivery
                   </span>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-xs text-slate-400">
                     A temporary 6-digit code is generated and sent to your email.
                   </span>
                 </div>
@@ -210,10 +210,10 @@ export default function ForgotPasswordPage() {
                   <ShieldCheck className="w-5 h-5" strokeWidth={2.2} />
                 </div>
                 <div>
-                  <span className="text-xs sm:text-sm font-bold text-white tracking-tight block">
+                  <span className="text-sm font-semibold text-white tracking-tight block">
                     2. Cryptographic Verification
                   </span>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-xs text-slate-400">
                     Rate-limited and time-bound (10-minute expiry) to prevent brute-force.
                   </span>
                 </div>
@@ -224,10 +224,10 @@ export default function ForgotPasswordPage() {
                   <LockKeyhole className="w-5 h-5" strokeWidth={2.2} />
                 </div>
                 <div>
-                  <span className="text-xs sm:text-sm font-bold text-white tracking-tight block">
+                  <span className="text-sm font-semibold text-white tracking-tight block">
                     3. Immediate Access
                   </span>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-xs text-slate-400">
                     Update your password and sign in immediately to the IT queue.
                   </span>
                 </div>
@@ -253,16 +253,16 @@ export default function ForgotPasswordPage() {
                     <div className="w-12 h-12 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-[#0284c7] shadow-sm mb-3">
                       <KeyRound className="w-6 h-6" strokeWidth={2} />
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight">
+                    <h2 className="text-2xl font-semibold text-[#0a192f] tracking-tight">
                       Forgot Password?
                     </h2>
-                    <p className="mt-1 text-xs text-slate-500 font-medium">
+                    <p className="mt-1 text-xs text-slate-500 font-normal">
                       Enter your official JoeHan email to receive a verification OTP
                     </p>
                   </div>
 
                   {error && (
-                    <div className="mt-4 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-[11px] flex items-center gap-2">
+                    <div className="mt-4 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
                       <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-600" />
                       <span>{error}</span>
                     </div>
@@ -270,7 +270,7 @@ export default function ForgotPasswordPage() {
 
                   <form onSubmit={handleRequestOtp} className="mt-5 space-y-4">
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
                         Registered Official Email
                       </label>
                       <div className="relative">
@@ -324,23 +324,23 @@ export default function ForgotPasswordPage() {
                     <div className="w-12 h-12 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-[#0284c7] shadow-sm mb-3">
                       <Lock className="w-6 h-6" strokeWidth={2} />
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight">
+                    <h2 className="text-2xl font-semibold text-[#0a192f] tracking-tight">
                       Enter Verification Code
                     </h2>
-                    <p className="mt-1 text-xs text-slate-500 font-medium">
+                    <p className="mt-1 text-xs text-slate-500 font-normal">
                       Enter the 6-digit OTP sent to <strong className="text-slate-700">{email}</strong>
                     </p>
                   </div>
 
                   {successMsg && (
-                    <div className="mt-3.5 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] flex items-center gap-2">
+                    <div className="mt-3.5 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
                       <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
                       <span>{successMsg}</span>
                     </div>
                   )}
 
                   {error && (
-                    <div className="mt-3.5 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-[11px] flex items-center gap-2">
+                    <div className="mt-3.5 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
                       <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-600" />
                       <span>{error}</span>
                     </div>
@@ -350,14 +350,14 @@ export default function ForgotPasswordPage() {
                     {/* OTP Input */}
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="text-[11px] font-semibold text-slate-700">
+                        <label className="text-xs font-semibold text-slate-700">
                           6-Digit OTP Code
                         </label>
                         <button
                           type="button"
                           onClick={handleResendOtp}
                           disabled={resendCooldown > 0 || loading}
-                          className="text-[11px] font-semibold text-[#0284c7] hover:text-[#0f2d59] disabled:text-slate-400 disabled:no-underline transition-colors flex items-center gap-1 cursor-pointer"
+                          className="text-xs font-semibold text-[#0284c7] hover:text-[#0f2d59] disabled:text-slate-400 disabled:no-underline transition-colors flex items-center gap-1 cursor-pointer"
                         >
                           <RotateCw className={`w-2.5 h-2.5 ${loading ? 'animate-spin' : ''}`} />
                           <span>
@@ -374,13 +374,13 @@ export default function ForgotPasswordPage() {
                         value={otp}
                         onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                         placeholder="123456"
-                        className="w-full h-11 text-center font-mono text-lg font-bold tracking-[0.4em] rounded-xl border border-slate-200 text-slate-900 placeholder:text-slate-300 placeholder:tracking-normal focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15 outline-none transition-all"
+                        className="w-full h-12 text-center font-mono text-2xl font-semibold tracking-[0.35em] rounded-xl border border-slate-200 text-slate-900 placeholder:text-slate-300 placeholder:tracking-normal focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15 outline-none transition-all"
                       />
                     </div>
 
                     {/* New Password */}
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
                         New Password (min. 8 characters)
                       </label>
                       <div className="relative">
@@ -408,7 +408,7 @@ export default function ForgotPasswordPage() {
 
                     {/* Confirm New Password */}
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
                         Confirm New Password
                       </label>
                       <div className="relative">
@@ -460,13 +460,13 @@ export default function ForgotPasswordPage() {
                           setOtp('');
                           setError(null);
                         }}
-                        className="text-slate-500 hover:text-slate-800 text-[11px] font-semibold"
+                        className="text-slate-500 hover:text-slate-800 text-xs font-semibold"
                       >
                         Change email
                       </button>
                       <Link
                         href="/login"
-                        className="text-[#0284c7] hover:text-[#0f2d59] text-[11px] font-semibold"
+                        className="text-[#0284c7] hover:text-[#0f2d59] text-xs font-semibold"
                       >
                         Back to Login
                       </Link>
@@ -481,10 +481,10 @@ export default function ForgotPasswordPage() {
                   <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shadow-sm mx-auto mb-4">
                     <CheckCircle2 className="w-8 h-8" strokeWidth={2.2} />
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight">
+                  <h2 className="text-2xl font-semibold text-[#0a192f] tracking-tight">
                     Password Reset Complete!
                   </h2>
-                  <p className="mt-2 text-xs text-slate-500 font-medium leading-relaxed">
+                  <p className="mt-2 text-xs text-slate-500 font-normal leading-relaxed">
                     Your password has been securely updated. You can now sign in to your IT dashboard using your new credentials.
                   </p>
 

@@ -59,6 +59,13 @@
 }
 
 :root {
+  /* Uniform 3-size × 2-style platform typography scale */
+  --font-size-small: 0.75rem;   /* 12px — text-xs (labels, captions, badges, metadata) */
+  --font-size-body: 0.875rem;   /* 14px — text-sm (body copy, inputs, buttons, section titles) */
+  --font-size-heading: 1.5rem;  /* 24px — text-2xl (page titles, hero headings, KPI metrics) */
+  --font-weight-regular: 400;   /* font-normal (body, descriptions, secondary text) */
+  --font-weight-emphasis: 600;  /* font-semibold (headings, labels, buttons, emphasis) */
+
   --navy-950: #0a101d;
   --navy-900: #0f172a;
   --navy-800: #1e293b;
@@ -85,6 +92,9 @@ body {
   padding: 0;
   background-color: var(--surface-canvas);
   color: var(--text-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  font-style: normal;
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -98,6 +108,23 @@ pre,
 /* Smooth interactions for buttons, links and form fields (kept in the base
    layer so explicit Tailwind transition utilities still take precedence). */
 @layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  strong,
+  b,
+  th {
+    font-weight: var(--font-weight-emphasis);
+  }
+
+  em,
+  i {
+    font-style: normal;
+  }
+
   a,
   button,
   input,

@@ -51,8 +51,8 @@ export default function LegalNoticePage() {
             className="h-7 w-auto object-contain"
             priority
           />
-          <span className="text-slate-300 font-light text-lg">|</span>
-          <span className="text-xs sm:text-sm font-bold text-[#0f2d59] tracking-tight">
+          <span className="text-slate-300 font-normal text-sm">|</span>
+          <span className="text-sm font-semibold text-[#0f2d59] tracking-tight">
             IT Support Desk
           </span>
         </Link>
@@ -81,16 +81,16 @@ export default function LegalNoticePage() {
         <div className="rounded-2xl bg-[#07172f] text-white p-6 sm:p-8 shadow-lg border border-slate-800 relative overflow-hidden">
           <div className="absolute -bottom-16 -right-16 w-64 h-64 bg-[#0284c7] rounded-full blur-3xl opacity-20 pointer-events-none" />
           <div className="relative z-10 space-y-3">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-[11px] font-semibold tracking-wide">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold tracking-wide">
               <Scale className="w-3.5 h-3.5" />
               <span>Proprietary Software &amp; Attribution Notice</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+            <h1 className="text-2xl font-semibold tracking-tight leading-tight">
               Intellectual Property &amp; Licensing Notice
             </h1>
 
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
+            <p className="text-sm text-slate-300 leading-relaxed max-w-2xl">
               This platform ({IP_PRODUCT_NAME}) was{' '}
               <strong className="text-white">
                 independently designed and built by {IP_AUTHOR_NAME}
@@ -108,29 +108,29 @@ export default function LegalNoticePage() {
             {/* Quick Summary Grid */}
             <div className="pt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="rounded-xl bg-white/5 border border-white/10 p-3">
-                <span className="block text-[10px] uppercase tracking-wider text-sky-300 font-semibold">
+                <span className="block text-xs uppercase tracking-wider text-sky-300 font-semibold">
                   Creator &amp; IP Owner
                 </span>
-                <span className="mt-1 block font-bold text-white">{IP_AUTHOR_NAME}</span>
+                <span className="mt-1 block font-semibold text-white">{IP_AUTHOR_NAME}</span>
                 <a
                   href={IP_AUTHOR_MAILTO}
-                  className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-sky-300 hover:text-sky-200 hover:underline break-all"
+                  className="mt-0.5 inline-flex items-center gap-1 text-xs text-sky-300 hover:text-sky-200 hover:underline break-all"
                 >
                   <Mail className="w-3 h-3 shrink-0" />
                   <span>{IP_AUTHOR_EMAIL}</span>
                 </a>
               </div>
               <div className="rounded-xl bg-white/5 border border-white/10 p-3">
-                <span className="block text-[10px] uppercase tracking-wider text-sky-300 font-semibold">
+                <span className="block text-xs uppercase tracking-wider text-sky-300 font-semibold">
                   Authorized Internal User
                 </span>
-                <span className="mt-1 block font-bold text-white">{IP_BENEFICIARY_LEGAL}</span>
+                <span className="mt-1 block font-semibold text-white">{IP_BENEFICIARY_LEGAL}</span>
               </div>
               <div className="rounded-xl bg-white/5 border border-white/10 p-3">
-                <span className="block text-[10px] uppercase tracking-wider text-sky-300 font-semibold">
+                <span className="block text-xs uppercase tracking-wider text-sky-300 font-semibold">
                   Ownership &amp; Transfer Status
                 </span>
-                <span className="mt-1 block font-bold text-white">
+                <span className="mt-1 block font-semibold text-white">
                   Not Transferable to {IP_BENEFICIARY_SHORT} ({yearRange})
                 </span>
               </div>
@@ -146,11 +146,11 @@ export default function LegalNoticePage() {
               <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-[#0284c7] flex items-center justify-center shrink-0">
                 <Award className="w-4 h-4" />
               </div>
-              <h2 className="text-sm sm:text-base font-bold text-[#0a192f]">
+              <h2 className="text-sm font-semibold text-[#0a192f]">
                 1. Authorship &amp; Purpose
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               This software product—including its source code, system architecture, database schema
               design, user interface (UI/UX), visual design system, workflows, automation logic,
               copy, and technical documentation (collectively, the <strong>&ldquo;Software&rdquo;</strong>)—was
@@ -166,11 +166,11 @@ export default function LegalNoticePage() {
               <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-[#0284c7] flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-4 h-4" />
               </div>
-              <h2 className="text-sm sm:text-base font-bold text-[#0a192f]">
+              <h2 className="text-sm font-semibold text-[#0a192f]">
                 2. Non-Transferability to {IP_BENEFICIARY_SHORT} &amp; Exclusive Ownership
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               <strong>{copyrightLine}</strong>{' '}
               <strong>
                 This product is not transferable to {IP_BENEFICIARY_LEGAL} (&ldquo;{IP_BENEFICIARY_SHORT}&rdquo;),
@@ -181,7 +181,7 @@ export default function LegalNoticePage() {
               and other intellectual property rights in and to the Software remains solely and
               exclusively with <strong>{IP_AUTHOR_NAME}</strong>.
             </p>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               Building, customizing, deploying, or making this Software available to support the
               team at {IP_BENEFICIARY_SHORT} does <strong>not</strong> transfer ownership, assign
               copyright, constitute a sale, gift of IP, work-made-for-hire transfer, dedication to
@@ -197,11 +197,11 @@ export default function LegalNoticePage() {
               <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                 <FileCheck2 className="w-4 h-4" />
               </div>
-              <h2 className="text-sm sm:text-base font-bold text-[#0a192f]">
+              <h2 className="text-sm font-semibold text-[#0a192f]">
                 3. Permitted Internal Use by {IP_BENEFICIARY_SHORT} (Limited, Non-Transferable License)
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               Subject to continued compliance with these terms, {IP_BENEFICIARY_LEGAL} is permitted
               to use this Software under a limited, non-exclusive, non-transferable,
               non-sublicensable license strictly for {IP_BENEFICIARY_SHORT}&rsquo;s internal IT
@@ -218,15 +218,15 @@ export default function LegalNoticePage() {
               <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 text-amber-700 flex items-center justify-center shrink-0">
                 <Ban className="w-4 h-4" />
               </div>
-              <h2 className="text-sm sm:text-base font-bold text-[#0a192f]">
+              <h2 className="text-sm font-semibold text-[#0a192f]">
                 4. Prohibited Conduct &amp; Attribution Integrity
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               Without the prior written consent of {IP_AUTHOR_NAME}, no individual, company,
               affiliate, employee, contractor, or third party may:
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-600 leading-relaxed">
               <li>
                 Claim authorship, inventorship, ownership, or proprietary rights over the Software,
                 its visual design, or its source code;
@@ -253,11 +253,11 @@ export default function LegalNoticePage() {
               <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
                 <Scale className="w-4 h-4" />
               </div>
-              <h2 className="text-sm sm:text-base font-bold text-[#0a192f]">
+              <h2 className="text-sm font-semibold text-[#0a192f]">
                 5. Reservation of Moral Rights
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               {IP_AUTHOR_NAME} expressly asserts and retains all moral rights recognized under
               applicable copyright laws, including the perpetual right to be identified as the
               creator and designer of this Software and the right to object to false attribution or
@@ -271,11 +271,11 @@ export default function LegalNoticePage() {
               <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-[#0284c7] flex items-center justify-center shrink-0">
                 <Building2 className="w-4 h-4" />
               </div>
-              <h2 className="text-sm sm:text-base font-bold text-[#0a192f]">
+              <h2 className="text-sm font-semibold text-[#0a192f]">
                 6. Separation of Trademarks &amp; Organizational Data
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               The names &ldquo;{IP_BENEFICIARY_SHORT}&rdquo; and &ldquo;{IP_BENEFICIARY_LEGAL}&rdquo;,
               the JoeHan corporate logo, and all operational records, support tickets, employee
               details, and file attachments submitted through this platform remain the sole
@@ -291,11 +291,11 @@ export default function LegalNoticePage() {
               <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
                 <Code2 className="w-4 h-4" />
               </div>
-              <h2 className="text-sm sm:text-base font-bold text-[#0a192f]">
+              <h2 className="text-sm font-semibold text-[#0a192f]">
                 7. Third-Party Open-Source Components
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               This platform incorporates independent third-party open-source packages (such as
               Next.js, React, Tailwind CSS, Lucide Icons, Zod, and Nodemailer), each governed solely
               by its own respective open-source license.
@@ -308,11 +308,11 @@ export default function LegalNoticePage() {
               <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-[#0284c7] flex items-center justify-center shrink-0">
                 <Mail className="w-4 h-4" />
               </div>
-              <h2 className="text-sm sm:text-base font-bold text-[#0a192f]">
+              <h2 className="text-sm font-semibold text-[#0a192f]">
                 8. Author Contact &amp; Licensing Inquiries
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               For product inquiries, customization requests, written permissions, or formal
               licensing discussions, please contact <strong>{IP_AUTHOR_NAME}</strong> directly:
             </p>
@@ -329,7 +329,7 @@ export default function LegalNoticePage() {
         </div>
 
         {/* Bottom signature bar */}
-        <div className="mt-6 text-center text-[11px] text-slate-500 space-y-1">
+        <div className="mt-6 text-center text-xs text-slate-500 space-y-1">
           <p className="font-semibold text-slate-700">
             Built to support the {IP_BENEFICIARY_SHORT} team by {IP_AUTHOR_NAME} ·{' '}
             <a

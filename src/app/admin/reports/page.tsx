@@ -360,7 +360,7 @@ export default function ReportsPage() {
       >
         <div className="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4">
           <AlertCircle className="w-10 h-10 text-amber-500 mx-auto" />
-          <h2 className="text-lg font-bold text-slate-900">Access Restricted</h2>
+          <h2 className="text-sm font-semibold text-slate-900">Access Restricted</h2>
           <p className="text-xs text-slate-500">
             Reports & Analytics are available for IT Personnel and System Administrators.
           </p>
@@ -421,7 +421,7 @@ export default function ReportsPage() {
                       setDateRange('all');
                       setDateDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-3.5 py-2 text-xs font-medium hover:bg-slate-50 transition-colors flex items-center justify-between ${dateRange === 'all' ? 'text-emerald-700 font-bold bg-emerald-50/50' : 'text-slate-700'
+                    className={`w-full text-left px-3.5 py-2 text-xs font-normal hover:bg-slate-50 transition-colors flex items-center justify-between ${dateRange === 'all' ? 'text-emerald-700 font-semibold bg-emerald-50/50' : 'text-slate-700'
                       }`}
                   >
                     <span>All Time</span>
@@ -433,7 +433,7 @@ export default function ReportsPage() {
                       setDateRange('7days');
                       setDateDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-3.5 py-2 text-xs font-medium hover:bg-slate-50 transition-colors flex items-center justify-between ${dateRange === '7days' ? 'text-emerald-700 font-bold bg-emerald-50/50' : 'text-slate-700'
+                    className={`w-full text-left px-3.5 py-2 text-xs font-normal hover:bg-slate-50 transition-colors flex items-center justify-between ${dateRange === '7days' ? 'text-emerald-700 font-semibold bg-emerald-50/50' : 'text-slate-700'
                       }`}
                   >
                     <span>Last 7 Days</span>
@@ -445,7 +445,7 @@ export default function ReportsPage() {
                       setDateRange('30days');
                       setDateDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-3.5 py-2 text-xs font-medium hover:bg-slate-50 transition-colors flex items-center justify-between ${dateRange === '30days' ? 'text-emerald-700 font-bold bg-emerald-50/50' : 'text-slate-700'
+                    className={`w-full text-left px-3.5 py-2 text-xs font-normal hover:bg-slate-50 transition-colors flex items-center justify-between ${dateRange === '30days' ? 'text-emerald-700 font-semibold bg-emerald-50/50' : 'text-slate-700'
                       }`}
                   >
                     <span>Last 30 Days</span>
@@ -457,7 +457,7 @@ export default function ReportsPage() {
                       setDateRange('month');
                       setDateDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-3.5 py-2 text-xs font-medium hover:bg-slate-50 transition-colors flex items-center justify-between ${dateRange === 'month' ? 'text-emerald-700 font-bold bg-emerald-50/50' : 'text-slate-700'
+                    className={`w-full text-left px-3.5 py-2 text-xs font-normal hover:bg-slate-50 transition-colors flex items-center justify-between ${dateRange === 'month' ? 'text-emerald-700 font-semibold bg-emerald-50/50' : 'text-slate-700'
                       }`}
                   >
                     <span>This Month</span>
@@ -490,13 +490,13 @@ export default function ReportsPage() {
               <FolderOpen className="w-5 h-5" strokeWidth={2} />
             </div>
             <div className="min-w-0">
-              <span className="block text-[11px] font-semibold text-slate-600 truncate">
+              <span className="block text-xs font-semibold text-slate-600 truncate">
                 Total Logs
               </span>
-              <span className="block text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight leading-tight">
+              <span className="block text-2xl font-semibold text-[#0a192f] tracking-tight leading-tight">
                 {totalLogs}
               </span>
-              <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 mt-0.5 truncate">
+              <span className="flex items-center gap-1 text-xs font-semibold text-emerald-600 mt-0.5 truncate">
                 <TrendingUp className="w-3 h-3 inline-block" />
                 <span>{totalLogs > 0 ? 'Active in system' : 'No logs'}</span>
               </span>
@@ -509,13 +509,13 @@ export default function ReportsPage() {
               <Hourglass className="w-5 h-5" strokeWidth={2} />
             </div>
             <div className="min-w-0">
-              <span className="block text-[11px] font-semibold text-slate-600 truncate">
+              <span className="block text-xs font-semibold text-slate-600 truncate">
                 Open
               </span>
-              <span className="block text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight leading-tight">
+              <span className="block text-2xl font-semibold text-[#0a192f] tracking-tight leading-tight">
                 {openLogs}
               </span>
-              <span className="flex items-center gap-1 text-[10px] font-bold text-slate-500 mt-0.5 truncate">
+              <span className="flex items-center gap-1 text-xs font-semibold text-slate-500 mt-0.5 truncate">
                 <span>{openLogs > 0 ? 'Awaiting action' : 'Queue clear'}</span>
               </span>
             </div>
@@ -527,13 +527,13 @@ export default function ReportsPage() {
               <RefreshCw className="w-4 h-4" strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
-              <span className="block text-[11px] font-semibold text-slate-600 truncate">
+              <span className="block text-xs font-semibold text-slate-600 truncate">
                 In Progress
               </span>
-              <span className="block text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight leading-tight">
+              <span className="block text-2xl font-semibold text-[#0a192f] tracking-tight leading-tight">
                 {inProgressLogs}
               </span>
-              <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 mt-0.5 truncate">
+              <span className="flex items-center gap-1 text-xs font-semibold text-emerald-600 mt-0.5 truncate">
                 <span>{inProgressLogs > 0 ? 'Being treated' : 'None active'}</span>
               </span>
             </div>
@@ -545,13 +545,13 @@ export default function ReportsPage() {
               <CheckCircle2 className="w-5 h-5" strokeWidth={2} />
             </div>
             <div className="min-w-0">
-              <span className="block text-[11px] font-semibold text-slate-600 truncate">
+              <span className="block text-xs font-semibold text-slate-600 truncate">
                 Resolved
               </span>
-              <span className="block text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight leading-tight">
+              <span className="block text-2xl font-semibold text-[#0a192f] tracking-tight leading-tight">
                 {resolvedLogs}
               </span>
-              <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 mt-0.5 truncate">
+              <span className="flex items-center gap-1 text-xs font-semibold text-emerald-600 mt-0.5 truncate">
                 <span>{resolutionRate}% resolved</span>
               </span>
             </div>
@@ -563,13 +563,13 @@ export default function ReportsPage() {
               <Clock className="w-5 h-5" strokeWidth={2} />
             </div>
             <div className="min-w-0">
-              <span className="block text-[11px] font-semibold text-slate-600 truncate">
+              <span className="block text-xs font-semibold text-slate-600 truncate">
                 Avg. Resolution Time
               </span>
-              <span className="block text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight leading-tight">
+              <span className="block text-2xl font-semibold text-[#0a192f] tracking-tight leading-tight">
                 {avgResolutionTime}
               </span>
-              <span className="flex items-center gap-1 text-[10px] font-bold text-slate-500 mt-0.5 truncate">
+              <span className="flex items-center gap-1 text-xs font-semibold text-slate-500 mt-0.5 truncate">
                 <span>{resolvedLogs > 0 ? 'Calculated average' : 'No resolved logs'}</span>
               </span>
             </div>
@@ -582,17 +582,17 @@ export default function ReportsPage() {
           <div className="lg:col-span-7 bg-white border border-slate-200/80 rounded-xl shadow-sm p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between mb-2 shrink-0">
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-extrabold text-[#0a192f] tracking-tight">
+                <h2 className="text-sm font-semibold text-[#0a192f] tracking-tight">
                   Logs Trend
                 </h2>
-                <span className="text-[10px] text-slate-400 font-medium hidden sm:inline">
+                <span className="text-xs text-slate-400 font-normal hidden sm:inline">
                   (Daily submissions)
                 </span>
               </div>
               <CustomSelect
                 value={trendRange}
                 onChange={(e) => setTrendRange(e.target.value as '7days' | '14days' | '30days')}
-                className="h-7 px-2.5 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-700 outline-none cursor-pointer"
+                className="h-7 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none cursor-pointer"
               >
                 <option value="7days">Last 7 Days</option>
                 <option value="14days">Last 14 Days</option>
@@ -630,7 +630,7 @@ export default function ReportsPage() {
                         x={chartPadLeft - 8}
                         y={y + 3}
                         textAnchor="end"
-                        className="text-[9px] fill-slate-400 font-mono"
+                        className="text-xs fill-slate-400 font-mono"
                       >
                         {val}
                       </text>
@@ -650,7 +650,7 @@ export default function ReportsPage() {
                       x={pt.x}
                       y={chartH - 4}
                       textAnchor="middle"
-                      className="text-[9px] fill-slate-500 font-medium"
+                      className="text-xs fill-slate-500 font-normal"
                     >
                       {pt.date}
                     </text>
@@ -693,7 +693,7 @@ export default function ReportsPage() {
 
           {/* Right: Logs by Category (5 cols) */}
           <div className="lg:col-span-5 bg-white border border-slate-200/80 rounded-xl shadow-sm p-4 flex flex-col justify-between">
-            <h2 className="text-sm font-extrabold text-[#0a192f] tracking-tight mb-2 shrink-0">
+            <h2 className="text-sm font-semibold text-[#0a192f] tracking-tight mb-2 shrink-0">
               Logs by Category
             </h2>
 
@@ -729,10 +729,10 @@ export default function ReportsPage() {
 
                 {/* Center Counter */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-lg font-extrabold text-[#0a192f] leading-none">
+                  <span className="text-sm font-semibold text-[#0a192f] leading-none">
                     {totalLogs}
                   </span>
-                  <span className="text-[10px] text-slate-500 font-medium mt-0.5">
+                  <span className="text-xs text-slate-500 font-normal mt-0.5">
                     Logs
                   </span>
                 </div>
@@ -741,7 +741,7 @@ export default function ReportsPage() {
               {/* Legend strictly from real data */}
               <div className="space-y-1.5 flex-1 min-w-0 pr-1 max-h-[140px] overflow-y-auto">
                 {categorySlices.length === 0 || totalLogs === 0 ? (
-                  <p className="text-xs text-slate-400 italic">No logs recorded for this period.</p>
+                  <p className="text-xs text-slate-400">No logs recorded for this period.</p>
                 ) : (
                   categorySlices.map((cat) => (
                     <div
@@ -753,11 +753,11 @@ export default function ReportsPage() {
                           className="w-2.5 h-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: cat.color }}
                         />
-                        <span className="text-slate-700 font-medium text-[11px] truncate">
+                        <span className="text-slate-700 font-normal text-xs truncate">
                           {cat.name}
                         </span>
                       </div>
-                      <span className="font-semibold text-slate-900 text-[11px] shrink-0 font-mono">
+                      <span className="font-semibold text-slate-900 text-xs shrink-0 font-mono">
                         {cat.count}{' '}
                         <span className="text-slate-400 font-normal">({cat.pct}%)</span>
                       </span>
@@ -773,13 +773,13 @@ export default function ReportsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-0 flex-1 stagger-children">
           {/* Left: Logs by Department (7 cols) */}
           <div className="lg:col-span-7 bg-white border border-slate-200/80 rounded-xl shadow-sm p-4 flex flex-col justify-between">
-            <h2 className="text-sm font-extrabold text-[#0a192f] tracking-tight mb-2 shrink-0">
+            <h2 className="text-sm font-semibold text-[#0a192f] tracking-tight mb-2 shrink-0">
               Logs by Department
             </h2>
 
             <div className="space-y-2 flex-1 justify-center flex flex-col min-h-0 overflow-y-auto">
               {departmentData.length === 0 ? (
-                <p className="text-xs text-slate-400 italic">No department data recorded.</p>
+                <p className="text-xs text-slate-400">No department data recorded.</p>
               ) : (
                 departmentData.slice(0, 6).map((dept) => {
                   const widthPct =
@@ -792,7 +792,7 @@ export default function ReportsPage() {
                       className="flex items-center justify-between gap-3 text-xs"
                     >
                       {/* Department Name */}
-                      <span className="w-28 text-[11.5px] font-semibold text-slate-700 truncate" title={dept.name}>
+                      <span className="w-28 text-xs font-semibold text-slate-700 truncate" title={dept.name}>
                         {dept.name}
                       </span>
 
@@ -808,7 +808,7 @@ export default function ReportsPage() {
                       </div>
 
                       {/* Real Count */}
-                      <span className="w-8 text-right font-bold text-slate-900 text-xs font-mono">
+                      <span className="w-8 text-right font-semibold text-slate-900 text-xs font-mono">
                         {dept.count}
                       </span>
                     </div>
@@ -820,7 +820,7 @@ export default function ReportsPage() {
 
           {/* Right: Resolution Performance (5 cols) */}
           <div className="lg:col-span-5 bg-white border border-slate-200/80 rounded-xl shadow-sm p-4 flex flex-col justify-between">
-            <h2 className="text-sm font-extrabold text-[#0a192f] tracking-tight mb-2 shrink-0">
+            <h2 className="text-sm font-semibold text-[#0a192f] tracking-tight mb-2 shrink-0">
               Resolution Performance
             </h2>
 
@@ -853,10 +853,10 @@ export default function ReportsPage() {
 
                 {/* Center Gauge Text */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-lg font-extrabold text-[#0a192f] leading-none">
+                  <span className="text-sm font-semibold text-[#0a192f] leading-none">
                     {resolutionRate}%
                   </span>
-                  <span className="text-[10px] text-slate-500 font-medium mt-0.5">
+                  <span className="text-xs text-slate-500 font-normal mt-0.5">
                     Resolved
                   </span>
                 </div>
@@ -870,10 +870,10 @@ export default function ReportsPage() {
                     <Check className="w-4 h-4" strokeWidth={2.5} />
                   </div>
                   <div className="min-w-0">
-                    <span className="block text-sm font-extrabold text-[#0a192f] leading-tight font-mono">
+                    <span className="block text-sm font-semibold text-[#0a192f] leading-tight font-mono">
                       {resolvedLogs}
                     </span>
-                    <span className="block text-[11px] text-slate-500 font-medium truncate">
+                    <span className="block text-xs text-slate-500 font-normal truncate">
                       Resolved Logs
                     </span>
                   </div>
@@ -885,10 +885,10 @@ export default function ReportsPage() {
                     <Clock className="w-4 h-4" strokeWidth={2} />
                   </div>
                   <div className="min-w-0">
-                    <span className="block text-sm font-extrabold text-[#0a192f] leading-tight font-mono">
+                    <span className="block text-sm font-semibold text-[#0a192f] leading-tight font-mono">
                       {avgResolutionTime}
                     </span>
-                    <span className="block text-[11px] text-slate-500 font-medium truncate">
+                    <span className="block text-xs text-slate-500 font-normal truncate">
                       Avg. Resolution Time
                     </span>
                   </div>
@@ -900,10 +900,10 @@ export default function ReportsPage() {
                     <TrendingUp className="w-4 h-4" strokeWidth={2.5} />
                   </div>
                   <div className="min-w-0">
-                    <span className="block text-sm font-extrabold text-[#0a192f] leading-tight font-mono">
+                    <span className="block text-sm font-semibold text-[#0a192f] leading-tight font-mono">
                       {resolutionRate}%
                     </span>
-                    <span className="block text-[11px] text-slate-500 font-medium truncate">
+                    <span className="block text-xs text-slate-500 font-normal truncate">
                       Resolution Rate
                     </span>
                   </div>

@@ -82,35 +82,35 @@ export default function AdminAuditLogsPage() {
     switch (action) {
       case 'user_login':
         return (
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700">
+          <span className="inline-flex items-center gap-1 font-mono text-xs px-2 py-0.5 rounded font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             User Login
           </span>
         );
       case 'user_logout':
         return (
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded font-semibold bg-slate-100 border border-slate-200 text-slate-600">
+          <span className="inline-flex items-center gap-1 font-mono text-xs px-2 py-0.5 rounded font-semibold bg-slate-100 border border-slate-200 text-slate-600">
             <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             User Logout
           </span>
         );
       case 'ticket_created':
         return (
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded font-semibold bg-blue-50 border border-blue-200 text-blue-700">
+          <span className="inline-flex items-center gap-1 font-mono text-xs px-2 py-0.5 rounded font-semibold bg-blue-50 border border-blue-200 text-blue-700">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
             Ticket Created
           </span>
         );
       case 'ticket_assigned':
         return (
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded font-semibold bg-purple-50 border border-purple-200 text-purple-700">
+          <span className="inline-flex items-center gap-1 font-mono text-xs px-2 py-0.5 rounded font-semibold bg-purple-50 border border-purple-200 text-purple-700">
             <span className="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
             Assigned
           </span>
         );
       case 'status_changed':
         return (
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded font-semibold bg-amber-50 border border-amber-200 text-amber-700">
+          <span className="inline-flex items-center gap-1 font-mono text-xs px-2 py-0.5 rounded font-semibold bg-amber-50 border border-amber-200 text-amber-700">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
             Status Changed
           </span>
@@ -118,14 +118,14 @@ export default function AdminAuditLogsPage() {
       case 'comment_added':
       case 'internal_note_added':
         return (
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded font-semibold bg-teal-50 border border-teal-200 text-teal-700">
+          <span className="inline-flex items-center gap-1 font-mono text-xs px-2 py-0.5 rounded font-semibold bg-teal-50 border border-teal-200 text-teal-700">
             <span className="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
             Note Added
           </span>
         );
       default:
         return (
-          <code className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700">
+          <code className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700">
             {action}
           </code>
         );
@@ -200,7 +200,7 @@ export default function AdminAuditLogsPage() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <th className="py-3 px-5">Timestamp (WAT)</th>
                   <th className="py-3 px-4">Actor</th>
                   <th className="py-3 px-4">Event Type</th>
@@ -211,14 +211,14 @@ export default function AdminAuditLogsPage() {
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((log) => (
                   <tr key={log.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3.5 px-5 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                    <td className="py-3.5 px-5 font-mono text-xs text-slate-500 whitespace-nowrap">
                       {formatLagosDateTime(log.created_at)}
                     </td>
                     <td className="py-3.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
                         <span>{log.actor_name}</span>
                         {log.actor_role && (
-                          <span className="text-[10px] font-mono font-normal px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">
+                          <span className="text-xs font-mono font-normal px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">
                             {log.actor_role}
                           </span>
                         )}
@@ -231,7 +231,7 @@ export default function AdminAuditLogsPage() {
                       {log.ticket_reference ? (
                         <ReferenceBadge reference={log.ticket_reference} />
                       ) : (
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">
+                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">
                           SYSTEM
                         </span>
                       )}
@@ -256,13 +256,13 @@ export default function AdminAuditLogsPage() {
             </div>
 
             <div className="text-center space-y-1">
-              <h3 className="text-base font-bold text-slate-900">Clear All Audit Logs?</h3>
+              <h3 className="text-sm font-semibold text-slate-900">Clear All Audit Logs?</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
                 This will permanently remove all chronological security and audit activity logs from both the live database and local storage.
               </p>
             </div>
 
-            <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-[11px] leading-tight">
+            <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-xs leading-tight">
               <strong>Notice:</strong> Future user logins, logouts, ticket submissions, and administrative changes will continue to log automatically as new entries.
             </div>
 

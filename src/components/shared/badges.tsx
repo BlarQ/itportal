@@ -26,8 +26,8 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 font-medium border rounded-md whitespace-nowrap',
-        size === 'xs' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs',
+        'inline-flex items-center gap-1.5 font-normal border rounded-md whitespace-nowrap',
+        size === 'xs' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-0.5 text-xs',
         cfg.badgeClass
       )}
     >
@@ -51,8 +51,8 @@ export function PriorityBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 font-medium border rounded-md whitespace-nowrap',
-        size === 'xs' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs',
+        'inline-flex items-center gap-1.5 font-normal border rounded-md whitespace-nowrap',
+        size === 'xs' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-0.5 text-xs',
         cfg.badgeClass
       )}
     >
@@ -70,7 +70,7 @@ export function RoleBadge({ role }: { role: UserRole }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center px-2 py-0.5 text-[11px] font-medium border rounded-md whitespace-nowrap',
+        'inline-flex items-center px-2 py-0.5 text-xs font-normal border rounded-md whitespace-nowrap',
         cfg.badgeClass
       )}
     >
@@ -84,7 +84,7 @@ export function PersonnelStatusBadge({ status }: { status: PersonnelAccountStatu
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-medium border rounded-md whitespace-nowrap',
+        'inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-normal border rounded-md whitespace-nowrap',
         isActive
           ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
           : 'bg-slate-100 text-slate-600 border-slate-200'
@@ -148,7 +148,7 @@ export function ReferenceBadge({
 
 export function ComplaintTag() {
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded border bg-amber-50 text-amber-900 border-amber-200">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-normal rounded border bg-amber-50 text-amber-900 border-amber-200">
       <ShieldAlert className="w-3 h-3 text-amber-700" />
       Personnel Complaint
     </span>

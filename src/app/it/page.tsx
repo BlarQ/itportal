@@ -241,7 +241,7 @@ export default function OperationalITDashboardPage() {
       >
         <div className="max-w-lg mx-auto bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4">
           <AlertCircle className="w-10 h-10 text-amber-500 mx-auto" />
-          <h2 className="text-lg font-bold text-slate-900">Permission Required</h2>
+          <h2 className="text-sm font-semibold text-slate-900">Permission Required</h2>
           <p className="text-xs text-slate-500">
             Sign in as registered IT Personnel to access this workstation.
           </p>
@@ -274,10 +274,10 @@ export default function OperationalITDashboardPage() {
               <FolderOpen className="w-5 h-5" strokeWidth={2} />
             </div>
             <div className="min-w-0">
-              <span className="block text-[11px] font-semibold text-slate-600 truncate">
+              <span className="block text-xs font-semibold text-slate-600 truncate">
                 Total Logs
               </span>
-              <span className="block text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight leading-tight">
+              <span className="block text-2xl font-semibold text-[#0a192f] tracking-tight leading-tight">
                 {totalLogs}
               </span>
             </div>
@@ -289,10 +289,10 @@ export default function OperationalITDashboardPage() {
               <Hourglass className="w-5 h-5" strokeWidth={2} />
             </div>
             <div className="min-w-0">
-              <span className="block text-[11px] font-semibold text-slate-600 truncate">
+              <span className="block text-xs font-semibold text-slate-600 truncate">
                 Open Logs
               </span>
-              <span className="block text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight leading-tight">
+              <span className="block text-2xl font-semibold text-[#0a192f] tracking-tight leading-tight">
                 {openLogs}
               </span>
             </div>
@@ -304,10 +304,10 @@ export default function OperationalITDashboardPage() {
               <RefreshCw className="w-5 h-5" strokeWidth={2} />
             </div>
             <div className="min-w-0">
-              <span className="block text-[11px] font-semibold text-slate-600 truncate">
+              <span className="block text-xs font-semibold text-slate-600 truncate">
                 In Progress
               </span>
-              <span className="block text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight leading-tight">
+              <span className="block text-2xl font-semibold text-[#0a192f] tracking-tight leading-tight">
                 {inProgressLogs}
               </span>
             </div>
@@ -319,10 +319,10 @@ export default function OperationalITDashboardPage() {
               <CheckCircle2 className="w-5 h-5" strokeWidth={2} />
             </div>
             <div className="min-w-0">
-              <span className="block text-[11px] font-semibold text-slate-600 truncate">
+              <span className="block text-xs font-semibold text-slate-600 truncate">
                 Resolved
               </span>
-              <span className="block text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight leading-tight">
+              <span className="block text-2xl font-semibold text-[#0a192f] tracking-tight leading-tight">
                 {resolvedLogs}
               </span>
             </div>
@@ -335,7 +335,7 @@ export default function OperationalITDashboardPage() {
           <div className="lg:col-span-9 bg-white border border-slate-200/80 rounded-xl shadow-sm p-4 flex flex-col justify-between">
             {/* Header: Title + New Log (Manual) Button */}
             <div className="flex items-center justify-between gap-2 shrink-0 mb-2.5">
-              <h2 className="text-base font-extrabold text-[#0a192f] tracking-tight">
+              <h2 className="text-sm font-semibold text-[#0a192f] tracking-tight">
                 Recent Logs
               </h2>
               <button
@@ -345,10 +345,10 @@ export default function OperationalITDashboardPage() {
                   setModalError(null);
                   setManualModalOpen(true);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0f2d59] hover:bg-[#163e77] active:bg-[#0a1f3d] text-white text-[11px] font-semibold shadow-sm transition-all cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0f2d59] hover:bg-[#163e77] active:bg-[#0a1f3d] text-white text-xs font-semibold shadow-sm transition-all cursor-pointer shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>+ New Log (Manual)</span>
+                <span>New Log (Manual)</span>
               </button>
             </div>
 
@@ -376,7 +376,7 @@ export default function OperationalITDashboardPage() {
                   setStatusFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 font-medium focus:border-[#0284c7] outline-none cursor-pointer"
+                className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 font-normal focus:border-[#0284c7] outline-none cursor-pointer"
               >
                 <option value="all">All Status</option>
                 <option value="open">Open</option>
@@ -392,7 +392,7 @@ export default function OperationalITDashboardPage() {
                   setPriorityFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 font-medium focus:border-[#0284c7] outline-none cursor-pointer"
+                className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 font-normal focus:border-[#0284c7] outline-none cursor-pointer"
               >
                 <option value="all">All Priority</option>
                 <option value="critical">Critical</option>
@@ -408,7 +408,7 @@ export default function OperationalITDashboardPage() {
                   setAssigneeFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 font-medium focus:border-[#0284c7] outline-none cursor-pointer max-w-[170px] truncate"
+                className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 font-normal focus:border-[#0284c7] outline-none cursor-pointer max-w-[170px] truncate"
                 title="Filter by assigned IT personnel"
               >
                 <option value="all">All Reps (Platform)</option>
@@ -444,7 +444,7 @@ export default function OperationalITDashboardPage() {
             <div className="w-full overflow-hidden flex-1 flex flex-col justify-start">
               <table className="w-full table-fixed text-left text-xs">
                 <thead>
-                  <tr className="border-y border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50/60">
+                  <tr className="border-y border-slate-100 text-xs font-semibold text-slate-400 uppercase tracking-wider bg-slate-50/60">
                     <th className="w-[19%] py-2 px-2.5">Log ID</th>
                     <th className="w-[20%] py-2 px-2">Title</th>
                     <th className="w-[14%] py-2 px-2">Submitted By</th>
@@ -511,7 +511,7 @@ export default function OperationalITDashboardPage() {
                           key={ticket.id}
                           className="hover:bg-slate-50/80 transition-colors"
                         >
-                          <td className="py-2.5 px-2.5 font-mono font-bold text-slate-900 whitespace-nowrap text-[11px] sm:text-xs">
+                          <td className="py-2.5 px-2.5 font-mono font-semibold text-slate-900 whitespace-nowrap text-xs">
                             <Link
                               href={`/it/tickets/${ticket.id}`}
                               className="hover:text-[#0284c7] transition-colors whitespace-nowrap block"
@@ -520,7 +520,7 @@ export default function OperationalITDashboardPage() {
                               {ticket.reference}
                             </Link>
                           </td>
-                          <td className="py-2.5 px-2 font-medium text-slate-800 truncate">
+                          <td className="py-2.5 px-2 font-normal text-slate-800 truncate">
                             <Link
                               href={`/it/tickets/${ticket.id}`}
                               className="hover:text-[#0284c7] transition-colors truncate block"
@@ -534,41 +534,41 @@ export default function OperationalITDashboardPage() {
                           </td>
                           <td className="py-2.5 px-2 truncate">
                             {isAssignedToMe ? (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                                 You
                               </span>
                             ) : ticket.assigned_personnel_name ? (
-                              <span className="text-slate-800 font-medium text-[11px] truncate block" title={ticket.assigned_personnel_name}>
+                              <span className="text-slate-800 font-normal text-xs truncate block" title={ticket.assigned_personnel_name}>
                                 {ticket.assigned_personnel_name}
                               </span>
                             ) : ticket.target_personnel_name ? (
-                              <span className="text-sky-700 text-[11px] truncate block" title={`Referenced to ${ticket.target_personnel_name}`}>
+                              <span className="text-sky-700 text-xs truncate block" title={`Referenced to ${ticket.target_personnel_name}`}>
                                 Ref: {ticket.target_personnel_name}
                               </span>
                             ) : (
-                              <span className="text-slate-400 italic text-[11px]">
+                              <span className="text-slate-400 text-xs">
                                 Unassigned
                               </span>
                             )}
                           </td>
                           <td className="py-2.5 px-2 truncate">
-                            <span className="block text-slate-800 font-medium text-[11px] leading-tight">
+                            <span className="block text-slate-800 font-normal text-xs leading-tight">
                               {formattedDate}
                             </span>
-                            <span className="block text-[10px] text-slate-400 leading-tight">
+                            <span className="block text-xs text-slate-400 leading-tight">
                               {formattedTime}
                             </span>
                           </td>
                           <td className="py-2.5 px-1 text-center">
                             <span
-                              className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border capitalize ${priorityColor}`}
+                              className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold border capitalize ${priorityColor}`}
                             >
                               {ticket.priority}
                             </span>
                           </td>
                           <td className="py-2.5 px-1 text-center">
                             <span
-                              className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusColor}`}
+                              className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold border ${statusColor}`}
                             >
                               {statusLabel}
                             </span>
@@ -642,7 +642,7 @@ export default function OperationalITDashboardPage() {
 
             {/* Pagination Footer matching mockup */}
             <div className="pt-2 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 shrink-0 mt-1">
-              <div className="text-[11px]">
+              <div className="text-xs">
                 Showing{' '}
                 <span className="font-semibold text-slate-800">
                   {filteredTickets.length === 0
@@ -720,7 +720,7 @@ export default function OperationalITDashboardPage() {
           <div className="lg:col-span-3 flex flex-col justify-between gap-3 stagger-children">
             {/* Widget 1: Log Summary Donut Chart */}
             <div className="bg-white border border-slate-200/80 rounded-xl shadow-sm p-3.5 shrink-0">
-              <h3 className="text-xs font-extrabold text-[#0a192f] tracking-tight mb-2">
+              <h3 className="text-xs font-semibold text-[#0a192f] tracking-tight mb-2">
                 Log Summary
               </h3>
 
@@ -785,10 +785,10 @@ export default function OperationalITDashboardPage() {
 
                   {/* Center Text */}
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-base font-extrabold text-[#0a192f] leading-none">
+                    <span className="text-sm font-semibold text-[#0a192f] leading-none">
                       {totalLogs}
                     </span>
-                    <span className="text-[9px] text-slate-500 font-medium mt-0.5">
+                    <span className="text-xs text-slate-500 font-normal mt-0.5">
                       Logs
                     </span>
                   </div>
@@ -799,25 +799,25 @@ export default function OperationalITDashboardPage() {
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className="w-2 h-2 rounded-full bg-[#15803d] shrink-0" />
-                      <span className="text-slate-600 font-medium text-[11px] truncate">Open</span>
+                      <span className="text-slate-600 font-normal text-xs truncate">Open</span>
                     </div>
-                    <span className="font-extrabold text-slate-900 text-xs ml-1">{openLogs}</span>
+                    <span className="font-semibold text-slate-900 text-xs ml-1">{openLogs}</span>
                   </div>
 
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className="w-2 h-2 rounded-full bg-[#0284c7] shrink-0" />
-                      <span className="text-slate-600 font-medium text-[11px] truncate">In Progress</span>
+                      <span className="text-slate-600 font-normal text-xs truncate">In Progress</span>
                     </div>
-                    <span className="font-extrabold text-slate-900 text-xs ml-1">{inProgressLogs}</span>
+                    <span className="font-semibold text-slate-900 text-xs ml-1">{inProgressLogs}</span>
                   </div>
 
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className="w-2 h-2 rounded-full bg-[#10b981] shrink-0" />
-                      <span className="text-slate-600 font-medium text-[11px] truncate">Resolved</span>
+                      <span className="text-slate-600 font-normal text-xs truncate">Resolved</span>
                     </div>
-                    <span className="font-extrabold text-slate-900 text-xs ml-1">{resolvedLogs}</span>
+                    <span className="font-semibold text-slate-900 text-xs ml-1">{resolvedLogs}</span>
                   </div>
                 </div>
               </div>
@@ -826,7 +826,7 @@ export default function OperationalITDashboardPage() {
             {/* Widget 2: Recent Activity Timeline */}
             <div className="bg-white border border-slate-200/80 rounded-xl shadow-sm p-3.5 flex-1 flex flex-col justify-between">
               <div>
-                <h3 className="text-xs font-extrabold text-[#0a192f] tracking-tight mb-2">
+                <h3 className="text-xs font-semibold text-[#0a192f] tracking-tight mb-2">
                   Recent Activity
                 </h3>
 
@@ -843,10 +843,10 @@ export default function OperationalITDashboardPage() {
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-medium text-slate-800 text-[10.5px] leading-snug line-clamp-2">
+                        <p className="font-normal text-slate-800 text-xs leading-snug line-clamp-2">
                           {act.description}
                         </p>
-                        <span className="text-[9px] text-slate-400 mt-0.5 block">
+                        <span className="text-xs text-slate-400 mt-0.5 block">
                           {formatRelativeTime(act.created_at)}
                         </span>
                       </div>
@@ -858,7 +858,7 @@ export default function OperationalITDashboardPage() {
               <div className="pt-1.5 text-right border-t border-slate-100 mt-1">
                 <Link
                   href="/admin/audit"
-                  className="text-[10px] font-semibold text-[#0284c7] hover:text-[#0f2d59] inline-flex items-center gap-1 transition-colors"
+                  className="text-xs font-semibold text-[#0284c7] hover:text-[#0f2d59] inline-flex items-center gap-1 transition-colors"
                 >
                   <span>View All Activity</span>
                   <span>→</span>
@@ -875,7 +875,7 @@ export default function OperationalITDashboardPage() {
           <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="text-base font-extrabold text-[#0a192f]">
+                <h3 className="text-sm font-semibold text-[#0a192f]">
                   + New Log (Manual Entry)
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -894,10 +894,10 @@ export default function OperationalITDashboardPage() {
             {modalSuccessRef ? (
               <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-2.5">
                 <CheckCircle2 className="w-7 h-7 text-emerald-600 mx-auto" />
-                <h4 className="font-bold text-emerald-900 text-sm">
+                <h4 className="font-semibold text-emerald-900 text-sm">
                   Log Registered Successfully!
                 </h4>
-                <p className="font-mono text-sm font-extrabold text-emerald-800">
+                <p className="font-mono text-sm font-semibold text-emerald-800">
                   {modalSuccessRef}
                 </p>
                 <button
@@ -919,7 +919,7 @@ export default function OperationalITDashboardPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Staff Full Name *
                     </label>
                     <input
@@ -932,7 +932,7 @@ export default function OperationalITDashboardPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Official Email *
                     </label>
                     <input
@@ -948,7 +948,7 @@ export default function OperationalITDashboardPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Staff ID (Optional)
                     </label>
                     <input
@@ -960,7 +960,7 @@ export default function OperationalITDashboardPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Department
                     </label>
                     <CustomSelect
@@ -979,7 +979,7 @@ export default function OperationalITDashboardPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Category *
                     </label>
                     <CustomSelect
@@ -995,7 +995,7 @@ export default function OperationalITDashboardPage() {
                     </CustomSelect>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Priority
                     </label>
                     <CustomSelect
@@ -1012,7 +1012,7 @@ export default function OperationalITDashboardPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Log Title *
                   </label>
                   <input
@@ -1026,7 +1026,7 @@ export default function OperationalITDashboardPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Description *
                   </label>
                   <textarea

@@ -227,10 +227,10 @@ export default function PublicReportPage() {
             <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">
+            <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
               Report Submitted Successfully
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 mt-2">
+            <p className="text-sm text-slate-600 mt-2">
               The IT department has received your request. An IT technician or team lead will review and assign your issue shortly.
             </p>
           </div>
@@ -239,10 +239,10 @@ export default function PublicReportPage() {
             {/* Reference Box */}
             <div className="p-4 rounded-xl bg-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-3">
               <div>
-                <span className="block text-[10px] uppercase font-mono tracking-wider text-emerald-400 font-semibold">
+                <span className="block text-xs uppercase font-mono tracking-wider text-emerald-400 font-semibold">
                   Ticket Reference ID
                 </span>
-                <span className="text-lg sm:text-xl font-mono font-bold tracking-tight">
+                <span className="text-sm font-mono font-semibold tracking-tight">
                   {receipt.reference}
                 </span>
               </div>
@@ -263,28 +263,28 @@ export default function PublicReportPage() {
               </div>
               <div className="py-2 flex justify-between">
                 <span className="text-slate-500">Employee Name</span>
-                <span className="font-medium text-slate-800">{receipt.requester_name}</span>
+                <span className="font-normal text-slate-800">{receipt.requester_name}</span>
               </div>
               <div className="py-2 flex justify-between">
                 <span className="text-slate-500">Department</span>
-                <span className="font-medium text-slate-800">{receipt.department_name}</span>
+                <span className="font-normal text-slate-800">{receipt.department_name}</span>
               </div>
               <div className="py-2 flex justify-between">
                 <span className="text-slate-500">Initial Status</span>
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
                   Open (Received)
                 </span>
               </div>
               {receipt.referenced_personnel_name && (
                 <div className="py-2 flex justify-between">
                   <span className="text-slate-500">Referenced IT Staff</span>
-                  <span className="font-medium text-slate-800">{receipt.referenced_personnel_name}</span>
+                  <span className="font-normal text-slate-800">{receipt.referenced_personnel_name}</span>
                 </div>
               )}
               {receipt.attachment_count > 0 && (
                 <div className="py-2 flex justify-between">
                   <span className="text-slate-500">Uploaded Attachments</span>
-                  <span className="font-medium text-slate-800">{receipt.attachment_count} file(s) attached</span>
+                  <span className="font-normal text-slate-800">{receipt.attachment_count} file(s) attached</span>
                 </div>
               )}
             </div>
@@ -335,7 +335,7 @@ export default function PublicReportPage() {
 
           <Link
             href="/track"
-            className="text-xs font-medium text-emerald-700 hover:text-emerald-800"
+            className="text-xs font-normal text-emerald-700 hover:text-emerald-800"
           >
             Already submitted? Track your report →
           </Link>
@@ -343,13 +343,13 @@ export default function PublicReportPage() {
 
         <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden animate-fade-in-up">
           <div className="p-6 sm:p-8 border-b border-slate-200 bg-linear-to-b from-slate-50 to-white">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold mb-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold mb-2">
               <span>Public Submission — No Account Needed</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
               Report an IT Issue or Complaint
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               Please complete this form with accurate information so the IT department can investigate and resolve your problem quickly.
             </p>
           </div>
@@ -368,10 +368,10 @@ export default function PublicReportPage() {
             {/* Section A: Employee Information */}
             <div>
               <div className="pb-3 border-b border-slate-100 flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
                   Section A: Employee Information
                 </h3>
-                <span className="text-[11px] text-slate-400">All fields required except phone</span>
+                <span className="text-xs text-slate-400">All fields required except phone</span>
               </div>
 
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -387,7 +387,7 @@ export default function PublicReportPage() {
                     placeholder="e.g. Adaeze Nwosu"
                     className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 outline-none"
                   />
-                  {errors.full_name && <p className="mt-1 text-[11px] text-red-600">{errors.full_name}</p>}
+                  {errors.full_name && <p className="mt-1 text-xs text-red-600">{errors.full_name}</p>}
                 </div>
 
                 <div>
@@ -402,7 +402,7 @@ export default function PublicReportPage() {
                     placeholder="e.g. JH-EMP-104"
                     className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs text-slate-900 font-mono placeholder:font-sans placeholder:text-slate-400 focus:border-slate-900 outline-none"
                   />
-                  {errors.staff_id && <p className="mt-1 text-[11px] text-red-600">{errors.staff_id}</p>}
+                  {errors.staff_id && <p className="mt-1 text-xs text-red-600">{errors.staff_id}</p>}
                 </div>
 
                 <div>
@@ -422,7 +422,7 @@ export default function PublicReportPage() {
                       </option>
                     ))}
                   </CustomSelect>
-                  {errors.department_id && <p className="mt-1 text-[11px] text-red-600">{errors.department_id}</p>}
+                  {errors.department_id && <p className="mt-1 text-xs text-red-600">{errors.department_id}</p>}
                 </div>
 
                 <div>
@@ -437,7 +437,7 @@ export default function PublicReportPage() {
                     placeholder="e.g. a.nwosu@joehanmarketing.com"
                     className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 outline-none"
                   />
-                  {errors.email && <p className="mt-1 text-[11px] text-red-600">{errors.email}</p>}
+                  {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
                 </div>
 
                 <div className="sm:col-span-2">
@@ -451,7 +451,7 @@ export default function PublicReportPage() {
                     placeholder="e.g. +234 803 123 4567 or Ext. 402"
                     className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 outline-none"
                   />
-                  {errors.phone && <p className="mt-1 text-[11px] text-red-600">{errors.phone}</p>}
+                  {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}
                 </div>
               </div>
             </div>
@@ -459,7 +459,7 @@ export default function PublicReportPage() {
             {/* Section B: Issue Information */}
             <div>
               <div className="pb-3 border-b border-slate-100 flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
                   Section B: Issue Information
                 </h3>
               </div>
@@ -477,7 +477,7 @@ export default function PublicReportPage() {
                     placeholder="Brief summary (e.g. Cannot connect to Office Wi-Fi on 2nd Floor)"
                     className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 outline-none"
                   />
-                  {errors.title && <p className="mt-1 text-[11px] text-red-600">{errors.title}</p>}
+                  {errors.title && <p className="mt-1 text-xs text-red-600">{errors.title}</p>}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -498,7 +498,7 @@ export default function PublicReportPage() {
                         </option>
                       ))}
                     </CustomSelect>
-                    {errors.category_id && <p className="mt-1 text-[11px] text-red-600">{errors.category_id}</p>}
+                    {errors.category_id && <p className="mt-1 text-xs text-red-600">{errors.category_id}</p>}
                   </div>
 
                   <div>
@@ -516,7 +516,7 @@ export default function PublicReportPage() {
                       <option value="high">High — Urgent issue blocking key departmental tasks</option>
                       <option value="critical">Critical — Complete system outage or security breach</option>
                     </CustomSelect>
-                    {errors.priority && <p className="mt-1 text-[11px] text-red-600">{errors.priority}</p>}
+                    {errors.priority && <p className="mt-1 text-xs text-red-600">{errors.priority}</p>}
                   </div>
                 </div>
 
@@ -536,11 +536,11 @@ export default function PublicReportPage() {
                       </option>
                     ))}
                   </CustomSelect>
-                  <p className="mt-1 text-[11px] text-slate-500">
+                  <p className="mt-1 text-xs text-slate-500">
                     The log will be assigned directly to the selected IT specialist.
                   </p>
                   {errors.referenced_personnel_id && (
-                    <p className="mt-1 text-[11px] text-red-600">{errors.referenced_personnel_id}</p>
+                    <p className="mt-1 text-xs text-red-600">{errors.referenced_personnel_id}</p>
                   )}
                 </div>
 
@@ -556,7 +556,7 @@ export default function PublicReportPage() {
                     placeholder="Describe what happened, error codes on screen, steps you already tried, and which device or application is affected..."
                     className="w-full p-3 rounded-lg border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 outline-none"
                   />
-                  {errors.description && <p className="mt-1 text-[11px] text-red-600">{errors.description}</p>}
+                  {errors.description && <p className="mt-1 text-xs text-red-600">{errors.description}</p>}
                 </div>
               </div>
             </div>
@@ -564,10 +564,10 @@ export default function PublicReportPage() {
             {/* Section C: Supporting Evidence */}
             <div>
               <div className="pb-3 border-b border-slate-100 flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
                   Section C: Supporting Evidence (Images & Documents)
                 </h3>
-                <span className="text-[11px] text-slate-400">Optional · Max 5 files · Up to 10 MB each</span>
+                <span className="text-xs text-slate-400">Optional · Max 5 files · Up to 10 MB each</span>
               </div>
 
               <div className="mt-4">
@@ -595,13 +595,13 @@ export default function PublicReportPage() {
                   <p className="text-xs font-semibold text-slate-800">
                     Click to browse files or drag & drop here
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-1">
+                  <p className="text-xs text-slate-500 mt-1">
                     Screenshots (PNG, JPG, WebP), PDFs, Word (.docx), Excel (.xlsx), or text files. Executable files (.exe, .bat, etc.) are strictly blocked.
                   </p>
                 </div>
 
                 {errors.attachments && (
-                  <p className="mt-2 text-xs text-red-600 font-medium">{errors.attachments}</p>
+                  <p className="mt-2 text-xs text-red-600 font-normal">{errors.attachments}</p>
                 )}
 
                 {/* File Attachment List */}
@@ -634,7 +634,7 @@ export default function PublicReportPage() {
                               <p className="text-xs font-semibold text-slate-900 truncate">
                                 {file.name}
                               </p>
-                              <p className="text-[11px] text-slate-400">
+                              <p className="text-xs text-slate-400">
                                 {(file.size / (1024 * 1024)).toFixed(2)} MB · {file.type || 'Document'}
                               </p>
                             </div>
@@ -658,7 +658,7 @@ export default function PublicReportPage() {
 
             {/* Submit Action */}
             <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <p className="text-[11px] text-slate-500 text-center sm:text-left">
+              <p className="text-xs text-slate-500 text-center sm:text-left">
                 By submitting this form, you confirm you are an authorized employee of JoeHan Network Marketing LTD.
               </p>
 

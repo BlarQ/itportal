@@ -65,7 +65,7 @@ function TrackContent() {
     <div className="space-y-6">
       {/* Search Card */}
       <div className="bg-white border border-slate-200 rounded-2xl shadow-xs p-6 sm:p-8 animate-fade-in-up">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-800 mb-1">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-800 mb-1">
           Verify & Lookup Ticket
         </h2>
         <p className="text-xs text-slate-500 mb-6">
@@ -133,14 +133,14 @@ function TrackContent() {
         <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden animate-scale-in">
           <div className="p-6 sm:p-8 border-b border-slate-200 bg-linear-to-b from-slate-50 to-white">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-              <span className="font-mono text-xs font-bold text-slate-900 px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-md">
+              <span className="font-mono text-xs font-semibold text-slate-900 px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-md">
                 {ticket.reference}
               </span>
               <StatusBadge status={ticket.status} />
             </div>
 
-            <h3 className="text-lg font-bold text-slate-900">{ticket.title}</h3>
-            <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-slate-500 font-medium">
+            <h3 className="text-sm font-semibold text-slate-900">{ticket.title}</h3>
+            <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-slate-500 font-normal">
               <div className="flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-slate-400" />
                 <span>{ticket.category_name}</span>
@@ -160,7 +160,7 @@ function TrackContent() {
 
           <div className="p-6 sm:p-8 space-y-6">
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-2">
                 <MessageSquare className="w-3.5 h-3.5 text-emerald-700" />
                 <span>Public Updates & Responses from IT Support</span>
               </h4>
@@ -169,7 +169,7 @@ function TrackContent() {
                 <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 text-center">
                   <Clock className="w-6 h-6 text-slate-400 mx-auto mb-2" />
                   <p className="text-xs font-semibold text-slate-700">No public replies posted yet</p>
-                  <p className="text-[11px] text-slate-500 mt-1 max-w-sm mx-auto">
+                  <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
                     Your report is currently in queue. Once an assigned technician or IT lead records a progress update, it will appear here.
                   </p>
                 </div>
@@ -179,7 +179,7 @@ function TrackContent() {
                     <div key={i} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                       <div className="flex items-center justify-between text-xs font-semibold text-slate-900">
                         <span>{resp.author}</span>
-                        <span className="text-[10px] text-slate-400 font-normal">
+                        <span className="text-xs text-slate-400 font-normal">
                           {formatRelativeTime(resp.created_at)}
                         </span>
                       </div>
@@ -197,7 +197,7 @@ function TrackContent() {
                 <ShieldCheck className="w-4 h-4 text-emerald-700" />
                 <span>Privacy & Security Notice</span>
               </p>
-              <p className="text-[11px] leading-relaxed">
+              <p className="text-xs leading-relaxed">
                 Internal IT troubleshooting steps, employee passwords, vendor discussions, and private staff comments are never exposed through public tracking.
               </p>
             </div>
@@ -223,14 +223,14 @@ export default function PublicTrackPage() {
 
           <Link
             href="/report"
-            className="text-xs font-medium text-emerald-700 hover:text-emerald-800"
+            className="text-xs font-normal text-emerald-700 hover:text-emerald-800"
           >
             Need to report a new problem? →
           </Link>
         </div>
 
         <div className="mb-6 text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
             Track Your IT Issue Report
           </h1>
           <p className="text-xs text-slate-500 mt-1">

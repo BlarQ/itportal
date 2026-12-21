@@ -110,7 +110,7 @@ export function TicketDetailView({
         <div className="pt-2">
           <Link
             href={backHref}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-normal text-slate-700"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{backLabel}</span>
@@ -298,7 +298,7 @@ export function TicketDetailView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
+          className="inline-flex items-center gap-1.5 text-xs font-normal text-slate-600 hover:text-slate-900"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>{backLabel}</span>
@@ -326,7 +326,7 @@ export function TicketDetailView({
       {feedbackBanner && (
         <div
           className={cn(
-            'px-4 py-3 rounded-lg border text-xs font-medium flex items-center justify-between animate-pop',
+            'px-4 py-3 rounded-lg border text-xs font-normal flex items-center justify-between animate-pop',
             feedbackBanner.type === 'success'
               ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
               : 'bg-red-50 border-red-200 text-red-800'
@@ -343,7 +343,7 @@ export function TicketDetailView({
           <button
             type="button"
             onClick={() => setFeedbackBanner(null)}
-            className="text-[11px] underline ml-4"
+            className="text-xs underline ml-4"
           >
             Dismiss
           </button>
@@ -356,7 +356,7 @@ export function TicketDetailView({
         <div className="lg:col-span-2 space-y-6">
           {/* Issue Header Card */}
           <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-            <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">
               {ticket.title}
             </h2>
 
@@ -366,11 +366,11 @@ export function TicketDetailView({
 
             {/* Attachments Section */}
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">
                 Supporting Attachments ({ticketAttachments.length})
               </h4>
               {ticketAttachments.length === 0 ? (
-                <p className="text-xs text-slate-400 italic">No attachments submitted with this ticket.</p>
+                <p className="text-xs text-slate-400">No attachments submitted with this ticket.</p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {ticketAttachments.map((att) => (
@@ -382,7 +382,7 @@ export function TicketDetailView({
                         <FileText className="w-4 h-4 text-slate-400 shrink-0" />
                         <div className="min-w-0">
                           <p className="font-semibold text-slate-800 truncate">{att.file_name}</p>
-                          <p className="text-[10px] text-slate-400">
+                          <p className="text-xs text-slate-400">
                             {formatFileSize(att.file_size)} · {att.uploader_name}
                           </p>
                         </div>
@@ -405,7 +405,7 @@ export function TicketDetailView({
           {/* Communication / Discussion */}
           <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-emerald-700" />
                 <span>Ticket Communication ({ticketComments.length})</span>
               </h3>
@@ -414,7 +414,7 @@ export function TicketDetailView({
             {/* Comment List */}
             <div className="space-y-3">
               {ticketComments.length === 0 ? (
-                <p className="text-xs text-slate-400 italic py-2">No comments or notes posted yet.</p>
+                <p className="text-xs text-slate-400 py-2">No comments or notes posted yet.</p>
               ) : (
                 ticketComments.map((c) => (
                   <div
@@ -430,16 +430,16 @@ export function TicketDetailView({
                       <div className="flex items-center gap-2">
                         <span className="text-slate-900">{c.author_name}</span>
                         {c.is_internal ? (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-200/80 text-amber-900 font-bold uppercase tracking-wide">
+                          <span className="text-xs px-1.5 py-0.2 rounded bg-amber-200/80 text-amber-900 font-semibold uppercase tracking-wide">
                             Internal Note
                           </span>
                         ) : (
-                          <span className="text-[10px] text-slate-500 font-normal">
+                          <span className="text-xs text-slate-500 font-normal">
                             ({c.author_role.replace('_', ' ')})
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-slate-400 font-normal">
+                      <span className="text-xs text-slate-400 font-normal">
                         {formatRelativeTime(c.created_at)}
                       </span>
                     </div>
@@ -494,7 +494,7 @@ export function TicketDetailView({
 
           {/* Activity Audit Timeline */}
           <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
               Audit & Activity History ({ticketActivities.length})
             </h3>
             <div className="space-y-3">
@@ -502,8 +502,8 @@ export function TicketDetailView({
                 <div key={act.id} className="flex items-start gap-3 text-xs">
                   <div className="w-2 h-2 rounded-full bg-slate-300 mt-1.5 shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-slate-800 font-medium">{act.description}</p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
+                    <p className="text-slate-800 font-normal">{act.description}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">
                       {formatDateTime(act.created_at)} · {act.actor_name}
                     </p>
                   </div>
@@ -517,43 +517,43 @@ export function TicketDetailView({
         <div className="space-y-6">
           {/* Employee & Ticket Metadata */}
           <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-4 text-xs">
-            <h3 className="font-bold uppercase tracking-wider text-slate-800 pb-2 border-b border-slate-100">
+            <h3 className="font-semibold uppercase tracking-wider text-slate-800 pb-2 border-b border-slate-100">
               Requester Information
             </h3>
 
             <div>
-              <span className="text-slate-400 block text-[11px]">Employee Name</span>
+              <span className="text-slate-400 block text-xs">Employee Name</span>
               <span className="font-semibold text-slate-900">{ticket.requester_name}</span>
             </div>
 
             <div>
-              <span className="text-slate-400 block text-[11px]">Staff ID</span>
+              <span className="text-slate-400 block text-xs">Staff ID</span>
               <span className="font-mono text-slate-800">{ticket.requester_staff_id}</span>
             </div>
 
             <div>
-              <span className="text-slate-400 block text-[11px]">Department</span>
+              <span className="text-slate-400 block text-xs">Department</span>
               <span className="text-slate-800">{ticket.department_name}</span>
             </div>
 
             <div>
-              <span className="text-slate-400 block text-[11px]">Official Email</span>
+              <span className="text-slate-400 block text-xs">Official Email</span>
               <span className="text-slate-800 font-mono">{ticket.requester_email}</span>
             </div>
 
             {ticket.requester_phone && (
               <div>
-                <span className="text-slate-400 block text-[11px]">Phone / Ext.</span>
+                <span className="text-slate-400 block text-xs">Phone / Ext.</span>
                 <span className="text-slate-800 font-mono">{ticket.requester_phone}</span>
               </div>
             )}
 
             {ticket.target_personnel_name && (
               <div className="pt-2 border-t border-slate-100">
-                <span className="text-amber-800 block text-[11px] font-semibold">
+                <span className="text-amber-800 block text-xs font-semibold">
                   Referenced IT Personnel:
                 </span>
-                <span className="text-slate-800 font-medium">
+                <span className="text-slate-800 font-normal">
                   {ticket.target_personnel_name} ({ticket.target_personnel_staff_id})
                 </span>
               </div>
@@ -568,7 +568,7 @@ export function TicketDetailView({
                   <Wrench className="w-3.5 h-3.5 text-emerald-400" />
                   IT Operations Workspace
                 </span>
-                <span className="text-[10px] font-mono text-slate-400 uppercase">
+                <span className="text-xs font-mono text-slate-400 uppercase">
                   Authorized
                 </span>
               </div>
@@ -593,7 +593,7 @@ export function TicketDetailView({
 
                 {(isAdmin || isLead || isAssignedToMe || Boolean(currentPersonnel)) && (
                   <form onSubmit={handleAssignPersonnel} className="space-y-2.5 pt-1">
-                    <label className="block text-[11px] font-medium text-slate-600">
+                    <label className="block text-xs font-normal text-slate-600">
                       {isAssignedToMe ? 'Reassign Ticket to Another Specialist:' : 'Assign / Reassign to Specialist:'}
                     </label>
                     <CustomSelect
@@ -674,7 +674,7 @@ export function TicketDetailView({
                 </span>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-normal text-slate-600 mb-1">
                     Troubleshooting Steps & Findings:
                   </label>
                   <textarea
@@ -687,7 +687,7 @@ export function TicketDetailView({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-normal text-slate-600 mb-1">
                     Resolution Notes:
                   </label>
                   <textarea

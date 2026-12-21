@@ -200,7 +200,7 @@ export default function AdminITPersonnelManagementPage() {
       <div className="space-y-6">
         {banner && (
           <div
-            className={`px-4 py-3 rounded-lg border text-xs font-medium flex items-center justify-between ${banner.type === 'success'
+            className={`px-4 py-3 rounded-lg border text-xs font-normal flex items-center justify-between ${banner.type === 'success'
               ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
               : 'bg-red-50 border-red-200 text-red-800'
               }`}
@@ -216,7 +216,7 @@ export default function AdminITPersonnelManagementPage() {
             <button
               type="button"
               onClick={() => setBanner(null)}
-              className="text-[11px] underline"
+              className="text-xs underline"
             >
               Dismiss
             </button>
@@ -251,7 +251,7 @@ export default function AdminITPersonnelManagementPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
               <div>
-                <label className="block font-medium text-slate-700 mb-1">
+                <label className="block font-normal text-slate-700 mb-1">
                   Full Name *
                 </label>
                 <input
@@ -265,7 +265,7 @@ export default function AdminITPersonnelManagementPage() {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 mb-1">
+                <label className="block font-normal text-slate-700 mb-1">
                   Official Staff ID *
                 </label>
                 <input
@@ -279,7 +279,7 @@ export default function AdminITPersonnelManagementPage() {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 mb-1">
+                <label className="block font-normal text-slate-700 mb-1">
                   Official Email *
                 </label>
                 <input
@@ -293,7 +293,7 @@ export default function AdminITPersonnelManagementPage() {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 mb-1">
+                <label className="block font-normal text-slate-700 mb-1">
                   Department / Unit *
                 </label>
                 <input
@@ -307,7 +307,7 @@ export default function AdminITPersonnelManagementPage() {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 mb-1">
+                <label className="block font-normal text-slate-700 mb-1">
                   Job Title / Designation *
                 </label>
                 <input
@@ -321,7 +321,7 @@ export default function AdminITPersonnelManagementPage() {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 mb-1">
+                <label className="block font-normal text-slate-700 mb-1">
                   Contact Phone *
                 </label>
                 <input
@@ -335,7 +335,7 @@ export default function AdminITPersonnelManagementPage() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block font-medium text-slate-700 mb-1">
+                <label className="block font-normal text-slate-700 mb-1">
                   Specialisation / Area of Responsibility *
                 </label>
                 <input
@@ -349,7 +349,7 @@ export default function AdminITPersonnelManagementPage() {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 mb-1">
+                <label className="block font-normal text-slate-700 mb-1">
                   Account Status
                 </label>
                 <CustomSelect
@@ -369,7 +369,7 @@ export default function AdminITPersonnelManagementPage() {
               <button
                 type="button"
                 onClick={() => setShowRegisterForm(false)}
-                className="px-4 py-2 rounded-md border border-slate-200 text-xs font-medium text-slate-700"
+                className="px-4 py-2 rounded-md border border-slate-200 text-xs font-normal text-slate-700"
               >
                 Cancel
               </button>
@@ -393,7 +393,7 @@ export default function AdminITPersonnelManagementPage() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <th className="py-3.5 px-5">IT Specialist</th>
                   <th className="py-3.5 px-4">Unit & Designation</th>
                   <th className="py-3.5 px-4">Specialisation</th>
@@ -407,14 +407,14 @@ export default function AdminITPersonnelManagementPage() {
                   <tr key={person.id} className="hover:bg-slate-50/70">
                     <td className="py-4 px-5">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-[#0b1220] text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#0b1220] text-emerald-300 font-semibold text-xs flex items-center justify-center shrink-0">
                           {getInitials(person.full_name)}
                         </div>
                         <div>
                           <div className="font-semibold text-slate-900">
                             {person.full_name}
                           </div>
-                          <div className="text-[11px] font-mono text-slate-400">
+                          <div className="text-xs font-mono text-slate-400">
                             {person.staff_id}
                           </div>
                         </div>
@@ -425,7 +425,7 @@ export default function AdminITPersonnelManagementPage() {
                       <div className="font-semibold text-slate-800">
                         {person.designation}
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs text-slate-500">
                         {person.department_unit}
                       </div>
                     </td>
@@ -434,7 +434,7 @@ export default function AdminITPersonnelManagementPage() {
                       {person.specialisation}
                     </td>
 
-                    <td className="py-4 px-4 font-mono text-[11px] text-slate-600">
+                    <td className="py-4 px-4 font-mono text-xs text-slate-600">
                       <div>{person.email}</div>
                       <div className="text-slate-400">{person.contact_phone}</div>
                     </td>

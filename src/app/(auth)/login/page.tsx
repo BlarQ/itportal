@@ -230,24 +230,24 @@ function LoginForm() {
           <div className="w-11 h-11 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-[#0284c7] shadow-sm mb-2.5">
             <KeyRound className="w-5 h-5" strokeWidth={2} />
           </div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight">
+          <h2 className="text-2xl font-semibold text-[#0a192f] tracking-tight">
             Verify Sign-In OTP
           </h2>
-          <p className="mt-1 text-xs text-slate-500 font-medium leading-snug">
+          <p className="mt-1 text-xs text-slate-500 font-normal leading-snug">
             Enter the 6-digit code sent to{' '}
             <strong className="text-slate-700 break-all">{otpEmail}</strong>
           </p>
         </div>
 
         {infoMsg && (
-          <div className="mt-3.5 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] flex items-center gap-2">
+          <div className="mt-3.5 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
             <span>{infoMsg}</span>
           </div>
         )}
 
         {error && (
-          <div className="mt-3.5 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-[11px] flex items-center gap-2">
+          <div className="mt-3.5 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
             <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-600" />
             <span>{error}</span>
           </div>
@@ -256,14 +256,14 @@ function LoginForm() {
         <form onSubmit={handleVerifyOtp} className="mt-4 space-y-3.5">
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-[11px] font-semibold text-slate-700">
+              <label className="text-xs font-semibold text-slate-700">
                 6-Digit Sign-In Code
               </label>
               <button
                 type="button"
                 onClick={() => void handleResendOtp()}
                 disabled={resendCooldown > 0 || loading}
-                className="text-[11px] font-semibold text-[#0284c7] hover:text-[#0f2d59] disabled:text-slate-400 transition-colors flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+                className="text-xs font-semibold text-[#0284c7] hover:text-[#0f2d59] disabled:text-slate-400 transition-colors flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
               >
                 <RotateCw className={`w-2.5 h-2.5 ${loading ? 'animate-spin' : ''}`} />
                 <span>
@@ -282,7 +282,7 @@ function LoginForm() {
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
               placeholder="123456"
-              className="w-full h-11 text-center font-mono text-lg font-bold tracking-[0.4em] rounded-xl border border-slate-200 text-slate-900 placeholder:text-slate-300 placeholder:tracking-normal focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15 outline-none transition-all"
+              className="w-full h-12 text-center font-mono text-2xl font-semibold tracking-[0.35em] rounded-xl border border-slate-200 text-slate-900 placeholder:text-slate-300 placeholder:tracking-normal focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15 outline-none transition-all"
             />
           </div>
 
@@ -293,7 +293,7 @@ function LoginForm() {
               onChange={(e) => setRememberMe(e.target.checked)}
               className="mt-0.5 w-3.5 h-3.5 rounded border-slate-300 text-[#0f2d59] focus:ring-[#0284c7] accent-[#0f2d59] shrink-0"
             />
-            <span className="text-[11px] text-slate-600 leading-snug">
+            <span className="text-xs text-slate-600 leading-snug">
               <strong className="text-slate-800">Remember me for 30 days</strong> — skip OTP on this
               browser for 30 days, then reset automatically.
             </span>
@@ -327,7 +327,7 @@ function LoginForm() {
                 setError(null);
                 setInfoMsg(null);
               }}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#0f2d59] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#0f2d59] transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3 h-3" />
               <span>Back to Sign In</span>
@@ -345,23 +345,23 @@ function LoginForm() {
         <div className="w-11 h-11 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-[#0284c7] shadow-sm mb-2.5">
           <ShieldCheck className="w-6 h-6" strokeWidth={2} />
         </div>
-        <h2 className="text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight">
+        <h2 className="text-2xl font-semibold text-[#0a192f] tracking-tight">
           IT Login
         </h2>
-        <p className="mt-1 text-xs text-slate-500 font-medium">
+        <p className="mt-1 text-xs text-slate-500 font-normal">
           Sign in to your IT dashboard
         </p>
       </div>
 
       {infoMsg && (
-        <div className="mt-3.5 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] flex items-center gap-2">
+        <div className="mt-3.5 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
           <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
           <span>{infoMsg}</span>
         </div>
       )}
 
       {error && (
-        <div className="mt-3.5 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-[11px] flex items-center gap-2">
+        <div className="mt-3.5 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
           <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-600" />
           <span>{error}</span>
         </div>
@@ -370,7 +370,7 @@ function LoginForm() {
       {/* Credentials Form */}
       <form onSubmit={handleLogin} className="mt-4 space-y-3.5">
         <div>
-          <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 mb-1">
             Email Address
           </label>
           <div className="relative">
@@ -387,7 +387,7 @@ function LoginForm() {
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 mb-1">
             Password
           </label>
           <div className="relative">
@@ -429,21 +429,21 @@ function LoginForm() {
                 onChange={(e) => setRememberMe(e.target.checked)}
                 className="w-3.5 h-3.5 rounded border-slate-300 text-[#0f2d59] focus:ring-[#0284c7] accent-[#0f2d59]"
               />
-              <span className="text-[11px] text-slate-600 font-medium">
+              <span className="text-xs text-slate-600 font-normal">
                 Remember me (30 days)
               </span>
             </label>
 
             <Link
               href="/forgot-password"
-              className="text-[11px] font-semibold text-[#0284c7] hover:text-[#0f2d59] transition-colors shrink-0"
+              className="text-xs font-semibold text-[#0284c7] hover:text-[#0f2d59] transition-colors shrink-0"
             >
               Forgot password?
             </Link>
           </div>
 
           {isTrustedForCurrentEmail && trustedDevice && rememberMe ? (
-            <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50/80 border border-emerald-200/80 text-[10px] text-emerald-800">
+            <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50/80 border border-emerald-200/80 text-xs text-emerald-800">
               <span>
                 Trusted device active until <strong>{formatShortDate(trustedDevice.expiresAt)}</strong> (OTP skipped)
               </span>
@@ -456,7 +456,7 @@ function LoginForm() {
               </button>
             </div>
           ) : (
-            <p className="text-[10px] text-slate-400">
+            <p className="text-xs text-slate-400">
               Email OTP verification is required on sign-in unless remembered for 30 days.
             </p>
           )}
@@ -531,10 +531,10 @@ export default function LoginPage() {
                 priority
               />
               <div className="flex flex-col">
-                <span className="text-lg font-extrabold tracking-tight text-white leading-none">
+                <span className="text-sm font-semibold tracking-tight text-white leading-none">
                   JoeHan
                 </span>
-                <span className="text-[11px] font-medium text-sky-400 tracking-wide mt-1">
+                <span className="text-xs font-normal text-sky-400 tracking-wide mt-1">
                   IT Support Desk
                 </span>
               </div>
@@ -547,10 +547,10 @@ export default function LoginPage() {
               {/* Vertical Accent Bar */}
               <div className="w-1.5 h-12 bg-[#0284c7] rounded-full shrink-0 mt-1 shadow-sm shadow-sky-500/50" />
               <div>
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-[1.15]">
+                <h1 className="text-2xl font-semibold text-white tracking-tight leading-[1.15]">
                   IT Personnel Login
                 </h1>
-                <p className="mt-2 text-xs sm:text-sm text-slate-300 font-normal leading-relaxed">
+                <p className="mt-2 text-sm text-slate-300 font-normal leading-relaxed">
                   Access the GRP logs dashboard to manage, treat and resolve user reports.
                 </p>
               </div>
@@ -562,7 +562,7 @@ export default function LoginPage() {
                 <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-sky-400 shrink-0 backdrop-blur-sm shadow-sm">
                   <Layers className="w-5 h-5" strokeWidth={2.2} />
                 </div>
-                <span className="text-xs sm:text-sm font-bold text-white tracking-tight">
+                <span className="text-sm font-semibold text-white tracking-tight">
                   View & Manage Logs
                 </span>
               </div>
@@ -571,7 +571,7 @@ export default function LoginPage() {
                 <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-sky-400 shrink-0 backdrop-blur-sm shadow-sm">
                   <UserCheck className="w-5 h-5" strokeWidth={2.2} />
                 </div>
-                <span className="text-xs sm:text-sm font-bold text-white tracking-tight">
+                <span className="text-sm font-semibold text-white tracking-tight">
                   Treat and Resolve Issues
                 </span>
               </div>
@@ -580,7 +580,7 @@ export default function LoginPage() {
                 <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-sky-400 shrink-0 backdrop-blur-sm shadow-sm">
                   <BarChart3 className="w-5 h-5" strokeWidth={2.2} />
                 </div>
-                <span className="text-xs sm:text-sm font-bold text-white tracking-tight">
+                <span className="text-sm font-semibold text-white tracking-tight">
                   Track Performance
                 </span>
               </div>

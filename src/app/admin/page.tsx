@@ -141,7 +141,7 @@ export default function AdminOverviewPage() {
                     <div className="w-9 h-9 rounded-lg bg-slate-100 group-hover:bg-slate-900 group-hover:text-emerald-400 text-slate-700 flex items-center justify-center transition-colors">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <span className="text-[11px] font-mono text-slate-500 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded">
+                    <span className="text-xs font-mono text-slate-500 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded">
                       {mod.stat}
                     </span>
                   </div>
@@ -190,7 +190,7 @@ export default function AdminOverviewPage() {
                   </span>{' '}
                   <span className="text-slate-600">— {log.description}</span>
                 </div>
-                <span className="font-mono text-[11px] text-slate-400 shrink-0">
+                <span className="font-mono text-xs text-slate-400 shrink-0">
                   {formatLagosDateTime(log.created_at)}
                 </span>
               </div>
