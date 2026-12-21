@@ -2,6 +2,7 @@
 
 import crypto from 'node:crypto';
 import { cookies } from 'next/headers';
+import { createClient as createStatelessSupabaseClient } from '@supabase/supabase-js';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import {
   getSupabaseAdmin,
@@ -12,9 +13,14 @@ import {
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { ensureStaffAuthUsersExist } from '@/lib/supabase/auth-admin';
 import { requireStaff, getCurrentUser, homeForRole, STAFF_ROLES, type StaffRole } from '@/lib/auth';
-import { loginSchema, requestPasswordResetOtpSchema, verifyOtpAndResetPasswordSchema } from '@/lib/validations';
+import {
+  loginSchema,
+  requestPasswordResetOtpSchema,
+  verifyLoginOtpSchema,
+  verifyOtpAndResetPasswordSchema,
+} from '@/lib/validations';
 import { generateUuid, mutateDatabase, readDatabase } from '@/lib/store/server-db';
-import { sendPasswordResetOtpEmail } from '@/lib/notify/email';
+import { sendLoginOtpEmail, sendPasswordResetOtpEmail } from '@/lib/notify/email';
 import {
   syncPasswordResetOtpToSupabase,
   syncPasswordResetOtpUsedToSupabase,
@@ -22,27 +28,37 @@ import {
 } from '@/lib/supabase/db';
 import { burnPasswordCheck, hashPassword, verifyPassword } from '@/lib/security/password';
 import {
+  LOGIN_CHALLENGE_TTL_SECONDS,
   SESSION_COOKIE_NAME,
   SESSION_REMEMBER_TTL_SECONDS,
   SESSION_TTL_SECONDS,
+  TRUSTED_DEVICE_COOKIE_NAME,
+  TRUSTED_DEVICE_TTL_SECONDS,
+  signLoginChallengeToken,
   signSessionToken,
+  signTrustedDeviceToken,
+  verifyLoginChallengeToken,
+  verifyTrustedDeviceToken,
 } from '@/lib/security/session-token';
-import type { PasswordResetOtp, Profile, TicketActivityLog } from '@/types';
+import type { LoginOtpToken, PasswordResetOtp, Profile, TicketActivityLog } from '@/types';
+
+const MAX_LOGIN_OTP_ATTEMPTS = 5;
+const LOGIN_OTP_RESEND_COOLDOWN_MS = 30 * 1000;
 
 async function setLocalSessionCookie(
   uid: string,
   role: StaffRole,
-  rememberMe: boolean
+  ttlSeconds: number
 ): Promise<void> {
-  const ttlSeconds = rememberMe ? SESSION_REMEMBER_TTL_SECONDS : SESSION_TTL_SECONDS;
-  const token = await signSessionToken(uid, role, ttlSeconds);
+  const safeTtl = Math.max(60, Math.floor(ttlSeconds));
+  const token = await signSessionToken(uid, role, safeTtl);
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     path: '/',
-    maxAge: ttlSeconds,
+    maxAge: safeTtl,
   });
 }
 
@@ -55,7 +71,29 @@ async function clearLocalSessionCookie(): Promise<void> {
   }
 }
 
-async function recordLoginAudit(profile: Profile): Promise<void> {
+async function setTrustedDeviceCookie(uid: string, email: string): Promise<string> {
+  const { token, exp } = await signTrustedDeviceToken(uid, email, TRUSTED_DEVICE_TTL_SECONDS);
+  const cookieStore = await cookies();
+  cookieStore.set(TRUSTED_DEVICE_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: TRUSTED_DEVICE_TTL_SECONDS,
+  });
+  return new Date(exp * 1000).toISOString();
+}
+
+async function clearTrustedDeviceCookie(): Promise<void> {
+  try {
+    const cookieStore = await cookies();
+    cookieStore.delete(TRUSTED_DEVICE_COOKIE_NAME);
+  } catch {
+    // Ignore cookie errors outside request context
+  }
+}
+
+async function recordLoginAudit(profile: Profile, detail: string): Promise<void> {
   const nowIso = new Date().toISOString();
   const loginLog: TicketActivityLog = {
     id: generateUuid('act'),
@@ -66,7 +104,7 @@ async function recordLoginAudit(profile: Profile): Promise<void> {
     action: 'user_login',
     old_value: null,
     new_value: 'Active Session',
-    description: `${profile.full_name} (${profile.email}) signed in to the IT dashboard.`,
+    description: `${profile.full_name} (${profile.email}) ${detail}`,
     created_at: nowIso,
   };
 
@@ -83,33 +121,31 @@ async function recordLoginAudit(profile: Profile): Promise<void> {
 }
 
 /**
- * Signs in a staff member or administrator via Supabase Auth when reachable,
- * or falls back seamlessly to local database scrypt verification + signed HMAC session cookie.
+ * Verifies staff email + password WITHOUT writing any browser auth cookies,
+ * so 2-step OTP can never be bypassed before verification completes.
  */
-export async function loginAction(rawInput: {
-  email: string;
-  password: string;
-  rememberMe?: boolean;
-  remember_me?: boolean;
-}): Promise<{ ok: boolean; error?: string; user?: Profile; redirectTo?: string }> {
-  const parsed = loginSchema.safeParse(rawInput);
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message || 'Invalid credentials.' };
-  }
-
-  const email = parsed.data.email.trim().toLowerCase();
-  const password = parsed.data.password;
-  const isRememberMe = Boolean(rawInput.rememberMe ?? rawInput.remember_me);
-
+async function verifyStaffCredentials(
+  email: string,
+  password: string
+): Promise<{ ok: true; profile: Profile } | { ok: false; error: string }> {
   let shouldUseLocalFallback = !isSupabaseConfigured() || isSupabaseTemporarilyUnreachable();
 
-  // 1. Try native Supabase Auth when configured and reachable
+  // 1. Try stateless Supabase Auth password verification when configured and reachable
   if (!shouldUseLocalFallback) {
     try {
-      const supabase = await createServerSupabaseClient({ rememberMe: isRememberMe });
-      const admin = getSupabaseAdmin() || supabase;
+      const statelessSupabase = createStatelessSupabaseClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        {
+          auth: {
+            autoRefreshToken: false,
+            persistSession: false,
+          },
+        }
+      );
+      const admin = getSupabaseAdmin() || statelessSupabase;
 
-      let { data, error } = await supabase.auth.signInWithPassword({
+      let { data, error } = await statelessSupabase.auth.signInWithPassword({
         email,
         password,
       });
@@ -118,10 +154,9 @@ export async function loginAction(rawInput: {
         markSupabaseUnreachable();
         shouldUseLocalFallback = true;
       } else {
-        // If user is not yet created in Supabase Auth, attempt automatic staff provisioning
         if (error && error.message.includes('Invalid login credentials')) {
           await ensureStaffAuthUsersExist();
-          const retry = await supabase.auth.signInWithPassword({ email, password });
+          const retry = await statelessSupabase.auth.signInWithPassword({ email, password });
           data = retry.data;
           error = retry.error;
         }
@@ -135,14 +170,12 @@ export async function loginAction(rawInput: {
             error: error?.message || 'Invalid official email or password.',
           };
         } else {
-          // Fetch authorized staff profile from Supabase profiles table
           let { data: profile } = await admin
             .from('profiles')
             .select('*')
             .or(`id.eq.${data.user.id},email.eq.${email}`)
             .maybeSingle();
 
-          // If profile row was not yet created, create it from auth metadata
           if (!profile) {
             const meta = data.user.user_metadata || {};
             const newProfile: Partial<Profile> = {
@@ -163,7 +196,6 @@ export async function loginAction(rawInput: {
           }
 
           if (!STAFF_ROLES.includes(profile.role as StaffRole)) {
-            await supabase.auth.signOut();
             return {
               ok: false,
               error: 'Access restricted to registered IT personnel and administrators.',
@@ -171,21 +203,13 @@ export async function loginAction(rawInput: {
           }
 
           if (!profile.is_active) {
-            await supabase.auth.signOut();
             return {
               ok: false,
               error: 'This personnel account is deactivated. Contact the administrator.',
             };
           }
 
-          await setLocalSessionCookie(profile.id, profile.role as StaffRole, isRememberMe);
-          await recordLoginAudit(profile as Profile);
-
-          return {
-            ok: true,
-            user: profile as Profile,
-            redirectTo: homeForRole(profile.role),
-          };
+          return { ok: true, profile: profile as Profile };
         }
       }
     } catch (err: unknown) {
@@ -193,7 +217,7 @@ export async function loginAction(rawInput: {
         markSupabaseUnreachable();
         shouldUseLocalFallback = true;
       } else {
-        console.error('[Auth Action] Sign-in exception:', err);
+        console.error('[Auth Action] Sign-in verification exception:', err);
         return {
           ok: false,
           error: 'An error occurred during authentication. Please verify your connection.',
@@ -202,60 +226,262 @@ export async function loginAction(rawInput: {
     }
   }
 
-  // 2. Local database authentication fallback (when Supabase is unconfigured or unreachable)
+  // 2. Local database credential verification fallback
+  const db = readDatabase();
+  const localProfile = db.profiles.find((p) => p.email.toLowerCase() === email);
+
+  if (!localProfile) {
+    burnPasswordCheck(password);
+    return {
+      ok: false,
+      error: 'Invalid official email or password.',
+    };
+  }
+
+  if (!localProfile.password_hash) {
+    return {
+      ok: false,
+      error: 'No password is set for this account yet. Use "Forgot password?" to set one via email OTP.',
+    };
+  }
+
+  const validPassword = verifyPassword(password, localProfile.password_hash);
+  if (!validPassword) {
+    return {
+      ok: false,
+      error: 'Invalid official email or password.',
+    };
+  }
+
+  if (!STAFF_ROLES.includes(localProfile.role as StaffRole)) {
+    return {
+      ok: false,
+      error: 'Access restricted to registered IT personnel and administrators.',
+    };
+  }
+
+  if (!localProfile.is_active) {
+    return {
+      ok: false,
+      error: 'This personnel account is deactivated. Contact the administrator.',
+    };
+  }
+
+  const cleanProfile: Profile = { ...localProfile };
+  delete (cleanProfile as { password_hash?: string }).password_hash;
+  return { ok: true, profile: cleanProfile };
+}
+
+/**
+ * Generates and emails a fresh 6-digit login OTP challenge for the given verified staff profile.
+ */
+async function createAndSendLoginOtpChallenge(
+  profile: Profile,
+  rememberMe: boolean
+): Promise<{ ok: true; challengeToken: string } | { ok: false; error: string }> {
+  const otp = crypto.randomInt(100000, 1000000).toString();
+  const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const expiresAt = new Date(nowMs + LOGIN_CHALLENGE_TTL_SECONDS * 1000).toISOString();
+  const cleanEmail = profile.email.trim().toLowerCase();
+
+  const tokenRecord: LoginOtpToken = {
+    id: generateUuid('lotp'),
+    user_id: profile.id,
+    email: cleanEmail,
+    otp_hash: otpHash,
+    expires_at: expiresAt,
+    attempts: 0,
+    used: false,
+    created_at: nowIso,
+  };
+
+  const pruneBeforeMs = nowMs - 24 * 60 * 60 * 1000;
+  mutateDatabase((db) => {
+    const existing = (db.login_otp_tokens || []).filter(
+      (t) => new Date(t.created_at).getTime() > pruneBeforeMs
+    );
+    // Invalidate any previous pending login OTPs for this account
+    for (const item of existing) {
+      if (item.email.toLowerCase() === cleanEmail && !item.used) {
+        item.used = true;
+      }
+    }
+    existing.push(tokenRecord);
+    db.login_otp_tokens = existing;
+    return { ok: true };
+  });
+
+  const mailRes = await sendLoginOtpEmail({
+    to: cleanEmail,
+    name: profile.full_name,
+    otp,
+    rememberFor30Days: rememberMe,
+  });
+
+  if (!mailRes.ok) {
+    mutateDatabase((db) => {
+      const target = db.login_otp_tokens?.find((t) => t.id === tokenRecord.id);
+      if (target) target.used = true;
+      return { ok: true };
+    });
+    return {
+      ok: false,
+      error: 'Unable to send your sign-in OTP email right now. Please check mail server connectivity and try again.',
+    };
+  }
+
+  const challengeToken = await signLoginChallengeToken({
+    cid: tokenRecord.id,
+    uid: profile.id,
+    email: cleanEmail,
+    role: profile.role as StaffRole,
+    rememberMe,
+  });
+
+  return { ok: true, challengeToken };
+}
+
+/**
+ * Checks whether this browser currently holds a valid, non-expired 30-day trusted-device cookie.
+ * Automatically clears expired/invalid tokens so the 30-day trust resets cleanly.
+ */
+export async function getTrustedDeviceStatusAction(): Promise<{
+  trusted: boolean;
+  email?: string;
+  expiresAt?: string;
+}> {
   try {
-    const db = readDatabase();
-    const localProfile = db.profiles.find((p) => p.email.toLowerCase() === email);
+    const cookieStore = await cookies();
+    const raw = cookieStore.get(TRUSTED_DEVICE_COOKIE_NAME)?.value;
+    if (!raw) {
+      return { trusted: false };
+    }
 
-    if (!localProfile) {
-      burnPasswordCheck(password);
+    const payload = await verifyTrustedDeviceToken(raw);
+    if (!payload) {
+      await clearTrustedDeviceCookie();
+      return { trusted: false };
+    }
+
+    return {
+      trusted: true,
+      email: payload.email,
+      expiresAt: new Date(payload.exp * 1000).toISOString(),
+    };
+  } catch {
+    return { trusted: false };
+  }
+}
+
+/**
+ * Manually revokes this browser's 30-day trusted-device exemption so the next login requires OTP.
+ */
+export async function revokeTrustedDeviceAction(): Promise<{ ok: boolean }> {
+  await clearTrustedDeviceCookie();
+  return { ok: true };
+}
+
+/**
+ * Step 1 of Staff Sign-In:
+ * - Verifies official email & password.
+ * - Requires a 6-digit email OTP by default on every sign-in.
+ * - Only skips OTP if this browser holds a valid, non-expired 30-day trusted-device cookie
+ *   created when the user explicitly ticked "Remember me for 30 days" (and has not unticked it).
+ * - After 30 days expire, trust resets automatically and OTP is required again.
+ */
+export async function loginAction(rawInput: {
+  email: string;
+  password: string;
+  rememberMe?: boolean;
+  remember_me?: boolean;
+}): Promise<{
+  ok: boolean;
+  requiresOtp?: boolean;
+  challengeToken?: string;
+  email?: string;
+  rememberMe?: boolean;
+  message?: string;
+  error?: string;
+  user?: Profile;
+  redirectTo?: string;
+}> {
+  const parsed = loginSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message || 'Invalid credentials.' };
+  }
+
+  const email = parsed.data.email.trim().toLowerCase();
+  const password = parsed.data.password;
+  const isRememberMe = Boolean(rawInput.rememberMe ?? rawInput.remember_me);
+
+  try {
+    const verified = await verifyStaffCredentials(email, password);
+    if (!verified.ok) {
+      return { ok: false, error: verified.error };
+    }
+
+    const profile = verified.profile;
+    const cookieStore = await cookies();
+    const rawTrusted = cookieStore.get(TRUSTED_DEVICE_COOKIE_NAME)?.value;
+    const trustedDevice = await verifyTrustedDeviceToken(rawTrusted);
+    const nowSec = Math.floor(Date.now() / 1000);
+
+    // Clear expired or invalid trusted-device cookie so the 30-day period resets cleanly
+    if (rawTrusted && !trustedDevice) {
+      await clearTrustedDeviceCookie();
+    }
+
+    const isMatchingTrustedDevice = Boolean(
+      trustedDevice &&
+        trustedDevice.uid === profile.id &&
+        trustedDevice.email === profile.email.toLowerCase() &&
+        trustedDevice.exp > nowSec
+    );
+
+    // If user explicitly unchecked "Remember me for 30 days", revoke any existing trust and require OTP
+    if (!isRememberMe && isMatchingTrustedDevice) {
+      await clearTrustedDeviceCookie();
+    }
+
+    // Active 30-day trusted window: skip OTP, cap session strictly to the remaining trusted period (no silent extension)
+    if (isRememberMe && isMatchingTrustedDevice && trustedDevice) {
+      const remainingSeconds = Math.max(60, trustedDevice.exp - nowSec);
+      const sessionTtl = Math.min(SESSION_REMEMBER_TTL_SECONDS, remainingSeconds);
+
+      await setLocalSessionCookie(profile.id, profile.role as StaffRole, sessionTtl);
+      await recordLoginAudit(
+        profile,
+        `signed in to the IT dashboard using a remembered trusted device (valid until ${new Date(
+          trustedDevice.exp * 1000
+        ).toISOString()}).`
+      );
+
       return {
-        ok: false,
-        error: 'Invalid official email or password.',
+        ok: true,
+        requiresOtp: false,
+        user: profile,
+        redirectTo: homeForRole(profile.role),
       };
     }
 
-    if (!localProfile.password_hash) {
-      return {
-        ok: false,
-        error: 'No password is set for this account yet. Use "Forgot password?" to set one via email OTP.',
-      };
+    // Default security behavior: require 6-digit email OTP
+    const challenge = await createAndSendLoginOtpChallenge(profile, isRememberMe);
+    if (!challenge.ok) {
+      return { ok: false, error: challenge.error };
     }
-
-    const validPassword = verifyPassword(password, localProfile.password_hash);
-    if (!validPassword) {
-      return {
-        ok: false,
-        error: 'Invalid official email or password.',
-      };
-    }
-
-    if (!STAFF_ROLES.includes(localProfile.role as StaffRole)) {
-      return {
-        ok: false,
-        error: 'Access restricted to registered IT personnel and administrators.',
-      };
-    }
-
-    if (!localProfile.is_active) {
-      return {
-        ok: false,
-        error: 'This personnel account is deactivated. Contact the administrator.',
-      };
-    }
-
-    const cleanProfile: Profile = { ...localProfile };
-    delete (cleanProfile as { password_hash?: string }).password_hash;
-    await setLocalSessionCookie(cleanProfile.id, cleanProfile.role as StaffRole, isRememberMe);
-    await recordLoginAudit(cleanProfile);
 
     return {
       ok: true,
-      user: cleanProfile,
-      redirectTo: homeForRole(cleanProfile.role),
+      requiresOtp: true,
+      challengeToken: challenge.challengeToken,
+      email: profile.email,
+      rememberMe: isRememberMe,
+      message: 'A 6-digit verification code has been sent to your email address.',
     };
   } catch (err) {
-    console.error('[Auth Action] Local sign-in exception:', err);
+    console.error('[Auth Action] Sign-in exception:', err);
     return {
       ok: false,
       error: 'An error occurred during authentication. Please try again.',
@@ -264,7 +490,219 @@ export async function loginAction(rawInput: {
 }
 
 /**
- * Signs out the current user session (clears signed local cookie and Supabase session).
+ * Step 2 of Staff Sign-In:
+ * Verifies the 6-digit email OTP, issues the authenticated session cookie,
+ * and (only if the user ticked "Remember me for 30 days") stores a fixed 30-day trusted-device cookie.
+ */
+export async function verifyLoginOtpAction(rawInput: {
+  challengeToken: string;
+  otp: string;
+  rememberMe?: boolean;
+}): Promise<{ ok: boolean; error?: string; user?: Profile; redirectTo?: string }> {
+  const parsed = verifyLoginOtpSchema.safeParse({
+    challenge_token: rawInput.challengeToken,
+    otp: rawInput.otp,
+    remember_me: rawInput.rememberMe,
+  });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message || 'Invalid verification input.' };
+  }
+
+  try {
+    const challenge = await verifyLoginChallengeToken(parsed.data.challenge_token);
+    if (!challenge) {
+      return {
+        ok: false,
+        error: 'Your sign-in verification session has expired. Please enter your credentials again.',
+      };
+    }
+
+    const suppliedHashBuf = crypto
+      .createHash('sha256')
+      .update(parsed.data.otp.trim())
+      .digest();
+
+    const checkResult = mutateDatabase((db) => {
+      const token = (db.login_otp_tokens || []).find(
+        (t) =>
+          t.id === challenge.cid &&
+          t.user_id === challenge.uid &&
+          t.email.toLowerCase() === challenge.email
+      );
+
+      if (!token || token.used) {
+        return {
+          ok: false as const,
+          error: 'This verification code has already been used or invalidated. Please sign in again.',
+        };
+      }
+
+      if (new Date(token.expires_at) <= new Date()) {
+        token.used = true;
+        return {
+          ok: false as const,
+          error: 'This 6-digit verification code has expired. Please request a new code.',
+        };
+      }
+
+      if (token.attempts >= MAX_LOGIN_OTP_ATTEMPTS) {
+        token.used = true;
+        return {
+          ok: false as const,
+          error: 'Too many invalid attempts. Please request a new verification code.',
+        };
+      }
+
+      const expectedHashBuf = Buffer.from(token.otp_hash, 'hex');
+      const isMatch =
+        expectedHashBuf.length === suppliedHashBuf.length &&
+        crypto.timingSafeEqual(expectedHashBuf, suppliedHashBuf);
+
+      if (!isMatch) {
+        token.attempts += 1;
+        const remaining = MAX_LOGIN_OTP_ATTEMPTS - token.attempts;
+        if (remaining <= 0) {
+          token.used = true;
+          return {
+            ok: false as const,
+            error: 'Too many invalid attempts. Please request a new verification code.',
+          };
+        }
+        return {
+          ok: false as const,
+          error: `Incorrect verification code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`,
+        };
+      }
+
+      token.used = true;
+      return { ok: true as const };
+    });
+
+    if (!checkResult.ok) {
+      return { ok: false, error: checkResult.error };
+    }
+
+    // Load active profile (local DB primary + Supabase fallback if needed)
+    let profile: Profile | null = null;
+    const db = readDatabase();
+    const localProfile = db.profiles.find(
+      (p) => p.id === challenge.uid || p.email.toLowerCase() === challenge.email
+    );
+    if (localProfile) {
+      const cleanProfile: Profile = { ...localProfile };
+      delete (cleanProfile as { password_hash?: string }).password_hash;
+      profile = cleanProfile;
+    } else {
+      const admin = getSupabaseAdmin();
+      if (admin) {
+        try {
+          const { data } = await admin
+            .from('profiles')
+            .select('*')
+            .or(`id.eq.${challenge.uid},email.eq.${challenge.email}`)
+            .maybeSingle();
+          if (data) profile = data as Profile;
+        } catch (err) {
+          if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
+        }
+      }
+    }
+
+    if (!profile || !profile.is_active || !STAFF_ROLES.includes(profile.role as StaffRole)) {
+      return {
+        ok: false,
+        error: 'This personnel account is inactive or unauthorized. Contact the administrator.',
+      };
+    }
+
+    const shouldRemember30Days =
+      typeof rawInput.rememberMe === 'boolean' ? rawInput.rememberMe : challenge.rememberMe;
+
+    if (shouldRemember30Days) {
+      const trustedUntil = await setTrustedDeviceCookie(profile.id, profile.email);
+      await setLocalSessionCookie(profile.id, profile.role as StaffRole, SESSION_REMEMBER_TTL_SECONDS);
+      await recordLoginAudit(
+        profile,
+        `signed in via 6-digit email OTP and enabled 30-day device trust (expires ${trustedUntil}).`
+      );
+    } else {
+      await clearTrustedDeviceCookie();
+      await setLocalSessionCookie(profile.id, profile.role as StaffRole, SESSION_TTL_SECONDS);
+      await recordLoginAudit(profile, 'signed in to the IT dashboard via 6-digit email OTP.');
+    }
+
+    return {
+      ok: true,
+      user: profile,
+      redirectTo: homeForRole(profile.role),
+    };
+  } catch (err) {
+    console.error('[Auth Action] Verify login OTP exception:', err);
+    return { ok: false, error: 'Could not verify your code. Please try again.' };
+  }
+}
+
+/**
+ * Resends a fresh 6-digit login OTP for an active sign-in challenge (with 30s server cooldown).
+ */
+export async function resendLoginOtpAction(rawInput: {
+  challengeToken: string;
+  rememberMe?: boolean;
+}): Promise<{ ok: boolean; challengeToken?: string; message?: string; error?: string }> {
+  try {
+    const challenge = await verifyLoginChallengeToken(rawInput.challengeToken);
+    if (!challenge) {
+      return {
+        ok: false,
+        error: 'Your sign-in session expired. Please enter your email and password again.',
+      };
+    }
+
+    const db = readDatabase();
+    const currentToken = (db.login_otp_tokens || []).find((t) => t.id === challenge.cid);
+    if (currentToken) {
+      const elapsed = Date.now() - new Date(currentToken.created_at).getTime();
+      if (elapsed < LOGIN_OTP_RESEND_COOLDOWN_MS) {
+        const waitSec = Math.ceil((LOGIN_OTP_RESEND_COOLDOWN_MS - elapsed) / 1000);
+        return {
+          ok: false,
+          error: `Please wait ${waitSec} second${waitSec === 1 ? '' : 's'} before requesting another code.`,
+        };
+      }
+    }
+
+    const localProfile = db.profiles.find(
+      (p) => p.id === challenge.uid || p.email.toLowerCase() === challenge.email
+    );
+    if (!localProfile || !localProfile.is_active) {
+      return { ok: false, error: 'Account not found or inactive.' };
+    }
+
+    const cleanProfile: Profile = { ...localProfile };
+    delete (cleanProfile as { password_hash?: string }).password_hash;
+
+    const rememberMe =
+      typeof rawInput.rememberMe === 'boolean' ? rawInput.rememberMe : challenge.rememberMe;
+    const nextChallenge = await createAndSendLoginOtpChallenge(cleanProfile, rememberMe);
+    if (!nextChallenge.ok) {
+      return { ok: false, error: nextChallenge.error };
+    }
+
+    return {
+      ok: true,
+      challengeToken: nextChallenge.challengeToken,
+      message: 'A new 6-digit verification code has been sent to your email.',
+    };
+  } catch (err) {
+    console.error('[Auth Action] Resend login OTP exception:', err);
+    return { ok: false, error: 'Failed to resend verification code. Please try again.' };
+  }
+}
+
+/**
+ * Signs out the current user session (clears signed session cookie & Supabase session).
+ * Preserves an active 30-day trusted-device cookie until its 30-day window expires
+ * or the user manually resets/unticks it.
  */
 export async function logoutAction(): Promise<{ ok: boolean }> {
   try {
@@ -440,7 +878,7 @@ export async function requestPasswordResetOtpAction(rawEmail: string): Promise<{
 
 /**
  * Verifies the 6-digit OTP code and updates the password in both Supabase Auth (when reachable)
- * and the local database so the user can sign in immediately.
+ * and the local database, revoking any remembered 30-day device trust so next login requires OTP.
  */
 export async function verifyOtpAndResetPasswordAction(rawInput: {
   email: string;
@@ -572,6 +1010,9 @@ export async function verifyOtpAndResetPasswordAction(rawInput: {
       }
       return { ok: true };
     });
+
+    // Security: reset trusted-device exemption on password reset
+    await clearTrustedDeviceCookie();
 
     return {
       ok: true,

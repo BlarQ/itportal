@@ -5,7 +5,7 @@
  * Built to support the IT team at JoeHan Network Marketing LTD. Not transferable to JoeHan; permitted for internal use by JoeHan only.
  */
 
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -21,10 +21,34 @@ import {
   ShieldCheck,
   AlertCircle,
   ArrowLeft,
+  KeyRound,
+  RotateCw,
+  CheckCircle2,
+  Check,
 } from 'lucide-react';
-import { loginAction } from '@/actions/auth';
+import {
+  getTrustedDeviceStatusAction,
+  loginAction,
+  resendLoginOtpAction,
+  revokeTrustedDeviceAction,
+  verifyLoginOtpAction,
+} from '@/actions/auth';
 import { useWorkspace } from '@/components/providers/workspace-provider';
 import { IpAttribution } from '@/components/shared/ip-attribution';
+
+type LoginStep = 'credentials' | 'otp';
+
+function formatShortDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  } catch {
+    return iso.slice(0, 10);
+  }
+}
 
 function LoginForm() {
   const router = useRouter();
@@ -33,52 +57,106 @@ function LoginForm() {
 
   const { refreshWorkspace } = useWorkspace();
 
+  const [step, setStep] = useState<LoginStep>('credentials');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(true);
+  // Always unchecked by default until the user ticks it or has an active 30-day trusted-device cookie
+  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  // Active 30-day trusted-device state (validated server-side from httpOnly signed cookie)
+  const [trustedDevice, setTrustedDevice] = useState<{
+    email: string;
+    expiresAt: string;
+  } | null>(null);
+
+  // Step 2: 6-digit OTP verification state
+  const [challengeToken, setChallengeToken] = useState('');
+  const [otpEmail, setOtpEmail] = useState('');
+  const [otp, setOtp] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
-  React.useEffect(() => {
-    try {
-      const savedEmail = localStorage.getItem('joehan_login_email');
-      const savedRemember = localStorage.getItem('joehan_remember_me');
-      if (savedEmail) {
-        setEmail(savedEmail);
+  useEffect(() => {
+    let active = true;
+
+    async function checkTrustedStatus() {
+      try {
+        const status = await getTrustedDeviceStatusAction();
+        if (!active) return;
+
+        if (status.trusted && status.email && status.expiresAt) {
+          setTrustedDevice({ email: status.email, expiresAt: status.expiresAt });
+          setEmail((prev) => prev || status.email || '');
+          setRememberMe(true);
+        } else {
+          setTrustedDevice(null);
+          setRememberMe(false);
+          try {
+            localStorage.removeItem('joehan_remember_me');
+            localStorage.removeItem('joehan_login_email');
+          } catch {
+            // Ignore storage errors
+          }
+        }
+      } catch {
+        // Default safely to unchecked / OTP required
       }
-      if (savedRemember !== null) {
-        setRememberMe(savedRemember === 'true');
-      }
-    } catch {
-      // LocalStorage access may be restricted in some environments
     }
+
+    void checkTrustedStatus();
+    return () => {
+      active = false;
+    };
   }, []);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
+
+  const isTrustedForCurrentEmail = Boolean(
+    trustedDevice && email.trim().toLowerCase() === trustedDevice.email.toLowerCase()
+  );
+
+  async function handleRevokeTrust() {
+    setError(null);
+    setInfoMsg(null);
+    await revokeTrustedDeviceAction();
+    setTrustedDevice(null);
+    setRememberMe(false);
+    setInfoMsg('30-day device trust cleared. You will verify with an email OTP on sign-in.');
+  }
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    setInfoMsg(null);
     setLoading(true);
 
     const cleanEmail = email.trim();
-
-    // Persist or clear remembered credentials on submit
-    try {
-      if (rememberMe) {
-        localStorage.setItem('joehan_login_email', cleanEmail);
-        localStorage.setItem('joehan_remember_me', 'true');
-      } else {
-        localStorage.removeItem('joehan_login_email');
-        localStorage.setItem('joehan_remember_me', 'false');
-      }
-    } catch {
-      // Ignore storage errors
-    }
 
     try {
       const res = await loginAction({ email: cleanEmail, password, rememberMe });
       if (!res.ok) {
         setError(res.error || 'Failed to authenticate. Please check your credentials.');
+        setLoading(false);
+        return;
+      }
+
+      if (res.requiresOtp && res.challengeToken) {
+        setChallengeToken(res.challengeToken);
+        setOtpEmail(res.email || cleanEmail);
+        setOtp('');
+        setResendCooldown(60);
+        setInfoMsg(res.message || 'A 6-digit verification code has been sent to your email.');
+        setStep('otp');
         setLoading(false);
         return;
       }
@@ -91,11 +169,180 @@ function LoginForm() {
     }
   }
 
+  async function handleVerifyOtp(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setInfoMsg(null);
+    setLoading(true);
+
+    try {
+      const res = await verifyLoginOtpAction({
+        challengeToken,
+        otp: otp.trim(),
+        rememberMe,
+      });
+
+      if (!res.ok) {
+        setError(res.error || 'Invalid or expired verification code.');
+        setLoading(false);
+        return;
+      }
+
+      await refreshWorkspace();
+      router.push(nextUrl || res.redirectTo || '/it');
+    } catch {
+      setError('Could not verify your sign-in code. Please try again.');
+      setLoading(false);
+    }
+  }
+
+  async function handleResendOtp() {
+    if (resendCooldown > 0 || loading || !challengeToken) return;
+    setError(null);
+    setInfoMsg(null);
+    setLoading(true);
+
+    try {
+      const res = await resendLoginOtpAction({ challengeToken, rememberMe });
+      if (!res.ok) {
+        setError(res.error || 'Failed to resend verification code.');
+        setLoading(false);
+        return;
+      }
+
+      if (res.challengeToken) {
+        setChallengeToken(res.challengeToken);
+      }
+      setOtp('');
+      setResendCooldown(60);
+      setInfoMsg(res.message || 'A new 6-digit verification code has been sent to your email.');
+    } catch {
+      setError('Failed to resend verification code.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (step === 'otp') {
+    return (
+      <div className="w-full max-w-[420px] bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-900/10 border border-slate-100 p-6 sm:p-7 transition-all animate-fade-in-up">
+        <div className="flex flex-col items-center text-center">
+          <div className="w-11 h-11 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-[#0284c7] shadow-sm mb-2.5">
+            <KeyRound className="w-5 h-5" strokeWidth={2} />
+          </div>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight">
+            Verify Sign-In OTP
+          </h2>
+          <p className="mt-1 text-xs text-slate-500 font-medium leading-snug">
+            Enter the 6-digit code sent to{' '}
+            <strong className="text-slate-700 break-all">{otpEmail}</strong>
+          </p>
+        </div>
+
+        {infoMsg && (
+          <div className="mt-3.5 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] flex items-center gap-2">
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+            <span>{infoMsg}</span>
+          </div>
+        )}
+
+        {error && (
+          <div className="mt-3.5 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-[11px] flex items-center gap-2">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-600" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleVerifyOtp} className="mt-4 space-y-3.5">
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-[11px] font-semibold text-slate-700">
+                6-Digit Sign-In Code
+              </label>
+              <button
+                type="button"
+                onClick={() => void handleResendOtp()}
+                disabled={resendCooldown > 0 || loading}
+                className="text-[11px] font-semibold text-[#0284c7] hover:text-[#0f2d59] disabled:text-slate-400 transition-colors flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+              >
+                <RotateCw className={`w-2.5 h-2.5 ${loading ? 'animate-spin' : ''}`} />
+                <span>
+                  {resendCooldown > 0 ? `Resend (${resendCooldown}s)` : 'Resend OTP'}
+                </span>
+              </button>
+            </div>
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]*"
+              maxLength={6}
+              required
+              autoFocus
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+              placeholder="123456"
+              className="w-full h-11 text-center font-mono text-lg font-bold tracking-[0.4em] rounded-xl border border-slate-200 text-slate-900 placeholder:text-slate-300 placeholder:tracking-normal focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15 outline-none transition-all"
+            />
+          </div>
+
+          <label className="flex items-start gap-2 cursor-pointer select-none p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="mt-0.5 w-3.5 h-3.5 rounded border-slate-300 text-[#0f2d59] focus:ring-[#0284c7] accent-[#0f2d59] shrink-0"
+            />
+            <span className="text-[11px] text-slate-600 leading-snug">
+              <strong className="text-slate-800">Remember me for 30 days</strong> — skip OTP on this
+              browser for 30 days, then reset automatically.
+            </span>
+          </label>
+
+          <button
+            type="submit"
+            disabled={loading || otp.length !== 6}
+            className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-xl bg-[#0f2d59] hover:bg-[#163e77] active:bg-[#0a1f3d] text-white font-semibold text-xs tracking-wide shadow-md shadow-[#0f2d59]/20 hover:shadow-lg hover:shadow-[#0f2d59]/30 transition-all cursor-pointer disabled:opacity-60"
+          >
+            {loading ? (
+              <>
+                <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <span>Verifying Code…</span>
+              </>
+            ) : (
+              <>
+                <Check className="w-3.5 h-3.5" />
+                <span>Verify &amp; Sign In</span>
+              </>
+            )}
+          </button>
+
+          <div className="pt-1 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                setStep('credentials');
+                setOtp('');
+                setChallengeToken('');
+                setError(null);
+                setInfoMsg(null);
+              }}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#0f2d59] transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3 h-3" />
+              <span>Back to Sign In</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full max-w-[420px] bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-900/10 border border-slate-100 p-6 sm:p-8 transition-all animate-fade-in-up">
-      {/* Top Center Icon matching the reference mockup */}
+    <div className="w-full max-w-[420px] bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-900/10 border border-slate-100 p-6 sm:p-7 transition-all animate-fade-in-up">
+      {/* Top Center Icon */}
       <div className="flex flex-col items-center text-center">
-        <div className="w-12 h-12 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-[#0284c7] shadow-sm mb-3">
+        <div className="w-11 h-11 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-[#0284c7] shadow-sm mb-2.5">
           <ShieldCheck className="w-6 h-6" strokeWidth={2} />
         </div>
         <h2 className="text-xl sm:text-2xl font-extrabold text-[#0a192f] tracking-tight">
@@ -106,15 +353,22 @@ function LoginForm() {
         </p>
       </div>
 
+      {infoMsg && (
+        <div className="mt-3.5 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] flex items-center gap-2">
+          <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+          <span>{infoMsg}</span>
+        </div>
+      )}
+
       {error && (
-        <div className="mt-4 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-[11px] flex items-center gap-2">
+        <div className="mt-3.5 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-[11px] flex items-center gap-2">
           <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-600" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Form Fields matching mockup */}
-      <form onSubmit={handleLogin} className="mt-5 space-y-3.5">
+      {/* Credentials Form */}
+      <form onSubmit={handleLogin} className="mt-4 space-y-3.5">
         <div>
           <label className="block text-[11px] font-semibold text-slate-700 mb-1">
             Email Address
@@ -163,30 +417,56 @@ function LoginForm() {
         </div>
 
         {/* Options Row */}
-        <div className="flex items-center justify-between pt-0.5">
-          <label className="flex items-center gap-1.5 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-              className="w-3.5 h-3.5 rounded border-slate-300 text-[#0f2d59] focus:ring-[#0284c7] accent-[#0f2d59]"
-            />
-            <span className="text-[11px] text-slate-600 font-medium">Remember me</span>
-          </label>
+        <div className="space-y-1.5 pt-0.5">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              className="flex items-center gap-1.5 cursor-pointer select-none"
+              title="Skip email OTP on this browser for 30 days, then reset automatically"
+            >
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="w-3.5 h-3.5 rounded border-slate-300 text-[#0f2d59] focus:ring-[#0284c7] accent-[#0f2d59]"
+              />
+              <span className="text-[11px] text-slate-600 font-medium">
+                Remember me (30 days)
+              </span>
+            </label>
 
-          <Link
-            href="/forgot-password"
-            className="text-[11px] font-semibold text-[#0284c7] hover:text-[#0f2d59] transition-colors"
-          >
-            Forgot password?
-          </Link>
+            <Link
+              href="/forgot-password"
+              className="text-[11px] font-semibold text-[#0284c7] hover:text-[#0f2d59] transition-colors shrink-0"
+            >
+              Forgot password?
+            </Link>
+          </div>
+
+          {isTrustedForCurrentEmail && trustedDevice && rememberMe ? (
+            <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50/80 border border-emerald-200/80 text-[10px] text-emerald-800">
+              <span>
+                Trusted device active until <strong>{formatShortDate(trustedDevice.expiresAt)}</strong> (OTP skipped)
+              </span>
+              <button
+                type="button"
+                onClick={() => void handleRevokeTrust()}
+                className="font-semibold text-emerald-700 hover:text-emerald-950 underline shrink-0 cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+          ) : (
+            <p className="text-[10px] text-slate-400">
+              Email OTP verification is required on sign-in unless remembered for 30 days.
+            </p>
+          )}
         </div>
 
         {/* Submit Button */}
         <button
           type="submit"
           disabled={loading}
-          className="w-full mt-2 inline-flex items-center justify-center gap-2 h-10 rounded-xl bg-[#0f2d59] hover:bg-[#163e77] active:bg-[#0a1f3d] text-white font-semibold text-xs tracking-wide shadow-md shadow-[#0f2d59]/20 hover:shadow-lg hover:shadow-[#0f2d59]/30 transition-all cursor-pointer disabled:opacity-60"
+          className="w-full mt-1 inline-flex items-center justify-center gap-2 h-10 rounded-xl bg-[#0f2d59] hover:bg-[#163e77] active:bg-[#0a1f3d] text-white font-semibold text-xs tracking-wide shadow-md shadow-[#0f2d59]/20 hover:shadow-lg hover:shadow-[#0f2d59]/30 transition-all cursor-pointer disabled:opacity-60"
         >
           {loading ? (
             <>
@@ -196,7 +476,9 @@ function LoginForm() {
           ) : (
             <>
               <ArrowRight className="w-3.5 h-3.5" />
-              <span>Sign In</span>
+              <span>
+                {isTrustedForCurrentEmail && rememberMe ? 'Sign In' : 'Continue with Email OTP'}
+              </span>
             </>
           )}
         </button>

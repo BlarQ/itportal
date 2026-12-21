@@ -107,6 +107,12 @@ export const loginSchema = z.object({
   remember_me: z.boolean().optional(),
 });
 
+export const verifyLoginOtpSchema = z.object({
+  challenge_token: z.string().min(10, 'Your sign-in session expired. Please sign in again.'),
+  otp: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit verification code.'),
+  remember_me: z.boolean().optional(),
+});
+
 export const requestPasswordResetOtpSchema = z.object({
   email: z.string().max(160).email('Enter your registered official email address.'),
 });

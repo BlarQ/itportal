@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import type {
   Department,
   ITPersonnel,
+  LoginOtpToken,
   NotificationItem,
   PasswordResetOtp,
   Permission,
@@ -39,6 +40,7 @@ export interface DatabaseSchema {
   notifications: NotificationItem[];
   system_settings: SystemSetting[];
   password_reset_tokens?: PasswordResetOtp[];
+  login_otp_tokens?: LoginOtpToken[];
 }
 
 const DATA_DIR = path.join(process.cwd(), '.data');

@@ -230,3 +230,14 @@ export interface PasswordResetOtp {
   created_at: string;
 }
 
+export interface LoginOtpToken {
+  id: string;
+  user_id: string;
+  email: string;
+  otp_hash: string;
+  expires_at: string;
+  attempts: number;
+  used: boolean;
+  created_at: string;
+}
+

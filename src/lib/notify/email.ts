@@ -348,6 +348,75 @@ export async function sendPasswordResetOtpEmail(input: {
 }
 
 // =============================================================================
+// 1B. SIGN-IN 2-STEP OTP VERIFICATION
+// =============================================================================
+
+export async function sendLoginOtpEmail(input: {
+  to: string;
+  name: string;
+  otp: string;
+  rememberFor30Days?: boolean;
+}): Promise<{ ok: boolean; devOtp?: string }> {
+  const subject = `JoeHan IT Service Desk — Sign-In Verification Code: ${input.otp}`;
+
+  const trustLine = input.rememberFor30Days
+    ? 'Once verified, this browser will be remembered for 30 days before requiring a new OTP.'
+    : 'You will be asked for a verification code on future sign-ins unless you tick "Remember me for 30 days".';
+
+  const textLines = [
+    `Hello ${input.name},`,
+    `Someone entered your password to sign in to your JoeHan IT Service Desk account (${input.to}).`,
+    ``,
+    `Your 6-digit Sign-In One-Time Password (OTP) is:`,
+    `>>> ${input.otp} <<<`,
+    ``,
+    `This verification code expires in 10 minutes.`,
+    trustLine,
+    `If you did not attempt to sign in, do not share this code and reset your password immediately.`,
+    ``,
+    `JoeHan IT Service Desk · JoeHan Network Marketing LTD`,
+    getFullAttributionSentence(),
+  ];
+
+  const html = buildBrandedHtmlEmail({
+    title: 'Sign-In Verification Code (OTP)',
+    badge: { text: 'Two-Step Sign-In', color: '#0369a1', bg: '#e0f2fe' },
+    paragraphs: [
+      `Hello ${input.name},`,
+      `To finish signing in to your JoeHan IT Service Desk account (${input.to}), enter the 6-digit One-Time Password (OTP) below:`,
+      trustLine,
+    ],
+    calloutBox: {
+      title: 'Sign-In Verification Code',
+      borderTone: 'sky',
+      items: [
+        { label: 'One-Time Password (OTP)', value: input.otp, isHighlight: true },
+        { label: 'Validity Period', value: '10 minutes from receipt' },
+        { label: 'Associated Account', value: input.to },
+        {
+          label: 'Device Trust Option',
+          value: input.rememberFor30Days
+            ? 'Remember this browser for 30 days after verification'
+            : 'Single session (OTP required on next sign-in)',
+        },
+      ],
+    },
+  });
+
+  const res = await deliverEmail({
+    to: input.to,
+    subject,
+    text: textLines.join('\n'),
+    html,
+  });
+
+  return {
+    ok: res.ok,
+    devOtp: !isEmailConfigured() || process.env.NODE_ENV !== 'production' ? input.otp : undefined,
+  };
+}
+
+// =============================================================================
 // 2. LOG SUBMISSION NOTIFICATION — TO THE PERSON LOGGING THE ISSUE (REQUESTER)
 // =============================================================================
 
