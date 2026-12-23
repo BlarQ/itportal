@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireStaff } from '@/lib/auth';
 import { generateUuid, mutateDatabase, readDatabase } from '@/lib/store/server-db';
-import { storeUpload, UPLOAD_LIMITS, validateUpload } from '@/lib/security/files';
+import { storeUpload, syncUploadToSupabaseStorage, UPLOAD_LIMITS, validateUpload } from '@/lib/security/files';
 import { scanBuffer } from '@/lib/security/malware-scan';
 import { canWorkTicket } from '@/lib/permissions';
 
@@ -75,6 +75,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     });
     return record;
   });
+
+  if (attachment.storage_name) {
+    await syncUploadToSupabaseStorage(attachment.storage_name, result.file);
+  }
 
   return NextResponse.json({ ok: true, attachment: { id: attachment.id, file_name: attachment.file_name } }, { status: 201 });
 }

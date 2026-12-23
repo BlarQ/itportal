@@ -24,7 +24,7 @@ export default function AdminUserAndRoleManagementPage() {
   const [savingUserId, setSavingUserId] = useState<string | null>(null);
   const [banner, setBanner] = useState('');
 
-  const isAuthorized = currentUser && ['admin', 'it_lead', 'it_support', 'it_specialist'].includes(currentUser.role);
+  const isAuthorized = currentUser && currentUser.role === 'admin';
   if (!isAuthorized) {
     return (
       <PortalShell
@@ -64,6 +64,8 @@ export default function AdminUserAndRoleManagementPage() {
     if (res.ok) {
       await refreshWorkspace();
       setBanner(`Updated access permissions for ${res.user?.full_name}.`);
+    } else if (res.error) {
+      setBanner(res.error);
     }
   }
 
@@ -161,8 +163,8 @@ export default function AdminUserAndRoleManagementPage() {
                           )
                         }
                         className={`px-2.5 py-1 rounded border text-xs font-semibold ${user.is_active
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : 'bg-slate-100 text-slate-600 border-slate-200'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : 'bg-slate-100 text-slate-600 border-slate-200'
                           }`}
                       >
                         {user.is_active ? 'Active' : 'Suspended'}

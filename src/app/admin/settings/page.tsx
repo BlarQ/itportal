@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Mail, Scale, Sliders } from 'lucide-react';
+import { CheckCircle2, HardDrive, Mail, Scale, Sliders } from 'lucide-react';
 import { PortalShell } from '@/components/layout/portal-shell';
 import { useWorkspace } from '@/components/providers/workspace-provider';
 import { updateSystemSettingAction } from '@/actions/admin';
@@ -23,7 +23,7 @@ export default function AdminSystemSettingsPage() {
     useWorkspace();
   const [savedKey, setSavedKey] = useState<string | null>(null);
 
-  const isAuthorized = currentUser && ['admin', 'it_lead', 'it_support', 'it_specialist'].includes(currentUser.role);
+  const isAuthorized = currentUser && currentUser.role === 'admin';
   if (!isAuthorized) {
     return (
       <PortalShell section="admin" title="System Settings — Restricted">
@@ -144,6 +144,30 @@ export default function AdminSystemSettingsPage() {
             );
           })}
         </div>
+      </div>
+
+      {/* Database & Attachment Storage Cleanup Shortcut */}
+      <div className="mt-6 max-w-3xl bg-white border border-slate-200 rounded-lg p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+            <HardDrive className="w-4 h-4" />
+          </div>
+          <div className="space-y-1">
+            <h2 className="text-sm font-semibold text-slate-900">
+              Database &amp; Attachment Storage Cleanup
+            </h2>
+            <p className="text-xs font-normal text-slate-500 leading-relaxed">
+              Reclaim database and upload storage by purging old attachments, resolved ticket logs,
+              and audit records by date selection.
+            </p>
+          </div>
+        </div>
+        <Link
+          href="/admin/cleanup"
+          className="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors"
+        >
+          Open Storage Cleanup →
+        </Link>
       </div>
 
       {/* Immutable Platform Authorship & Intellectual Property Governance Notice */}

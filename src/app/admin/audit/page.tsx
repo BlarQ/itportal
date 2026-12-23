@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Search, Trash2, RotateCw, ShieldAlert, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Search, Trash2, RotateCw, ShieldAlert, CheckCircle2, AlertTriangle, HardDrive } from 'lucide-react';
 import { PortalShell } from '@/components/layout/portal-shell';
 import { useWorkspace } from '@/components/providers/workspace-provider';
 import { ReferenceBadge } from '@/components/shared/badges';
@@ -27,8 +27,8 @@ export default function AdminAuditLogsPage() {
     );
   }, [activityLogs, search]);
 
-  const isAuthorized = currentUser && ['admin', 'it_lead', 'it_support', 'it_specialist'].includes(currentUser.role);
-  const canClearLogs = currentUser && ['admin', 'it_lead'].includes(currentUser.role);
+  const isAuthorized = currentUser && ['admin', 'it_lead'].includes(currentUser.role);
+  const canClearLogs = currentUser && currentUser.role === 'admin';
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -123,6 +123,13 @@ export default function AdminAuditLogsPage() {
             Note Added
           </span>
         );
+      case 'storage_cleanup':
+        return (
+          <span className="inline-flex items-center gap-1 font-mono text-xs px-2 py-0.5 rounded font-semibold bg-rose-50 border border-rose-200 text-rose-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+            Storage Cleanup
+          </span>
+        );
       default:
         return (
           <code className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700">
@@ -174,14 +181,24 @@ export default function AdminAuditLogsPage() {
             </button>
 
             {canClearLogs && (
-              <button
-                onClick={() => setShowClearConfirm(true)}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-                title="Wipe and clear all audit logs"
-              >
-                <Trash2 className="w-3.5 h-3.5 text-rose-600" />
-                Clear Logs
-              </button>
+              <>
+                <Link
+                  href="/admin/cleanup"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-xs transition-colors"
+                  title="Clean up old logs and attachments by date"
+                >
+                  <HardDrive className="w-3.5 h-3.5 text-slate-500" />
+                  Date Cleanup
+                </Link>
+                <button
+                  onClick={() => setShowClearConfirm(true)}
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                  title="Wipe and clear all audit logs"
+                >
+                  <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                  Clear Logs
+                </button>
+              </>
             )}
           </div>
         </div>

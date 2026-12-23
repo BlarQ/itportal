@@ -7,7 +7,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  poweredByHeader: false,
   experimental: {
     agentFeedback: true,
     agentUpgrade: "security",
@@ -17,6 +17,26 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "X-Frame-Options",
+            value: "DENY",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=31536000; includeSubDomains",
+          },
           {
             key: "X-Author",
             value: "Adedamola Ogunlala <collinsogunlala@gmail.com>",
@@ -29,6 +49,17 @@ const nextConfig: NextConfig = {
             key: "X-License-Notice",
             value:
               "Proprietary - Built by Adedamola Ogunlala (collinsogunlala@gmail.com) to support the JoeHan team; not transferable to JoeHan, permitted for internal use by JoeHan only. See /legal",
+          },
+        ],
+      },
+      {
+        // Permit same-origin inline preview (e.g. PDFs inside the in-app attachment viewer modal)
+        // while still blocking cross-origin framing on every attachment response.
+        source: "/api/attachments/:path*",
+        headers: [
+          {
+            key: "X-Frame-Options",
+            value: "SAMEORIGIN",
           },
         ],
       },

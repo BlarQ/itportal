@@ -36,12 +36,16 @@ const supabaseAdmin = createClient(supabaseUrl, serviceKey, {
 });
 
 async function main() {
-  const email = 'adedamola.ogunlala@joehanmarketing.org';
-  const password = 'Adedamola586';
+  const email = process.env.ADMIN_SEED_EMAIL || 'adedamola.ogunlala@joehanmarketing.org';
+  const password = process.env.ADMIN_SEED_PASSWORD || process.env.SEED_STAFF_PASSWORD;
+  if (!password || password.length < 10) {
+    console.error('Set ADMIN_SEED_PASSWORD (or SEED_STAFF_PASSWORD) in your environment (min 10 chars) before running this script.');
+    process.exit(1);
+  }
   const fullName = 'Adedamola Ogunlala';
   const staffId = 'JH-IT-006';
   const role = 'admin';
-  const jobTitle = 'System Administrator & IT Specialist';
+  const jobTitle = 'Application Support Engineer';
   const departmentName = 'IT Operations & Infrastructure';
   const phone = '+234 916 796 5298';
 
@@ -135,7 +139,7 @@ async function main() {
       staff_id: staffId,
       email,
       department_unit: 'Enterprise Systems & Support Desk',
-      designation: 'System Administrator & IT Specialist',
+      designation: 'Application Support Engineer',
       contact_phone: '+234 916 796 5298 / +234 901 691 6974',
       specialisation: 'Systems Administration, Infrastructure, ERP & Database Management',
       account_status: 'active',
@@ -152,7 +156,6 @@ async function main() {
   console.log('\n=============================================');
   console.log('SUCCESS: User successfully configured in Supabase!');
   console.log(`Email:    ${email}`);
-  console.log(`Password: ${password}`);
   console.log(`Role:     ${role} (System Administrator + IT Personnel)`);
   console.log(`User ID:  ${user.id}`);
   console.log('=============================================\n');

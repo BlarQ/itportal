@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { getSupabaseAdmin } from './admin';
 
 export interface DefaultStaffSeed {
@@ -20,7 +21,6 @@ export const DEFAULT_STAFF_SEEDS: DefaultStaffSeed[] = [
     jobTitle: 'IT Team Lead',
     phone: '+234 803 409 3347',
     departmentName: 'IT Operations & Infrastructure',
-    defaultPassword: 'Password123!',
   },
   {
     email: 'adedamola.ogunlala@joehanmarketing.org',
@@ -30,7 +30,6 @@ export const DEFAULT_STAFF_SEEDS: DefaultStaffSeed[] = [
     jobTitle: 'Application Support Engineer',
     phone: '+234 916 796 5298',
     departmentName: 'IT Operations & Infrastructure',
-    defaultPassword: 'Password123!',
   },
 ];
 
@@ -53,9 +52,13 @@ export async function ensureStaffAuthUsersExist(): Promise<void> {
 
     for (const seed of DEFAULT_STAFF_SEEDS) {
       if (!existingEmails.has(seed.email.toLowerCase())) {
+        const initialPassword =
+          seed.defaultPassword ||
+          process.env.SEED_STAFF_PASSWORD ||
+          crypto.randomBytes(18).toString('base64url');
         const { data: created, error: createError } = await admin.auth.admin.createUser({
           email: seed.email,
-          password: seed.defaultPassword || 'Password123!',
+          password: initialPassword,
           email_confirm: true,
           user_metadata: {
             full_name: seed.fullName,

@@ -4,17 +4,10 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
-  Calendar,
   CheckCircle2,
-  Clock,
-  Download,
-  FileText,
-  Layers,
   Lock,
   MessageSquare,
   Send,
-  ShieldAlert,
-  User,
   UserCheck,
   Wrench,
   AlertCircle,
@@ -37,12 +30,11 @@ import { TICKET_STATUS_CONFIG } from '@/lib/constants';
 import {
   cn,
   formatDateTime,
-  formatFileSize,
   formatRelativeTime,
-  getInitials,
 } from '@/lib/utils';
 import type { TicketStatus } from '@/types';
 import { CustomSelect } from '@/components/shared/custom-select';
+import { TicketAttachmentsSection } from '@/components/tickets/ticket-attachments-section';
 
 export function TicketDetailView({
   ticketId,
@@ -365,41 +357,7 @@ export function TicketDetailView({
             </div>
 
             {/* Attachments Section */}
-            <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">
-                Supporting Attachments ({ticketAttachments.length})
-              </h4>
-              {ticketAttachments.length === 0 ? (
-                <p className="text-xs text-slate-400">No attachments submitted with this ticket.</p>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {ticketAttachments.map((att) => (
-                    <div
-                      key={att.id}
-                      className="p-2.5 rounded-lg border border-slate-200 bg-white flex items-center justify-between text-xs"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <FileText className="w-4 h-4 text-slate-400 shrink-0" />
-                        <div className="min-w-0">
-                          <p className="font-semibold text-slate-800 truncate">{att.file_name}</p>
-                          <p className="text-xs text-slate-400">
-                            {formatFileSize(att.file_size)} · {att.uploader_name}
-                          </p>
-                        </div>
-                      </div>
-                      <a
-                        href={`/api/attachments/${att.id}`}
-                        download={att.file_name}
-                        className="p-1.5 text-slate-500 hover:text-slate-900 rounded hover:bg-slate-50"
-                        title="Download securely"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                      </a>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <TicketAttachmentsSection attachments={ticketAttachments} />
           </div>
 
           {/* Communication / Discussion */}

@@ -59,9 +59,9 @@ export default function AdminCategoriesPage() {
 
   const isAuthorized =
     currentUser &&
-    ['admin', 'it_lead', 'it_support', 'it_specialist'].includes(
-      currentUser.role
-    );
+      ['admin', 'it_lead'].includes(
+        currentUser.role
+      );
 
   if (!isAuthorized) {
     return (
@@ -185,11 +185,10 @@ export default function AdminCategoriesPage() {
       {/* Banner */}
       {banner && (
         <div
-          className={`mb-6 p-4 rounded-lg border text-xs flex items-center justify-between gap-3 ${
-            banner.type === 'success'
+          className={`mb-6 p-4 rounded-lg border text-xs flex items-center justify-between gap-3 ${banner.type === 'success'
               ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
               : 'bg-red-50 border-red-200 text-red-800'
-          }`}
+            }`}
         >
           <div className="flex items-center gap-2">
             {banner.type === 'success' ? (
@@ -334,11 +333,10 @@ export default function AdminCategoriesPage() {
                         await toggleCategoryStatusAction(cat.id);
                         await refreshWorkspace();
                       }}
-                      className={`px-3 py-1 rounded border text-xs font-semibold transition-colors ${
-                        cat.is_active
+                      className={`px-3 py-1 rounded border text-xs font-semibold transition-colors ${cat.is_active
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
                           : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
-                      }`}
+                        }`}
                     >
                       {cat.is_active ? 'Active' : 'Disabled'}
                     </button>

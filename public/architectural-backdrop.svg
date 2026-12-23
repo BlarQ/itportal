@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1600" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f2d59" stop-opacity="0.18"/>
+      <stop offset="50%" stop-color="#0284c7" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#07172f" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="tower" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0f2d59" stop-opacity="0.06"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" stroke="#64748b" stroke-opacity="0.18" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <!-- Architectural modern glass towers silhouette -->
+  <polygon points="900,900 900,190 1160,110 1160,900" fill="url(#tower)" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.5"/>
+  <polygon points="1160,900 1160,110 1350,185 1350,900" fill="#0f2d59" fill-opacity="0.2" stroke="#38bdf8" stroke-opacity="0.2" stroke-width="1.5"/>
+  <polygon points="1260,900 1260,290 1480,235 1480,900" fill="url(#tower)" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.5"/>
+  <polygon points="680,900 680,350 900,285 900,900" fill="#0f2d59" fill-opacity="0.15" stroke="#38bdf8" stroke-opacity="0.2" stroke-width="1.5"/>
+  <polygon points="220,900 220,420 440,360 440,900" fill="url(#tower)" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="1.2"/>
+  <polygon points="440,900 440,360 590,415 590,900" fill="#0f2d59" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.15" stroke-width="1.2"/>
+  <!-- Architectural diagonal facade lines -->
+  <g stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1">
+    <line x1="900" y1="260" x2="1160" y2="180"/>
+    <line x1="900" y1="330" x2="1160" y2="250"/>
+    <line x1="900" y1="400" x2="1160" y2="320"/>
+    <line x1="900" y1="470" x2="1160" y2="390"/>
+    <line x1="900" y1="540" x2="1160" y2="460"/>
+    <line x1="900" y1="610" x2="1160" y2="530"/>
+    <line x1="900" y1="680" x2="1160" y2="600"/>
+    <line x1="965" y1="170" x2="965" y2="900"/>
+    <line x1="1030" y1="150" x2="1030" y2="900"/>
+    <line x1="1095" y1="130" x2="1095" y2="900"/>
+    <line x1="1220" y1="135" x2="1220" y2="900"/>
+    <line x1="1285" y1="160" x2="1285" y2="900"/>
+  </g>
+</svg>

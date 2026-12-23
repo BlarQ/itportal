@@ -78,11 +78,14 @@ export function getClientIp(headers: Headers): string {
 }
 
 export const RATE_LIMITS = {
-  publicSubmitPerIp: { limit: Number(process.env.RATE_LIMIT_SUBMIT_PER_IP) || 200, windowMs: 10 * 60 * 1000 },
-  publicSubmitGlobal: { limit: Number(process.env.RATE_LIMIT_SUBMIT_GLOBAL) || 2000, windowMs: 60 * 60 * 1000 },
-  publicTrackPerIp: { limit: Number(process.env.RATE_LIMIT_TRACK_PER_IP) || 200, windowMs: 10 * 60 * 1000 },
-  formTokenPerIp: { limit: 500, windowMs: 10 * 60 * 1000 },
-  loginPerIp: { limit: 100, windowMs: 15 * 60 * 1000 },
-  loginPerAccount: { limit: 50, windowMs: 15 * 60 * 1000 },
+  publicSubmitPerIp: { limit: Number(process.env.RATE_LIMIT_SUBMIT_PER_IP) || 15, windowMs: 10 * 60 * 1000 },
+  publicSubmitGlobal: { limit: Number(process.env.RATE_LIMIT_SUBMIT_GLOBAL) || 500, windowMs: 60 * 60 * 1000 },
+  publicTrackPerIp: { limit: Number(process.env.RATE_LIMIT_TRACK_PER_IP) || 30, windowMs: 10 * 60 * 1000 },
+  formTokenPerIp: { limit: 120, windowMs: 10 * 60 * 1000 },
+  loginPerIp: { limit: 20, windowMs: 15 * 60 * 1000 },
+  loginPerAccount: { limit: 10, windowMs: 15 * 60 * 1000 },
+  otpVerifyPerIp: { limit: 20, windowMs: 15 * 60 * 1000 },
+  passwordResetPerIp: { limit: 10, windowMs: 15 * 60 * 1000 },
+  passwordResetPerAccount: { limit: 5, windowMs: 15 * 60 * 1000 },
 } as const;
 

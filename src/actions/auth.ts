@@ -1,7 +1,7 @@
 'use server';
 
 import crypto from 'node:crypto';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { createClient as createStatelessSupabaseClient } from '@supabase/supabase-js';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import {
@@ -28,6 +28,12 @@ import {
 } from '@/lib/supabase/db';
 import { burnPasswordCheck, hashPassword, verifyPassword } from '@/lib/security/password';
 import {
+  consumeRateLimit,
+  getClientIp,
+  RATE_LIMITS,
+  resetRateLimit,
+} from '@/lib/security/rate-limit';
+import {
   LOGIN_CHALLENGE_TTL_SECONDS,
   SESSION_COOKIE_NAME,
   SESSION_REMEMBER_TTL_SECONDS,
@@ -44,6 +50,14 @@ import type { LoginOtpToken, PasswordResetOtp, Profile, TicketActivityLog } from
 
 const MAX_LOGIN_OTP_ATTEMPTS = 5;
 const LOGIN_OTP_RESEND_COOLDOWN_MS = 30 * 1000;
+
+async function getActionClientIp(): Promise<string> {
+  try {
+    return getClientIp(await headers());
+  } catch {
+    return 'local';
+  }
+}
 
 async function setLocalSessionCookie(
   uid: string,
@@ -399,6 +413,7 @@ export async function loginAction(rawInput: {
 }): Promise<{
   ok: boolean;
   requiresOtp?: boolean;
+  trustedDeviceActive?: boolean;
   challengeToken?: string;
   email?: string;
   rememberMe?: boolean;
@@ -415,6 +430,28 @@ export async function loginAction(rawInput: {
   const email = parsed.data.email.trim().toLowerCase();
   const password = parsed.data.password;
   const isRememberMe = Boolean(rawInput.rememberMe ?? rawInput.remember_me);
+
+  const ip = await getActionClientIp();
+  const ipLimit = consumeRateLimit(
+    `login:ip:${ip}`,
+    RATE_LIMITS.loginPerIp.limit,
+    RATE_LIMITS.loginPerIp.windowMs
+  );
+  const acctLimit = consumeRateLimit(
+    `login:acct:${email}`,
+    RATE_LIMITS.loginPerAccount.limit,
+    RATE_LIMITS.loginPerAccount.windowMs
+  );
+  if (!ipLimit.allowed || !acctLimit.allowed) {
+    const retryMins = Math.max(
+      1,
+      Math.ceil(Math.max(ipLimit.retryAfterSeconds, acctLimit.retryAfterSeconds) / 60)
+    );
+    return {
+      ok: false,
+      error: `Too many sign-in attempts. Please wait ${retryMins} minute(s) and try again.`,
+    };
+  }
 
   try {
     const verified = await verifyStaffCredentials(email, password);
@@ -440,17 +477,15 @@ export async function loginAction(rawInput: {
         trustedDevice.exp > nowSec
     );
 
-    // If user explicitly unchecked "Remember me for 30 days", revoke any existing trust and require OTP
-    if (!isRememberMe && isMatchingTrustedDevice) {
-      await clearTrustedDeviceCookie();
-    }
-
-    // Active 30-day trusted window: skip OTP, cap session strictly to the remaining trusted period (no silent extension)
+    // Active 30-day trusted window: skip OTP, cap session strictly to the remaining trusted period (no silent extension).
+    // Note: if user unchecked "Remember me (30 days)", we require OTP and only revoke the trusted-device cookie
+    // once OTP verification succeeds in Step 2 (so a transient email failure never destroys an active trusted device).
     if (isRememberMe && isMatchingTrustedDevice && trustedDevice) {
       const remainingSeconds = Math.max(60, trustedDevice.exp - nowSec);
       const sessionTtl = Math.min(SESSION_REMEMBER_TTL_SECONDS, remainingSeconds);
 
       await setLocalSessionCookie(profile.id, profile.role as StaffRole, sessionTtl);
+      resetRateLimit(`login:acct:${email}`);
       await recordLoginAudit(
         profile,
         `signed in to the IT dashboard using a remembered trusted device (valid until ${new Date(
@@ -461,6 +496,7 @@ export async function loginAction(rawInput: {
       return {
         ok: true,
         requiresOtp: false,
+        trustedDeviceActive: true,
         user: profile,
         redirectTo: homeForRole(profile.role),
       };
@@ -469,12 +505,17 @@ export async function loginAction(rawInput: {
     // Default security behavior: require 6-digit email OTP
     const challenge = await createAndSendLoginOtpChallenge(profile, isRememberMe);
     if (!challenge.ok) {
-      return { ok: false, error: challenge.error };
+      return {
+        ok: false,
+        trustedDeviceActive: isMatchingTrustedDevice,
+        error: challenge.error,
+      };
     }
 
     return {
       ok: true,
       requiresOtp: true,
+      trustedDeviceActive: isMatchingTrustedDevice,
       challengeToken: challenge.challengeToken,
       email: profile.email,
       rememberMe: isRememberMe,
@@ -506,6 +547,19 @@ export async function verifyLoginOtpAction(rawInput: {
   });
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message || 'Invalid verification input.' };
+  }
+
+  const ip = await getActionClientIp();
+  const otpLimit = consumeRateLimit(
+    `login-otp:ip:${ip}`,
+    RATE_LIMITS.otpVerifyPerIp.limit,
+    RATE_LIMITS.otpVerifyPerIp.windowMs
+  );
+  if (!otpLimit.allowed) {
+    return {
+      ok: false,
+      error: `Too many verification attempts. Please wait ${Math.max(1, Math.ceil(otpLimit.retryAfterSeconds / 60))} minute(s) and try again.`,
+    };
   }
 
   try {
@@ -630,6 +684,8 @@ export async function verifyLoginOtpAction(rawInput: {
       await setLocalSessionCookie(profile.id, profile.role as StaffRole, SESSION_TTL_SECONDS);
       await recordLoginAudit(profile, 'signed in to the IT dashboard via 6-digit email OTP.');
     }
+
+    resetRateLimit(`login:acct:${profile.email.toLowerCase()}`);
 
     return {
       ok: true,
@@ -761,6 +817,28 @@ export async function requestPasswordResetOtpAction(rawEmail: string): Promise<{
   }
 
   const email = parsed.data.email.trim().toLowerCase();
+
+  const ip = await getActionClientIp();
+  const ipLimit = consumeRateLimit(
+    `reset-otp:ip:${ip}`,
+    RATE_LIMITS.passwordResetPerIp.limit,
+    RATE_LIMITS.passwordResetPerIp.windowMs
+  );
+  const acctLimit = consumeRateLimit(
+    `reset-otp:acct:${email}`,
+    RATE_LIMITS.passwordResetPerAccount.limit,
+    RATE_LIMITS.passwordResetPerAccount.windowMs
+  );
+  if (!ipLimit.allowed || !acctLimit.allowed) {
+    const retryMins = Math.max(
+      1,
+      Math.ceil(Math.max(ipLimit.retryAfterSeconds, acctLimit.retryAfterSeconds) / 60)
+    );
+    return {
+      ok: false,
+      error: `Too many password reset requests. Please wait ${retryMins} minute(s) and try again.`,
+    };
+  }
 
   try {
     const admin = getSupabaseAdmin();
@@ -895,6 +973,19 @@ export async function verifyOtpAndResetPasswordAction(rawInput: {
   const cleanEmail = email.trim().toLowerCase();
   const cleanOtp = otp.trim();
   const hash = crypto.createHash('sha256').update(cleanOtp).digest('hex');
+
+  const ip = await getActionClientIp();
+  const verifyLimit = consumeRateLimit(
+    `reset-verify:ip:${ip}`,
+    RATE_LIMITS.otpVerifyPerIp.limit,
+    RATE_LIMITS.otpVerifyPerIp.windowMs
+  );
+  if (!verifyLimit.allowed) {
+    return {
+      ok: false,
+      error: `Too many verification attempts. Please wait ${Math.max(1, Math.ceil(verifyLimit.retryAfterSeconds / 60))} minute(s) and try again.`,
+    };
+  }
 
   try {
     const admin = getSupabaseAdmin();

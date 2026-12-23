@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { publicTicketSchema } from '@/lib/validations';
 import { HONEYPOT_FIELD, verifyFormToken, verifyTurnstile } from '@/lib/security/anti-bot';
 import { consumeRateLimit, getClientIp, RATE_LIMITS } from '@/lib/security/rate-limit';
-import { UPLOAD_LIMITS, validateUpload, type ValidatedFile } from '@/lib/security/files';
+import { syncUploadToSupabaseStorage, UPLOAD_LIMITS, validateUpload, type ValidatedFile } from '@/lib/security/files';
 import { scanBuffer } from '@/lib/security/malware-scan';
 import { createPublicTicket } from '@/lib/services/public-tickets';
 import {
@@ -122,6 +122,14 @@ export async function POST(request: NextRequest) {
   const created = createPublicTicket(parsed.data, validated);
   if (!created.ok) {
     return fail(created.error, 422, created.field ? { fieldErrors: { [created.field]: created.error } } : {});
+  }
+
+  if (validated.length > 0 && created.storedUploads.length > 0) {
+    await Promise.all(
+      created.storedUploads.map((item) =>
+        syncUploadToSupabaseStorage(item.storageName, item.file)
+      )
+    );
   }
 
   try {

@@ -72,6 +72,7 @@ export type CreatePublicTicketResult =
     requesterEmail: string;
     ticket: Ticket;
     activityLog: TicketActivityLog;
+    storedUploads: { storageName: string; file: ValidatedFile }[];
     itStaffRecipients: {
       id: string;
       email: string;
@@ -174,8 +175,10 @@ export function createPublicTicket(
       });
     }
 
+    const storedUploads: { storageName: string; file: ValidatedFile }[] = [];
     for (const file of files) {
       const storageName = storeUpload(ticketId, file);
+      storedUploads.push({ storageName, file });
       db.ticket_attachments.push({
         id: generateUuid('att'),
         ticket_id: ticketId,
@@ -259,6 +262,7 @@ export function createPublicTicket(
       requesterEmail: ticket.requester_email,
       ticket,
       activityLog,
+      storedUploads,
       itStaffRecipients,
       receipt: {
         reference,
@@ -274,6 +278,16 @@ export function createPublicTicket(
   });
 }
 
+const GENERIC_PLACEHOLDER_STAFF_IDS = new Set([
+  'STAFF',
+  'N/A',
+  'NA',
+  'NONE',
+  'UNKNOWN',
+  'EMPLOYEE',
+  'GUEST',
+]);
+
 function safeEqual(a: string, b: string): boolean {
   const ha = crypto.createHash('sha256').update(a).digest();
   const hb = crypto.createHash('sha256').update(b).digest();
@@ -281,7 +295,9 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 /**
- * Public tracking: requires the reference AND a matching email or Staff ID.
+ * Public tracking: requires the reference AND a matching email or genuine Staff ID.
+ * Generic placeholders like "STAFF" (from the quick homepage form) are rejected so
+ * homepage submissions always require the requester's actual email address.
  * Returns null for both "not found" and "wrong verifier" so IDs cannot be enumerated.
  */
 export async function trackPublicTicket(reference: string, verifier: string): Promise<PublicTicketView | null> {
@@ -331,8 +347,13 @@ export async function trackPublicTicket(reference: string, verifier: string): Pr
 
   if (!ticket) return null;
 
+  const normalizedStoredStaffId = normalizeStaffId(ticket.requester_staff_id);
+  const allowStaffIdMatch =
+    Boolean(normalizedStoredStaffId) && !GENERIC_PLACEHOLDER_STAFF_IDS.has(normalizedStoredStaffId);
+
   const emailMatch = safeEqual(normalizeEmail(v), ticket.requester_email);
-  const staffMatch = safeEqual(normalizeStaffId(v), ticket.requester_staff_id);
+  const staffMatch =
+    allowStaffIdMatch && safeEqual(normalizeStaffId(v), normalizedStoredStaffId);
   if (!emailMatch && !staffMatch) return null;
 
   const responses = comments

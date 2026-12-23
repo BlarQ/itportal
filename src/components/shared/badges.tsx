@@ -123,7 +123,7 @@ export function ReferenceBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-tight text-slate-800 bg-slate-100/90 border border-slate-200/90 px-2 py-0.5 rounded',
+        'inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-tight text-slate-800 bg-slate-100/90 border border-slate-200/90 px-2 py-0.5 rounded whitespace-nowrap',
         className
       )}
     >
@@ -148,7 +148,7 @@ export function ReferenceBadge({
 
 export function ComplaintTag() {
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-normal rounded border bg-amber-50 text-amber-900 border-amber-200">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-normal rounded border bg-amber-50 text-amber-900 border-amber-200 whitespace-nowrap">
       <ShieldAlert className="w-3 h-3 text-amber-700" />
       Personnel Complaint
     </span>

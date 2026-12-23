@@ -53,6 +53,11 @@ function getSecret(): string {
   if (fallbackKey && fallbackKey.length >= 32) {
     return `joehan-staff-session:${fallbackKey}`;
   }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'SESSION_SECRET (minimum 32 characters) must be configured in production environment variables.'
+    );
+  }
   return 'joehan-it-service-desk-local-session-secret-fallback-2026';
 }
 

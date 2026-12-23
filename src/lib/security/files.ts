@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { getSupabaseAdmin, isSupabaseNetworkError, markSupabaseUnreachable } from '@/lib/supabase/admin';
 
 export const UPLOAD_LIMITS = {
   maxFiles: 5,
@@ -105,15 +106,60 @@ export async function validateUpload(file: File): Promise<{ ok: true; file: Vali
 }
 
 const UPLOAD_ROOT = path.join(process.cwd(), '.data', 'uploads');
+const SUPABASE_ATTACHMENTS_BUCKET = process.env.SUPABASE_ATTACHMENTS_BUCKET || 'ticket-attachments';
 
 /** Stores the file outside the public web root under a random name. */
 export function storeUpload(ticketId: string, file: ValidatedFile): string {
   const safeTicketDir = ticketId.replace(/[^\w-]/g, '');
-  const dir = path.join(UPLOAD_ROOT, safeTicketDir);
-  fs.mkdirSync(dir, { recursive: true });
-  const storageName = `${crypto.randomUUID()}.${file.extension}`;
-  fs.writeFileSync(path.join(dir, storageName), file.buffer, { mode: 0o600 });
-  return `${safeTicketDir}/${storageName}`;
+  const storageName = `${safeTicketDir}/${crypto.randomUUID()}.${file.extension}`;
+  try {
+    const dir = path.join(UPLOAD_ROOT, safeTicketDir);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(UPLOAD_ROOT, storageName), file.buffer, { mode: 0o600 });
+  } catch (err) {
+    // Allow serverless read-only environments to continue if Supabase Storage sync is configured
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code !== 'EROFS' && code !== 'EACCES') {
+      throw err;
+    }
+    console.warn('[Files] Local upload disk is read-only; relying on Supabase Storage sync.');
+  }
+  return storageName;
+}
+
+/** Best-effort upload sync to private Supabase Storage bucket for cloud/serverless deployments. */
+export async function syncUploadToSupabaseStorage(
+  storageName: string,
+  file: ValidatedFile
+): Promise<boolean> {
+  const admin = getSupabaseAdmin();
+  if (!admin) return false;
+
+  try {
+    const { error } = await admin.storage
+      .from(SUPABASE_ATTACHMENTS_BUCKET)
+      .upload(storageName, file.buffer, {
+        contentType: file.mime,
+        upsert: true,
+      });
+
+    if (error) {
+      if (isSupabaseNetworkError(error)) {
+        markSupabaseUnreachable();
+      } else {
+        console.warn('[Files] Supabase Storage upload skipped:', error.message);
+      }
+      return false;
+    }
+    return true;
+  } catch (err) {
+    if (isSupabaseNetworkError(err)) {
+      markSupabaseUnreachable();
+    } else {
+      console.warn('[Files] Supabase Storage upload exception:', err);
+    }
+    return false;
+  }
 }
 
 export function readStoredUpload(storageName: string): Buffer | null {
@@ -123,8 +169,162 @@ export function readStoredUpload(storageName: string): Buffer | null {
   return fs.readFileSync(resolved);
 }
 
-export function deleteStoredUpload(storageName: string): void {
+/** Reads attachment bytes from local disk first, falling back to Supabase Storage when configured. */
+export async function readStoredUploadAsync(storageName: string): Promise<Buffer | null> {
+  const local = readStoredUpload(storageName);
+  if (local) return local;
+
+  const admin = getSupabaseAdmin();
+  if (!admin) return null;
+
+  try {
+    const { data, error } = await admin.storage
+      .from(SUPABASE_ATTACHMENTS_BUCKET)
+      .download(storageName);
+
+    if (error || !data) {
+      if (error && isSupabaseNetworkError(error)) markSupabaseUnreachable();
+      return null;
+    }
+    return Buffer.from(await data.arrayBuffer());
+  } catch (err) {
+    if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
+    return null;
+  }
+}
+
+export function deleteStoredUpload(storageName: string): { deleted: boolean; bytesFreed: number } {
   const resolved = path.resolve(UPLOAD_ROOT, storageName);
-  if (resolved.startsWith(UPLOAD_ROOT + path.sep) && fs.existsSync(resolved)) fs.unlinkSync(resolved);
+  if (!resolved.startsWith(UPLOAD_ROOT + path.sep) || !fs.existsSync(resolved)) {
+    return { deleted: false, bytesFreed: 0 };
+  }
+  let bytesFreed = 0;
+  try {
+    bytesFreed = fs.statSync(resolved).size;
+  } catch {
+    bytesFreed = 0;
+  }
+  fs.unlinkSync(resolved);
+
+  // Remove empty parent ticket directory cleanly (never UPLOAD_ROOT itself)
+  const parentDir = path.dirname(resolved);
+  if (parentDir !== UPLOAD_ROOT && parentDir.startsWith(UPLOAD_ROOT + path.sep)) {
+    try {
+      const remaining = fs.readdirSync(parentDir);
+      if (remaining.length === 0) {
+        fs.rmdirSync(parentDir);
+      }
+    } catch {
+      // Ignore cleanup race conditions
+    }
+  }
+
+  return { deleted: true, bytesFreed };
+}
+
+/** Batch-deletes attachment objects from private Supabase Storage bucket when configured. */
+export async function deleteUploadsFromSupabaseStorage(storageNames: string[]): Promise<boolean> {
+  const uniqueNames = Array.from(new Set(storageNames.map((n) => n.trim()).filter(Boolean)));
+  if (uniqueNames.length === 0) return true;
+
+  const admin = getSupabaseAdmin();
+  if (!admin) return false;
+
+  try {
+    // Supabase Storage remove() accepts batches of paths; chunk by 100 for safety
+    for (let i = 0; i < uniqueNames.length; i += 100) {
+      const chunk = uniqueNames.slice(i, i + 100);
+      const { error } = await admin.storage.from(SUPABASE_ATTACHMENTS_BUCKET).remove(chunk);
+      if (error) {
+        if (isSupabaseNetworkError(error)) {
+          markSupabaseUnreachable();
+          return false;
+        }
+        console.warn('[Files] Supabase Storage delete warning:', error.message);
+      }
+    }
+    return true;
+  } catch (err) {
+    if (isSupabaseNetworkError(err)) {
+      markSupabaseUnreachable();
+    } else {
+      console.warn('[Files] Supabase Storage delete exception:', err);
+    }
+    return false;
+  }
+}
+
+export interface DiskUploadEntry {
+  storageName: string;
+  size: number;
+  modifiedAt: string;
+}
+
+export interface LocalUploadDiskStats {
+  totalFiles: number;
+  totalBytes: number;
+  orphanFiles: DiskUploadEntry[];
+  orphanBytes: number;
+}
+
+/** Scans local `.data/uploads` to compute real disk footprint and detect unreferenced orphan files. */
+export function scanLocalUploadsDisk(referencedStorageNames: Set<string>): LocalUploadDiskStats {
+  const stats: LocalUploadDiskStats = {
+    totalFiles: 0,
+    totalBytes: 0,
+    orphanFiles: [],
+    orphanBytes: 0,
+  };
+
+  if (!fs.existsSync(UPLOAD_ROOT)) return stats;
+
+  const walk = (dir: string) => {
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(fullPath);
+      } else if (entry.isFile()) {
+        try {
+          const fileStat = fs.statSync(fullPath);
+          const relName = path.relative(UPLOAD_ROOT, fullPath).split(path.sep).join('/');
+          stats.totalFiles += 1;
+          stats.totalBytes += fileStat.size;
+          if (!referencedStorageNames.has(relName)) {
+            stats.orphanFiles.push({
+              storageName: relName,
+              size: fileStat.size,
+              modifiedAt: fileStat.mtime.toISOString(),
+            });
+            stats.orphanBytes += fileStat.size;
+          }
+        } catch {
+          // Skip unreadable entries
+        }
+      }
+    }
+  };
+
+  walk(UPLOAD_ROOT);
+  return stats;
+}
+
+/** Returns local database file size in bytes (0 if not yet present). */
+export function getLocalDatabaseFileSize(): number {
+  const dbPath = path.join(process.cwd(), '.data', 'joehan-service-desk.db.json');
+  try {
+    if (fs.existsSync(dbPath)) {
+      return fs.statSync(dbPath).size;
+    }
+  } catch {
+    // Ignore stat errors
+  }
+  return 0;
 }
 

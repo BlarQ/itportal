@@ -144,6 +144,9 @@ function LoginForm() {
 
     try {
       const res = await loginAction({ email: cleanEmail, password, rememberMe });
+      if (res.trustedDeviceActive === false) {
+        setTrustedDevice(null);
+      }
       if (!res.ok) {
         setError(res.error || 'Failed to authenticate. Please check your credentials.');
         setLoading(false);
@@ -506,9 +509,9 @@ export default function LoginPage() {
         <div className="lg:col-span-6 relative overflow-hidden bg-[#07172f] text-white flex flex-col justify-between p-6 sm:p-8 lg:px-12 lg:py-10">
           {/* Architecture Photographic Background */}
           <div
-            className="absolute inset-0 bg-cover bg-center pointer-events-none opacity-20 mix-blend-luminosity"
+            className="absolute inset-0 bg-cover bg-center pointer-events-none opacity-45"
             style={{
-              backgroundImage: `url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop')`,
+              backgroundImage: `url('/architectural-backdrop.svg')`,
             }}
           />
 

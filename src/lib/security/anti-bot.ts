@@ -12,11 +12,20 @@ const MAX_TOKEN_AGE_MS = 2 * 60 * 60 * 1000;
 export const HONEYPOT_FIELD = 'company_website';
 
 function secret(): string {
-  const s = process.env.SESSION_SECRET;
-  if (!s || s.length < 32) {
-    return 'default-dev-session-secret-joehan-service-desk-32-chars-long';
+  const s = process.env.SESSION_SECRET?.trim();
+  if (s && s.length >= 32) {
+    return s;
   }
-  return s;
+  const fallbackKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (fallbackKey && fallbackKey.length >= 32) {
+    return `joehan-form-token:${fallbackKey}`;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'SESSION_SECRET (minimum 32 characters) must be configured in production environment variables.'
+    );
+  }
+  return 'default-dev-session-secret-joehan-service-desk-32-chars-long';
 }
 
 function sign(value: string): string {

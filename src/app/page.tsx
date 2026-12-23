@@ -31,6 +31,7 @@ import {
 import { HONEYPOT_FIELD, ACCEPT_ATTRIBUTE, UPLOAD_LIMITS } from '@/lib/constants-client';
 import { cn, getInitials } from '@/lib/utils';
 import { IpAttribution } from '@/components/shared/ip-attribution';
+import { CustomSelect } from '@/components/shared/custom-select';
 import type { PublicSubmissionReceipt } from '@/lib/services/public-tickets';
 import type { PublicTicketView, PublicPersonnelOption } from '@/types';
 
@@ -46,6 +47,9 @@ export default function LandingPage() {
   // Form Fields (compact matching single-screen requirements)
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [departmentId, setDepartmentId] = useState('');
+  const [categoryId, setCategoryId] = useState('');
+  const [priority, setPriority] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [attachments, setAttachments] = useState<File[]>([]);
@@ -88,6 +92,11 @@ export default function LandingPage() {
     }
     void loadData();
   }, []);
+
+  const selectedCategory = categories.find((c) => c.id === categoryId);
+  const autoPriorityLabel = selectedCategory?.default_priority
+    ? `Auto (${selectedCategory.default_priority.charAt(0).toUpperCase()}${selectedCategory.default_priority.slice(1)})`
+    : 'Default';
 
   function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     if (!e.target.files) return;
@@ -135,6 +144,12 @@ export default function LandingPage() {
     if (!email.trim() || !email.includes('@')) {
       newErrors.email = 'Please enter a valid official email address.';
     }
+    if (!departmentId) {
+      newErrors.department_id = 'Please select your department.';
+    }
+    if (!categoryId) {
+      newErrors.category_id = 'Please select a log category.';
+    }
     if (!title.trim() || title.trim().length < 5) {
       newErrors.title = 'Title must be at least 5 characters.';
     }
@@ -159,10 +174,13 @@ export default function LandingPage() {
     formData.append(HONEYPOT_FIELD, '');
     formData.append('full_name', fullName);
     formData.append('staff_id', 'STAFF');
-    formData.append('department_id', departments[0]?.id || 'dept-it');
+    formData.append('department_id', departmentId || departments[0]?.id || 'dept-it');
     formData.append('email', email);
     formData.append('title', title);
-    formData.append('category_id', categories[0]?.id || 'cat-general');
+    formData.append('category_id', categoryId || categories[0]?.id || 'cat-general');
+    if (priority) {
+      formData.append('priority', priority);
+    }
     formData.append('description', description);
     if (selectedPersonnelId) {
       formData.append('referenced_personnel_id', selectedPersonnelId);
@@ -235,9 +253,9 @@ export default function LandingPage() {
       {/* Background Architectural Image Layer & Decorative Accents */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
         <div
-          className="absolute inset-0 bg-cover bg-right sm:bg-center opacity-20"
+          className="absolute inset-0 bg-cover bg-right sm:bg-center opacity-50"
           style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop')`,
+            backgroundImage: `url('/architectural-backdrop.svg')`,
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-slate-50 via-slate-50/95 to-sky-50/50" />
@@ -420,6 +438,10 @@ export default function LandingPage() {
                       type="button"
                       onClick={() => {
                         setReceipt(null);
+                        setDepartmentId('');
+                        setCategoryId('');
+                        setPriority('');
+                        setSelectedPersonnelId('');
                         setTitle('');
                         setDescription('');
                         setAttachments([]);
@@ -454,473 +476,540 @@ export default function LandingPage() {
                       </div>
                     )}
 
-                    <form onSubmit={handleInitialSubmit} className="space-y-2.5">
-                      {/* Row 1: Full Name & Official Email */}
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-0.5">
-                            Full Name <span className="text-red-500">*</span>
-                          </label>
-                          <div className="relative">
-                            <User className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                            <input
-                              type="text"
-                              required
-                              value={fullName}
-                              onChange={(e) => setFullName(e.target.value)}
-                              placeholder="Enter your full name"
-                              className="w-full h-9 pl-8 pr-2 rounded-md border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none"
-                            />
-                          </div>
-                          {errors.full_name && (
-                            <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.full_name}</p>
-                          )}
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-0.5">
-                            Official Email <span className="text-red-500">*</span>
-                          </label>
-                          <div className="relative">
-                            <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                            <input
-                              type="email"
-                              required
-                              value={email}
-                              onChange={(e) => setEmail(e.target.value)}
-                              placeholder="e.g. name@joehan.com"
-                              className="w-full h-9 pl-8 pr-2 rounded-md border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none"
-                            />
-                          </div>
-                          {errors.email && (
-                            <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.email}</p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Row 2: Log Title */}
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-0.5">
-                          Log Title <span className="text-red-500">*</span>
-                        </label>
-                        <div className="relative">
-                          <PenTool className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                          <input
-                            type="text"
-                            required
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                            placeholder="Brief title of the issue"
-                            className="w-full h-9 pl-8 pr-2 rounded-md border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none"
-                          />
-                        </div>
-                        {errors.title && (
-                          <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.title}</p>
-                        )}
-                      </div>
-
-                      {/* Row 3: Issue Description */}
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-0.5">
-                          Issue Description <span className="text-red-500">*</span>
-                        </label>
-                        <div className="relative">
-                          <AlignLeft className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
-                          <textarea
-                            required
-                            rows={2}
-                            maxLength={500}
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                            placeholder="Describe the issue in detail (what happened, when, and any error message if available)"
-                            className="w-full pl-8 pr-2 py-2 rounded-md border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none resize-none"
-                          />
-                        </div>
-                        {errors.description && (
-                          <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.description}</p>
-                        )}
-                        <div className="text-right text-xs text-slate-400 mt-0.5">
-                          {description.length}/500
-                        </div>
-                      </div>
-
-                      {/* Row 4: Attach Image (optional) */}
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Attach Image (optional)
-                        </label>
-                        <div
-                          onClick={() => fileInputRef.current?.click()}
-                          onDragOver={(e) => e.preventDefault()}
-                          onDrop={(e) => {
-                            e.preventDefault();
-                            if (e.dataTransfer.files) {
-                              const files = Array.from(e.dataTransfer.files);
-                              setAttachments((prev) => [...prev, ...files]);
-                            }
-                          }}
-                          className="border border-dashed border-slate-200 hover:border-[#0284c7] rounded-lg py-2 px-3 text-center cursor-pointer bg-slate-50/50 hover:bg-sky-50/20 transition-all flex flex-col items-center justify-center"
-                        >
-                          <input
-                            ref={fileInputRef}
-                            type="file"
-                            multiple
-                            accept={ACCEPT_ATTRIBUTE}
-                            onChange={handleFileSelect}
-                            className="hidden"
-                          />
-                          <UploadCloud className="w-4 h-4 text-[#0284c7] mb-0.5" />
-                          <p className="text-xs font-normal text-slate-700">
-                            Click to upload or drag and drop
-                          </p>
-                          <p className="text-xs text-slate-400">
-                            PNG, JPG or JPEG (Max. 10MB)
-                          </p>
-                        </div>
-
-                        {/* File preview list */}
-                        {attachments.length > 0 && (
-                          <div className="mt-1.5 space-y-1">
-                            {attachments.map((f, i) => (
-                              <div key={i} className="flex items-center justify-between text-xs px-2 py-1 bg-slate-50 border border-slate-200 rounded">
-                                <span className="truncate max-w-[220px] text-slate-700">{f.name}</span>
-                                <button type="button" onClick={() => removeFile(i)} className="text-slate-400 hover:text-red-600">
-                                  <X className="w-3 h-3" />
-                                </button>
+                      <form onSubmit={handleInitialSubmit} className="space-y-2">
+                        {/* Row 1: Full Name & Official Email */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <div className="min-w-0">
+                                <label className="block text-xs font-semibold text-slate-700 mb-0.5">
+                                  Full Name <span className="text-red-500">*</span>
+                                </label>
+                                <div className="relative">
+                                  <User className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                                  <input
+                                    type="text"
+                                    required
+                                    value={fullName}
+                                    onChange={(e) => setFullName(e.target.value)}
+                                    placeholder="Enter your full name"
+                                    className="w-full h-9 pl-8 pr-2 rounded-md border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none"
+                                  />
+                                </div>
+                                {errors.full_name && (
+                                  <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.full_name}</p>
+                                )}
                               </div>
-                            ))}
+
+                                <div className="min-w-0">
+                                  <label className="block text-xs font-semibold text-slate-700 mb-0.5">
+                                    Official Email <span className="text-red-500">*</span>
+                                  </label>
+                                  <div className="relative">
+                                    <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                                    <input
+                                      type="email"
+                                      required
+                                      value={email}
+                                      onChange={(e) => setEmail(e.target.value)}
+                                      placeholder="e.g. name@joehan.com"
+                                      className="w-full h-9 pl-8 pr-2 rounded-md border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none"
+                                    />
+                                  </div>
+                                  {errors.email && (
+                                    <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.email}</p>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Row 2: Department, Category & Priority */}
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div className="min-w-0">
+                                  <label className="block text-xs font-semibold text-slate-700 mb-0.5">
+                                    Department <span className="text-red-500">*</span>
+                                  </label>
+                                  <CustomSelect
+                                    required
+                                    value={departmentId}
+                                    onChange={(e) => setDepartmentId(e.target.value)}
+                                    className="w-full h-9 px-2.5 rounded-md border border-slate-200 bg-white text-xs text-slate-800 focus:border-[#0284c7] outline-none"
+                                  >
+                                    <option value="">Select dept…</option>
+                                    {departments.map((d) => (
+                                      <option key={d.id} value={d.id}>
+                                        {d.name}
+                                      </option>
+                                    ))}
+                                  </CustomSelect>
+                                  {errors.department_id && (
+                                    <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.department_id}</p>
+                                  )}
+                                </div>
+
+                                <div className="min-w-0">
+                                  <label className="block text-xs font-semibold text-slate-700 mb-0.5">
+                                    Category <span className="text-red-500">*</span>
+                                  </label>
+                                  <CustomSelect
+                                    required
+                                    value={categoryId}
+                                    onChange={(e) => setCategoryId(e.target.value)}
+                                    className="w-full h-9 px-2.5 rounded-md border border-slate-200 bg-white text-xs text-slate-800 focus:border-[#0284c7] outline-none"
+                                  >
+                                    <option value="">Select category…</option>
+                                    {categories.map((c) => (
+                                      <option key={c.id} value={c.id}>
+                                        {c.name}
+                                      </option>
+                                    ))}
+                                  </CustomSelect>
+                                  {errors.category_id && (
+                                    <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.category_id}</p>
+                                  )}
+                                </div>
+
+                                <div className="min-w-0">
+                                  <label className="block text-xs font-semibold text-slate-700 mb-0.5">
+                                    Priority
+                                  </label>
+                                  <CustomSelect
+                                    value={priority}
+                                    onChange={(e) => setPriority(e.target.value)}
+                                    className="w-full h-9 px-2.5 rounded-md border border-slate-200 bg-white text-xs text-slate-800 focus:border-[#0284c7] outline-none"
+                                  >
+                                    <option value="">{autoPriorityLabel}</option>
+                                    <option value="low">Low</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="high">High</option>
+                                    <option value="critical">Critical</option>
+                                  </CustomSelect>
+                                  {errors.priority && (
+                                    <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.priority}</p>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Row 3: Log Title */}
+                              <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-0.5">
+                                  Log Title <span className="text-red-500">*</span>
+                                </label>
+                                <div className="relative">
+                                  <PenTool className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                                  <input
+                                    type="text"
+                                    required
+                                    value={title}
+                                    onChange={(e) => setTitle(e.target.value)}
+                                    placeholder="Brief title of the issue"
+                                    className="w-full h-9 pl-8 pr-2 rounded-md border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none"
+                                  />
+                                </div>
+                                {errors.title && (
+                                  <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.title}</p>
+                                )}
+                              </div>
+
+                              {/* Row 3: Issue Description */}
+                              <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-0.5">
+                                  Issue Description <span className="text-red-500">*</span>
+                                </label>
+                                <div className="relative">
+                                  <AlignLeft className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                                  <textarea
+                                    required
+                                    rows={2}
+                                    maxLength={500}
+                                    value={description}
+                                    onChange={(e) => setDescription(e.target.value)}
+                                    placeholder="Describe the issue in detail (what happened, when, and any error message if available)"
+                                    className="w-full pl-8 pr-2 py-2 rounded-md border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0284c7] outline-none resize-none"
+                                  />
+                                </div>
+                                {errors.description && (
+                                  <p className="mt-0.5 text-xs text-red-500 font-normal">{errors.description}</p>
+                                )}
+                                <div className="text-right text-xs text-slate-400 mt-0.5">
+                                  {description.length}/500
+                                </div>
+                              </div>
+
+                              {/* Row 4: Attach Image (optional) */}
+                              <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                  Attach Image (optional)
+                                </label>
+                                <div
+                                  onClick={() => fileInputRef.current?.click()}
+                                  onDragOver={(e) => e.preventDefault()}
+                                  onDrop={(e) => {
+                                    e.preventDefault();
+                                    if (e.dataTransfer.files) {
+                                      const files = Array.from(e.dataTransfer.files);
+                                      setAttachments((prev) => [...prev, ...files]);
+                                    }
+                                  }}
+                                  className="border border-dashed border-slate-200 hover:border-[#0284c7] rounded-lg py-1.5 px-3 text-center cursor-pointer bg-slate-50/50 hover:bg-sky-50/20 transition-all flex flex-col items-center justify-center"
+                                >
+                                  <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    multiple
+                                    accept={ACCEPT_ATTRIBUTE}
+                                    onChange={handleFileSelect}
+                                    className="hidden"
+                                  />
+                                  <UploadCloud className="w-4 h-4 text-[#0284c7] mb-0.5" />
+                                  <p className="text-xs font-normal text-slate-700">
+                                    Click to upload or drag and drop
+                                  </p>
+                                  <p className="text-xs text-slate-400">
+                                    PNG, JPG or JPEG (Max. 10MB)
+                                  </p>
+                                </div>
+
+                                {/* File preview list */}
+                                {attachments.length > 0 && (
+                                  <div className="mt-1.5 space-y-1">
+                                    {attachments.map((f, i) => (
+                                      <div key={i} className="flex items-center justify-between text-xs px-2 py-1 bg-slate-50 border border-slate-200 rounded">
+                                        <span className="truncate max-w-[220px] text-slate-700">{f.name}</span>
+                                        <button type="button" onClick={() => removeFile(i)} className="text-slate-400 hover:text-red-600">
+                                          <X className="w-3 h-3" />
+                                        </button>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Submit Button */}
+                              <button
+                                type="submit"
+                                disabled={submitting}
+                                className="w-full mt-1 inline-flex items-center justify-center gap-1.5 h-9 rounded-lg bg-[#0f2d59] hover:bg-[#163e77] text-white font-semibold text-xs shadow-sm transition-all"
+                              >
+                                {submitting ? (
+                                  <>
+                                    <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                    <span>Submitting GRP Log…</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Send className="w-3.5 h-3.5" />
+                                    <span>Submit Log</span>
+                                  </>
+                                )}
+                              </button>
+                            </form>
+                          </>
+                )}
+                        </>
+            )}
+
+                        {/* TAB 2: TRACK LOG */}
+                        {activeTab === 'track' && (
+                          <div className="space-y-4 py-1">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-8 h-8 rounded-lg bg-sky-50 flex items-center justify-center text-[#0284c7]">
+                                <Clock className="w-4 h-4" />
+                              </div>
+                              <div>
+                                <h3 className="text-sm font-semibold text-[#0a192f]">Track Your Log</h3>
+                                <p className="text-xs text-slate-500">Check resolution progress.</p>
+                              </div>
+                            </div>
+
+                            <form onSubmit={handleTrackSubmit} className="space-y-3">
+                              <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-0.5">
+                                  Ticket Reference ID
+                                </label>
+                                <input
+                                  type="text"
+                                  required
+                                  value={trackRef}
+                                  onChange={(e) => setTrackRef(e.target.value.toUpperCase())}
+                                  placeholder="e.g. IT-2026-48201"
+                                  className="w-full h-9 px-2.5 rounded-md border border-slate-200 font-mono text-xs uppercase focus:border-[#0284c7] outline-none"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-0.5">
+                                  Official Email or Staff ID
+                                </label>
+                                <input
+                                  type="text"
+                                  required
+                                  value={trackVerifier}
+                                  onChange={(e) => setTrackVerifier(e.target.value)}
+                                  placeholder="e.g. name@joehan.com or JH-EMP-104"
+                                  className="w-full h-9 px-2.5 rounded-md border border-slate-200 text-xs focus:border-[#0284c7] outline-none"
+                                />
+                              </div>
+
+                              {trackError && (
+                                <div className="p-2 rounded bg-red-50 text-red-800 text-xs">
+                                  {trackError}
+                                </div>
+                              )}
+
+                              <button
+                                type="submit"
+                                disabled={trackLoading}
+                                className="w-full py-2 rounded-lg bg-[#0f2d59] hover:bg-[#163e77] text-white font-semibold text-xs"
+                              >
+                                {trackLoading ? 'Searching…' : 'Find Log'}
+                              </button>
+                            </form>
+
+                            {trackResult && (
+                              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
+                                <div className="flex justify-between items-center">
+                                  <span className="font-mono font-semibold text-slate-900">{trackResult.reference}</span>
+                                  <span className="px-2 py-0.5 rounded text-xs font-semibold bg-sky-100 text-sky-800 uppercase">
+                                    {trackResult.status}
+                                  </span>
+                                </div>
+                                <p className="font-semibold text-slate-800">{trackResult.title}</p>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {/* TAB 3: HELP */}
+                        {activeTab === 'help' && (
+                          <div className="space-y-3 py-1 text-xs">
+                            <h3 className="text-sm font-semibold text-[#0a192f]">IT Support Help Desk</h3>
+                            <p className="text-slate-600 text-xs">
+                              For urgent network or server emergencies, contact central IT:
+                            </p>
+                            <div className="space-y-2.5">
+                              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1 text-xs">
+                                <p className="font-semibold text-slate-800">
+                                  Name: <span className="font-semibold text-[#0a192f]">Engr. Ebere Emelike</span>
+                                </p>
+                                <p className="font-semibold text-slate-800">
+                                  Position: <span className="font-normal text-slate-700">IT Team Lead</span>
+                                </p>
+                                <p className="font-semibold text-slate-800">
+                                  Hotline:{' '}
+                                  <a href="tel:+2348034093347" className="font-mono text-[#0284c7] hover:underline">
+                                    +234 803 409 3347
+                                  </a>
+                                </p>
+                                <p className="font-semibold text-slate-800">
+                                  Email:{' '}
+                                  <a href="mailto:ebere.emelike@joehanmarketing.org" className="text-[#0284c7] hover:underline">
+                                    ebere.emelike@joehanmarketing.org
+                                  </a>
+                                </p>
+                              </div>
+
+                              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1 text-xs">
+                                <p className="font-semibold text-slate-800">
+                                  Name: <span className="font-semibold text-[#0a192f]">Adedamola Ogunlala</span>
+                                </p>
+                                <p className="font-semibold text-slate-800">
+                                  Position: <span className="font-normal text-slate-700">Application Support Engineer</span>
+                                </p>
+                                <p className="font-semibold text-slate-800">
+                                  Hotline:{' '}
+                                  <span className="font-mono text-[#0284c7]">
+                                    <a href="tel:+2349167965298" className="hover:underline">+234 916 796 5298</a> / <a href="tel:+2349016916974" className="hover:underline">+234 901 691 6974</a>
+                                  </span>
+                                </p>
+                                <p className="font-semibold text-slate-800">
+                                  Email:{' '}
+                                  <a href="mailto:adedamola.ogunlala@joehanmarketing.org" className="text-[#0284c7] hover:underline">
+                                    adedamola.ogunlala@joehanmarketing.org
+                                  </a>
+                                </p>
+                              </div>
+                            </div>
                           </div>
                         )}
                       </div>
-
-                      {/* Submit Button */}
-                      <button
-                        type="submit"
-                        disabled={submitting}
-                        className="w-full mt-1 inline-flex items-center justify-center gap-1.5 h-9 rounded-lg bg-[#0f2d59] hover:bg-[#163e77] text-white font-semibold text-xs shadow-sm transition-all"
-                      >
-                        {submitting ? (
-                          <>
-                            <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                            <span>Submitting GRP Log…</span>
-                          </>
-                        ) : (
-                          <>
-                            <Send className="w-3.5 h-3.5" />
-                            <span>Submit Log</span>
-                          </>
-                        )}
-                      </button>
-                    </form>
-                  </>
-                )}
-              </>
-            )}
-
-            {/* TAB 2: TRACK LOG */}
-            {activeTab === 'track' && (
-              <div className="space-y-4 py-1">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-sky-50 flex items-center justify-center text-[#0284c7]">
-                    <Clock className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-semibold text-[#0a192f]">Track Your Log</h3>
-                    <p className="text-xs text-slate-500">Check resolution progress.</p>
-                  </div>
-                </div>
-
-                <form onSubmit={handleTrackSubmit} className="space-y-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-0.5">
-                      Ticket Reference ID
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={trackRef}
-                      onChange={(e) => setTrackRef(e.target.value.toUpperCase())}
-                      placeholder="e.g. IT-2026-48201"
-                      className="w-full h-9 px-2.5 rounded-md border border-slate-200 font-mono text-xs uppercase focus:border-[#0284c7] outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-0.5">
-                      Official Email or Staff ID
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={trackVerifier}
-                      onChange={(e) => setTrackVerifier(e.target.value)}
-                      placeholder="e.g. name@joehan.com or JH-EMP-104"
-                      className="w-full h-9 px-2.5 rounded-md border border-slate-200 text-xs focus:border-[#0284c7] outline-none"
-                    />
-                  </div>
-
-                  {trackError && (
-                    <div className="p-2 rounded bg-red-50 text-red-800 text-xs">
-                      {trackError}
                     </div>
-                  )}
+                  </main>
 
-                  <button
-                    type="submit"
-                    disabled={trackLoading}
-                    className="w-full py-2 rounded-lg bg-[#0f2d59] hover:bg-[#163e77] text-white font-semibold text-xs"
-                  >
-                    {trackLoading ? 'Searching…' : 'Find Log'}
-                  </button>
-                </form>
-
-                {trackResult && (
-                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
-                    <div className="flex justify-between items-center">
-                      <span className="font-mono font-semibold text-slate-900">{trackResult.reference}</span>
-                      <span className="px-2 py-0.5 rounded text-xs font-semibold bg-sky-100 text-sky-800 uppercase">
-                        {trackResult.status}
-                      </span>
-                    </div>
-                    <p className="font-semibold text-slate-800">{trackResult.title}</p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* TAB 3: HELP */}
-            {activeTab === 'help' && (
-              <div className="space-y-3 py-1 text-xs">
-                <h3 className="text-sm font-semibold text-[#0a192f]">IT Support Help Desk</h3>
-                <p className="text-slate-600 text-xs">
-                  For urgent network or server emergencies, contact central IT:
-                </p>
-                <div className="space-y-2.5">
-                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1 text-xs">
-                    <p className="font-semibold text-slate-800">
-                      Name: <span className="font-semibold text-[#0a192f]">Engr. Ebere Emelike</span>
-                    </p>
-                    <p className="font-semibold text-slate-800">
-                      Position: <span className="font-normal text-slate-700">IT Team Lead</span>
-                    </p>
-                    <p className="font-semibold text-slate-800">
-                      Hotline:{' '}
-                      <a href="tel:+2348034093347" className="font-mono text-[#0284c7] hover:underline">
-                        +234 803 409 3347
-                      </a>
-                    </p>
-                    <p className="font-semibold text-slate-800">
-                      Email:{' '}
-                      <a href="mailto:ebere.emelike@joehanmarketing.org" className="text-[#0284c7] hover:underline">
-                        ebere.emelike@joehanmarketing.org
-                      </a>
-                    </p>
-                  </div>
-
-                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1 text-xs">
-                    <p className="font-semibold text-slate-800">
-                      Name: <span className="font-semibold text-[#0a192f]">Adedamola Ogunlala</span>
-                    </p>
-                    <p className="font-semibold text-slate-800">
-                      Position: <span className="font-normal text-slate-700">Application Support Engineer</span>
-                    </p>
-                    <p className="font-semibold text-slate-800">
-                      Hotline:{' '}
-                      <span className="font-mono text-[#0284c7]">
-                        <a href="tel:+2349167965298" className="hover:underline">+234 916 796 5298</a> / <a href="tel:+2349016916974" className="hover:underline">+234 901 691 6974</a>
-                      </span>
-                    </p>
-                    <p className="font-semibold text-slate-800">
-                      Email:{' '}
-                      <a href="mailto:adedamola.ogunlala@joehanmarketing.org" className="text-[#0284c7] hover:underline">
-                        adedamola.ogunlala@joehanmarketing.org
-                      </a>
-                    </p>
+                {/* Strategic Attribution & IP Footer */}
+                <div className="relative z-20 shrink-0 bg-white/85 backdrop-blur-sm border-t border-slate-200/80 px-6 sm:px-12 py-2">
+                  <div className="max-w-7xl mx-auto">
+                    <IpAttribution variant="light" />
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </main>
 
-      {/* Strategic Attribution & IP Footer */}
-      <div className="relative z-20 shrink-0 bg-white/85 backdrop-blur-sm border-t border-slate-200/80 px-6 sm:px-12 py-2">
-        <div className="max-w-7xl mx-auto">
-          <IpAttribution variant="light" />
-        </div>
-      </div>
-
-      {/* IT Personnel Assignment Modal Popup */}
-      {showAssignModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-          <div
-            className="fixed inset-0"
-            onClick={() => !submitting && setShowAssignModal(false)}
-          />
-          <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden flex flex-col max-h-[90vh] z-10 animate-scale-in">
-            {/* Modal Header */}
-            <div className="p-4 sm:p-5 border-b border-slate-100 flex items-start justify-between gap-3 bg-gradient-to-r from-sky-50/50 to-emerald-50/30">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#0f2d59] text-white flex items-center justify-center shadow-sm shrink-0">
-                  <UserCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-[#0a192f] tracking-tight">
-                    Assign to IT Personnel
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Select the IT specialist who should handle this log, or choose General Queue.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => setShowAssignModal(false)}
-                className="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
-                aria-label="Close"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Personnel Selection List */}
-            <div className="p-4 sm:p-5 overflow-y-auto space-y-2.5 max-h-[380px]">
-              {/* Option 1: General Queue */}
-              <div
-                onClick={() => !submitting && setSelectedPersonnelId('')}
-                className={cn(
-                  'p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3',
-                  selectedPersonnelId === ''
-                    ? 'border-[#0284c7] bg-sky-50/60 ring-1 ring-[#0284c7] shadow-sm'
-                    : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                )}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-                    <Users className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-slate-900">
-                        General IT Support Queue
-                      </span>
-                      <span className="text-xs font-semibold text-sky-700 bg-sky-100/80 px-1.5 py-0.5 rounded">
-                        Auto-triage
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-0.5 truncate">
-                      Assigned to the first available IT specialist
-                    </p>
-                  </div>
-                </div>
-                <div
-                  className={cn(
-                    'w-4 h-4 rounded-full border flex items-center justify-center shrink-0',
-                    selectedPersonnelId === ''
-                      ? 'border-[#0284c7] bg-[#0284c7] text-white'
-                      : 'border-slate-300'
-                  )}
-                >
-                  {selectedPersonnelId === '' && <Check className="w-3 h-3" strokeWidth={3} />}
-                </div>
-              </div>
-
-              <div className="relative py-1 flex items-center">
-                <div className="flex-grow border-t border-slate-200" />
-                <span className="flex-shrink mx-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                  Or select a specialist
-                </span>
-                <div className="flex-grow border-t border-slate-200" />
-              </div>
-
-              {/* Specific Specialists */}
-              {personnel.length === 0 ? (
-                <div className="p-4 text-center text-xs text-slate-400">
-                  Loading registered IT personnel...
-                </div>
-              ) : (
-                personnel.map((p) => {
-                  const isSelected = selectedPersonnelId === p.id;
-                  return (
+                {/* IT Personnel Assignment Modal Popup */}
+                {showAssignModal && (
+                  <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
                     <div
-                      key={p.id}
-                      onClick={() => !submitting && setSelectedPersonnelId(p.id)}
-                      className={cn(
-                        'p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3',
-                        isSelected
-                          ? 'border-[#0284c7] bg-sky-50/60 ring-1 ring-[#0284c7] shadow-sm'
-                          : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                      )}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-[#07172f] text-white flex items-center justify-center text-xs font-semibold shrink-0">
-                          {getInitials(p.full_name)}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold text-slate-900 truncate">
-                              {p.full_name}
-                            </span>
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Active" />
+                      className="fixed inset-0"
+                      onClick={() => !submitting && setShowAssignModal(false)}
+                    />
+                    <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden flex flex-col max-h-[90vh] z-10 animate-scale-in">
+                      {/* Modal Header */}
+                      <div className="p-4 sm:p-5 border-b border-slate-100 flex items-start justify-between gap-3 bg-gradient-to-r from-sky-50/50 to-emerald-50/30">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-[#0f2d59] text-white flex items-center justify-center shadow-sm shrink-0">
+                            <UserCheck className="w-5 h-5" />
                           </div>
-                          <p className="text-xs text-slate-600 font-normal truncate">
-                            {p.designation}
-                          </p>
-                          <p className="text-xs text-slate-400 truncate">
-                            {p.department_unit} {p.staff_id ? `· ${p.staff_id}` : ''}
-                          </p>
+                          <div>
+                            <h3 className="text-sm font-semibold text-[#0a192f] tracking-tight">
+                              Assign to IT Personnel
+                            </h3>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                              Select the IT specialist who should handle this log, or choose General Queue.
+                            </p>
+                          </div>
                         </div>
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => setShowAssignModal(false)}
+                          className="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                          aria-label="Close"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
                       </div>
-                      <div
-                        className={cn(
-                          'w-4 h-4 rounded-full border flex items-center justify-center shrink-0',
-                          isSelected
-                            ? 'border-[#0284c7] bg-[#0284c7] text-white'
-                            : 'border-slate-300'
+
+                      {/* Personnel Selection List */}
+                      <div className="p-4 sm:p-5 overflow-y-auto space-y-2.5 max-h-[380px]">
+                        {/* Option 1: General Queue */}
+                        <div
+                          onClick={() => !submitting && setSelectedPersonnelId('')}
+                          className={cn(
+                            'p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3',
+                            selectedPersonnelId === ''
+                              ? 'border-[#0284c7] bg-sky-50/60 ring-1 ring-[#0284c7] shadow-sm'
+                              : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                          )}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                              <Users className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-semibold text-slate-900">
+                                  General IT Support Queue
+                                </span>
+                                <span className="text-xs font-semibold text-sky-700 bg-sky-100/80 px-1.5 py-0.5 rounded">
+                                  Auto-triage
+                                </span>
+                              </div>
+                              <p className="text-xs text-slate-500 mt-0.5 truncate">
+                                Assigned to the first available IT specialist
+                              </p>
+                            </div>
+                          </div>
+                          <div
+                            className={cn(
+                              'w-4 h-4 rounded-full border flex items-center justify-center shrink-0',
+                              selectedPersonnelId === ''
+                                ? 'border-[#0284c7] bg-[#0284c7] text-white'
+                                : 'border-slate-300'
+                            )}
+                          >
+                            {selectedPersonnelId === '' && <Check className="w-3 h-3" strokeWidth={3} />}
+                          </div>
+                        </div>
+
+                        <div className="relative py-1 flex items-center">
+                          <div className="flex-grow border-t border-slate-200" />
+                          <span className="flex-shrink mx-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                            Or select a specialist
+                          </span>
+                          <div className="flex-grow border-t border-slate-200" />
+                        </div>
+
+                        {/* Specific Specialists */}
+                        {personnel.length === 0 ? (
+                          <div className="p-4 text-center text-xs text-slate-400">
+                            Loading registered IT personnel...
+                          </div>
+                        ) : (
+                          personnel.map((p) => {
+                            const isSelected = selectedPersonnelId === p.id;
+                            return (
+                              <div
+                                key={p.id}
+                                onClick={() => !submitting && setSelectedPersonnelId(p.id)}
+                                className={cn(
+                                  'p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3',
+                                  isSelected
+                                    ? 'border-[#0284c7] bg-sky-50/60 ring-1 ring-[#0284c7] shadow-sm'
+                                    : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                                )}
+                              >
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <div className="w-9 h-9 rounded-full bg-[#07172f] text-white flex items-center justify-center text-xs font-semibold shrink-0">
+                                    {getInitials(p.full_name)}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-2">
+                                      <span className="text-xs font-semibold text-slate-900 truncate">
+                                        {p.full_name}
+                                      </span>
+                                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Active" />
+                                    </div>
+                                    <p className="text-xs text-slate-600 font-normal truncate">
+                                      {p.designation}
+                                    </p>
+                                    <p className="text-xs text-slate-400 truncate">
+                                      {p.department_unit} {p.staff_id ? `· ${p.staff_id}` : ''}
+                                    </p>
+                                  </div>
+                                </div>
+                                <div
+                                  className={cn(
+                                    'w-4 h-4 rounded-full border flex items-center justify-center shrink-0',
+                                    isSelected
+                                      ? 'border-[#0284c7] bg-[#0284c7] text-white'
+                                      : 'border-slate-300'
+                                  )}
+                                >
+                                  {isSelected && <Check className="w-3 h-3" strokeWidth={3} />}
+                                </div>
+                              </div>
+                            );
+                          })
                         )}
-                      >
-                        {isSelected && <Check className="w-3 h-3" strokeWidth={3} />}
+                      </div>
+
+                      {/* Modal Footer */}
+                      <div className="p-3.5 sm:p-4 bg-slate-50/80 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => setShowAssignModal(false)}
+                          className="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          Back to Edit
+                        </button>
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={handleConfirmSubmit}
+                          className="px-4 py-2 rounded-lg bg-[#0f2d59] hover:bg-[#163e77] active:bg-[#0a1f3d] text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition-colors cursor-pointer disabled:opacity-60"
+                        >
+                          {submitting ? (
+                            <>
+                              <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                              <span>Submitting Log…</span>
+                            </>
+                          ) : (
+                            <>
+                              <Send className="w-3.5 h-3.5" />
+                              <span>Confirm & Submit</span>
+                            </>
+                          )}
+                        </button>
                       </div>
                     </div>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Modal Footer */}
-            <div className="p-3.5 sm:p-4 bg-slate-50/80 border-t border-slate-100 flex items-center justify-end gap-2.5">
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => setShowAssignModal(false)}
-                className="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors cursor-pointer disabled:opacity-50"
-              >
-                Back to Edit
-              </button>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={handleConfirmSubmit}
-                className="px-4 py-2 rounded-lg bg-[#0f2d59] hover:bg-[#163e77] active:bg-[#0a1f3d] text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition-colors cursor-pointer disabled:opacity-60"
-              >
-                {submitting ? (
-                  <>
-                    <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Submitting Log…</span>
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-3.5 h-3.5" />
-                    <span>Confirm & Submit</span>
-                  </>
+                  </div>
                 )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+              </div>
+            );
 }

@@ -50,7 +50,7 @@ export default function AdminITPersonnelManagementPage() {
     text: string;
   } | null>(null);
 
-  const isAuthorized = currentUser && ['admin', 'it_lead', 'it_support', 'it_specialist'].includes(currentUser.role);
+  const isAuthorized = currentUser && ['admin', 'it_lead'].includes(currentUser.role);
   if (!isAuthorized) {
     return (
       <PortalShell

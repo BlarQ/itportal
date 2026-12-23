@@ -445,13 +445,13 @@ export default function OperationalITDashboardPage() {
               <table className="w-full table-fixed text-left text-xs">
                 <thead>
                   <tr className="border-y border-slate-100 text-xs font-semibold text-slate-400 uppercase tracking-wider bg-slate-50/60">
-                    <th className="w-[19%] py-2 px-2.5">Log ID</th>
-                    <th className="w-[20%] py-2 px-2">Title</th>
+                    <th className="w-[15%] py-2 px-2.5">Log ID</th>
+                    <th className="w-[19%] py-2 px-2">Title</th>
                     <th className="w-[14%] py-2 px-2">Submitted By</th>
                     <th className="w-[15%] py-2 px-2">Assigned To</th>
                     <th className="w-[12%] py-2 px-2">Date</th>
-                    <th className="w-[7%] py-2 px-1 text-center">Priority</th>
-                    <th className="w-[7%] py-2 px-1 text-center">Status</th>
+                    <th className="w-[8%] py-2 px-1 text-center">Priority</th>
+                    <th className="w-[11%] py-2 px-1 text-center">Status</th>
                     <th className="w-[6%] py-2 px-1 text-center">Actions</th>
                   </tr>
                 </thead>
@@ -559,507 +559,507 @@ export default function OperationalITDashboardPage() {
                               {formattedTime}
                             </span>
                           </td>
-                          <td className="py-2.5 px-1 text-center">
-                            <span
-                              className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold border capitalize ${priorityColor}`}
-                            >
-                              {ticket.priority}
-                            </span>
-                          </td>
-                          <td className="py-2.5 px-1 text-center">
-                            <span
-                              className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold border ${statusColor}`}
-                            >
-                              {statusLabel}
-                            </span>
-                          </td>
-                          <td className="py-2.5 px-1 text-center relative">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setOpenActionId(
-                                  openActionId === ticket.id ? null : ticket.id
-                                )
-                              }
-                              className="w-7 h-7 rounded-md hover:bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors mx-auto cursor-pointer"
-                              title="Actions"
-                            >
-                              <MoreHorizontal className="w-4 h-4" />
-                            </button>
+                            <td className="py-2.5 px-1 text-center whitespace-nowrap">
+                              <span
+                                className={`inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-semibold border capitalize whitespace-nowrap ${priorityColor}`}
+                              >
+                                {ticket.priority}
+                              </span>
+                            </td>
+                              <td className="py-2.5 px-1 text-center whitespace-nowrap">
+                                <span
+                                  className={`inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap ${statusColor}`}
+                                >
+                                  {statusLabel}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-1 text-center relative">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setOpenActionId(
+                                      openActionId === ticket.id ? null : ticket.id
+                                    )
+                                  }
+                                  className="w-7 h-7 rounded-md hover:bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors mx-auto cursor-pointer"
+                                  title="Actions"
+                                >
+                                  <MoreHorizontal className="w-4 h-4" />
+                                </button>
 
-                            {openActionId === ticket.id && (
-                              <>
-                                <div
-                                  className="fixed inset-0 z-30"
-                                  onClick={() => setOpenActionId(null)}
-                                />
-                                <div className="absolute right-0 mt-1 w-44 bg-white rounded-xl border border-slate-200 shadow-xl z-40 py-1 text-left origin-top-right animate-pop">
-                                  <Link
-                                    href={`/it/tickets/${ticket.id}`}
-                                    className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-                                  >
-                                    <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-                                    <span>View Details</span>
-                                  </Link>
-                                  <Link
-                                    href={`/it/tickets/${ticket.id}`}
-                                    className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50 transition-colors"
-                                  >
-                                    <Users className="w-3.5 h-3.5" />
-                                    <span>Reassign Log</span>
-                                  </Link>
-                                  {!ticket.assigned_personnel_id && (
-                                    <button
-                                      type="button"
-                                      onClick={() => void handleTakeTicket(ticket.id)}
-                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
-                                    >
-                                      <UserCheck className="w-3.5 h-3.5" />
-                                      <span>Take This Ticket</span>
-                                    </button>
-                                  )}
-                                  {ticket.status !== 'closed' && (
-                                    <button
-                                      type="button"
-                                      onClick={() => void handleCloseTicket(ticket.id)}
-                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
-                                    >
-                                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                                      <span>Mark as Closed</span>
-                                    </button>
-                                  )}
-                                </div>
-                              </>
-                            )}
-                          </td>
-                        </tr>
-                      );
+                                {openActionId === ticket.id && (
+                                  <>
+                                    <div
+                                      className="fixed inset-0 z-30"
+                                      onClick={() => setOpenActionId(null)}
+                                    />
+                                    <div className="absolute right-0 mt-1 w-44 bg-white rounded-xl border border-slate-200 shadow-xl z-40 py-1 text-left origin-top-right animate-pop">
+                                      <Link
+                                        href={`/it/tickets/${ticket.id}`}
+                                        className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                                      >
+                                        <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                                        <span>View Details</span>
+                                      </Link>
+                                      <Link
+                                        href={`/it/tickets/${ticket.id}`}
+                                        className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50 transition-colors"
+                                      >
+                                        <Users className="w-3.5 h-3.5" />
+                                        <span>Reassign Log</span>
+                                      </Link>
+                                      {!ticket.assigned_personnel_id && (
+                                        <button
+                                          type="button"
+                                          onClick={() => void handleTakeTicket(ticket.id)}
+                                          className="flex items-center gap-2 w-full px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
+                                        >
+                                          <UserCheck className="w-3.5 h-3.5" />
+                                          <span>Take This Ticket</span>
+                                        </button>
+                                      )}
+                                      {ticket.status !== 'closed' && (
+                                        <button
+                                          type="button"
+                                          onClick={() => void handleCloseTicket(ticket.id)}
+                                          className="flex items-center gap-2 w-full px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                                        >
+                                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                          <span>Mark as Closed</span>
+                                        </button>
+                                      )}
+                                    </div>
+                                  </>
+                                )}
+                              </td>
+                            </tr>
+                            );
                     })
                   )}
-                </tbody>
-              </table>
+                          </tbody>
+                        </table>
             </div>
 
-            {/* Pagination Footer matching mockup */}
-            <div className="pt-2 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 shrink-0 mt-1">
-              <div className="text-xs">
-                Showing{' '}
-                <span className="font-semibold text-slate-800">
-                  {filteredTickets.length === 0
-                    ? 0
-                    : (currentPage - 1) * pageSize + 1}
-                </span>{' '}
-                -{' '}
-                <span className="font-semibold text-slate-800">
-                  {Math.min(currentPage * pageSize, filteredTickets.length)}
-                </span>{' '}
-                of{' '}
-                <span className="font-semibold text-slate-800">
-                  {filteredTickets.length}
-                </span>{' '}
-                logs
-              </div>
+                {/* Pagination Footer matching mockup */}
+                <div className="pt-2 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 shrink-0 mt-1">
+                  <div className="text-xs">
+                    Showing{' '}
+                    <span className="font-semibold text-slate-800">
+                      {filteredTickets.length === 0
+                        ? 0
+                        : (currentPage - 1) * pageSize + 1}
+                    </span>{' '}
+                    -{' '}
+                    <span className="font-semibold text-slate-800">
+                      {Math.min(currentPage * pageSize, filteredTickets.length)}
+                    </span>{' '}
+                    of{' '}
+                    <span className="font-semibold text-slate-800">
+                      {filteredTickets.length}
+                    </span>{' '}
+                    logs
+                  </div>
 
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  disabled={currentPage <= 1}
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-
-                {Array.from({ length: Math.min(5, totalPages) }).map((_, idx) => {
-                  const pNum = idx + 1;
-                  const isActive = currentPage === pNum;
-                  return (
-                    <button
-                      key={pNum}
-                      type="button"
-                      onClick={() => setCurrentPage(pNum)}
-                      className={`w-7 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer ${isActive
-                        ? 'bg-[#0f2d59] text-white shadow-sm'
-                        : 'border border-slate-200 text-slate-700 hover:bg-slate-50'
-                        }`}
-                    >
-                      {pNum}
-                    </button>
-                  );
-                })}
-
-                {totalPages > 5 && (
-                  <>
-                    <span className="px-0.5 text-slate-400">…</span>
+                  <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => setCurrentPage(totalPages)}
-                      className={`w-7 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer ${currentPage === totalPages
-                        ? 'bg-[#0f2d59] text-white shadow-sm'
-                        : 'border border-slate-200 text-slate-700 hover:bg-slate-50'
-                        }`}
+                      disabled={currentPage <= 1}
+                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      className="w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
                     >
-                      {totalPages}
+                      <ChevronLeft className="w-3.5 h-3.5" />
                     </button>
-                  </>
-                )}
 
-                <button
-                  type="button"
-                  disabled={currentPage >= totalPages}
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
+                    {Array.from({ length: Math.min(5, totalPages) }).map((_, idx) => {
+                      const pNum = idx + 1;
+                      const isActive = currentPage === pNum;
+                      return (
+                        <button
+                          key={pNum}
+                          type="button"
+                          onClick={() => setCurrentPage(pNum)}
+                          className={`w-7 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer ${isActive
+                            ? 'bg-[#0f2d59] text-white shadow-sm'
+                            : 'border border-slate-200 text-slate-700 hover:bg-slate-50'
+                            }`}
+                        >
+                          {pNum}
+                        </button>
+                      );
+                    })}
 
-          {/* Right Side: Log Summary & Recent Activity Widgets (3 Cols) */}
-          <div className="lg:col-span-3 flex flex-col justify-between gap-3 stagger-children">
-            {/* Widget 1: Log Summary Donut Chart */}
-            <div className="bg-white border border-slate-200/80 rounded-xl shadow-sm p-3.5 shrink-0">
-              <h3 className="text-xs font-semibold text-[#0a192f] tracking-tight mb-2">
-                Log Summary
-              </h3>
-
-              <div className="flex items-center justify-between gap-2.5">
-                {/* SVG Donut Chart */}
-                <div className="relative w-20 h-20 shrink-0">
-                  <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="36"
-                      stroke="#f1f5f9"
-                      strokeWidth="11"
-                      fill="transparent"
-                    />
-
-                    {strokeOpen > 0 && (
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="36"
-                        stroke="#15803d"
-                        strokeWidth="11"
-                        fill="transparent"
-                        strokeDasharray={`${strokeOpen} ${circ - strokeOpen}`}
-                        strokeDashoffset={offsetOpen}
-                        strokeLinecap="round"
-                        className="transition-all duration-500"
-                      />
+                    {totalPages > 5 && (
+                      <>
+                        <span className="px-0.5 text-slate-400">…</span>
+                        <button
+                          type="button"
+                          onClick={() => setCurrentPage(totalPages)}
+                          className={`w-7 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer ${currentPage === totalPages
+                            ? 'bg-[#0f2d59] text-white shadow-sm'
+                            : 'border border-slate-200 text-slate-700 hover:bg-slate-50'
+                            }`}
+                        >
+                          {totalPages}
+                        </button>
+                      </>
                     )}
 
-                    {strokeProg > 0 && (
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="36"
-                        stroke="#0284c7"
-                        strokeWidth="11"
-                        fill="transparent"
-                        strokeDasharray={`${strokeProg} ${circ - strokeProg}`}
-                        strokeDashoffset={offsetProg}
-                        strokeLinecap="round"
-                        className="transition-all duration-500"
-                      />
-                    )}
-
-                    {strokeRes > 0 && (
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="36"
-                        stroke="#10b981"
-                        strokeWidth="11"
-                        fill="transparent"
-                        strokeDasharray={`${strokeRes} ${circ - strokeRes}`}
-                        strokeDashoffset={offsetRes}
-                        strokeLinecap="round"
-                        className="transition-all duration-500"
-                      />
-                    )}
-                  </svg>
-
-                  {/* Center Text */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-sm font-semibold text-[#0a192f] leading-none">
-                      {totalLogs}
-                    </span>
-                    <span className="text-xs text-slate-500 font-normal mt-0.5">
-                      Logs
-                    </span>
+                    <button
+                      type="button"
+                      disabled={currentPage >= totalPages}
+                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                      className="w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
-
-                {/* Legend matching mockup */}
-                <div className="space-y-1.5 flex-1 min-w-0">
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="w-2 h-2 rounded-full bg-[#15803d] shrink-0" />
-                      <span className="text-slate-600 font-normal text-xs truncate">Open</span>
-                    </div>
-                    <span className="font-semibold text-slate-900 text-xs ml-1">{openLogs}</span>
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="w-2 h-2 rounded-full bg-[#0284c7] shrink-0" />
-                      <span className="text-slate-600 font-normal text-xs truncate">In Progress</span>
-                    </div>
-                    <span className="font-semibold text-slate-900 text-xs ml-1">{inProgressLogs}</span>
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="w-2 h-2 rounded-full bg-[#10b981] shrink-0" />
-                      <span className="text-slate-600 font-normal text-xs truncate">Resolved</span>
-                    </div>
-                    <span className="font-semibold text-slate-900 text-xs ml-1">{resolvedLogs}</span>
-                  </div>
-                </div>
-              </div>
             </div>
 
-            {/* Widget 2: Recent Activity Timeline */}
-            <div className="bg-white border border-slate-200/80 rounded-xl shadow-sm p-3.5 flex-1 flex flex-col justify-between">
-              <div>
+            {/* Right Side: Log Summary & Recent Activity Widgets (3 Cols) */}
+            <div className="lg:col-span-3 flex flex-col justify-between gap-3 stagger-children">
+              {/* Widget 1: Log Summary Donut Chart */}
+              <div className="bg-white border border-slate-200/80 rounded-xl shadow-sm p-3.5 shrink-0">
                 <h3 className="text-xs font-semibold text-[#0a192f] tracking-tight mb-2">
-                  Recent Activity
+                  Log Summary
                 </h3>
 
-                <div className="space-y-2">
-                  {recentActivities.map((act, idx) => (
-                    <div key={act.id || idx} className="flex items-start gap-2 text-xs">
-                      <div className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center shrink-0 mt-0.5">
-                        {act.description.includes('Resolved') ? (
-                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        ) : act.description.includes('Progress') ? (
-                          <RefreshCw className="w-2.5 h-2.5 text-sky-600" />
-                        ) : (
-                          <Plus className="w-2.5 h-2.5 text-slate-600" />
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-normal text-slate-800 text-xs leading-snug line-clamp-2">
-                          {act.description}
-                        </p>
-                        <span className="text-xs text-slate-400 mt-0.5 block">
-                          {formatRelativeTime(act.created_at)}
-                        </span>
-                      </div>
+                <div className="flex items-center justify-between gap-2.5">
+                  {/* SVG Donut Chart */}
+                  <div className="relative w-20 h-20 shrink-0">
+                    <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="36"
+                        stroke="#f1f5f9"
+                        strokeWidth="11"
+                        fill="transparent"
+                      />
+
+                      {strokeOpen > 0 && (
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="36"
+                          stroke="#15803d"
+                          strokeWidth="11"
+                          fill="transparent"
+                          strokeDasharray={`${strokeOpen} ${circ - strokeOpen}`}
+                          strokeDashoffset={offsetOpen}
+                          strokeLinecap="round"
+                          className="transition-all duration-500"
+                        />
+                      )}
+
+                      {strokeProg > 0 && (
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="36"
+                          stroke="#0284c7"
+                          strokeWidth="11"
+                          fill="transparent"
+                          strokeDasharray={`${strokeProg} ${circ - strokeProg}`}
+                          strokeDashoffset={offsetProg}
+                          strokeLinecap="round"
+                          className="transition-all duration-500"
+                        />
+                      )}
+
+                      {strokeRes > 0 && (
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="36"
+                          stroke="#10b981"
+                          strokeWidth="11"
+                          fill="transparent"
+                          strokeDasharray={`${strokeRes} ${circ - strokeRes}`}
+                          strokeDashoffset={offsetRes}
+                          strokeLinecap="round"
+                          className="transition-all duration-500"
+                        />
+                      )}
+                    </svg>
+
+                    {/* Center Text */}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                      <span className="text-sm font-semibold text-[#0a192f] leading-none">
+                        {totalLogs}
+                      </span>
+                      <span className="text-xs text-slate-500 font-normal mt-0.5">
+                        Logs
+                      </span>
                     </div>
-                  ))}
+                  </div>
+
+                  {/* Legend matching mockup */}
+                  <div className="space-y-1.5 flex-1 min-w-0">
+                    <div className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="w-2 h-2 rounded-full bg-[#15803d] shrink-0" />
+                        <span className="text-slate-600 font-normal text-xs truncate">Open</span>
+                      </div>
+                      <span className="font-semibold text-slate-900 text-xs ml-1">{openLogs}</span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="w-2 h-2 rounded-full bg-[#0284c7] shrink-0" />
+                        <span className="text-slate-600 font-normal text-xs truncate">In Progress</span>
+                      </div>
+                      <span className="font-semibold text-slate-900 text-xs ml-1">{inProgressLogs}</span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="w-2 h-2 rounded-full bg-[#10b981] shrink-0" />
+                        <span className="text-slate-600 font-normal text-xs truncate">Resolved</span>
+                      </div>
+                      <span className="font-semibold text-slate-900 text-xs ml-1">{resolvedLogs}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div className="pt-1.5 text-right border-t border-slate-100 mt-1">
-                <Link
-                  href="/admin/audit"
-                  className="text-xs font-semibold text-[#0284c7] hover:text-[#0f2d59] inline-flex items-center gap-1 transition-colors"
-                >
-                  <span>View All Activity</span>
-                  <span>→</span>
-                </Link>
+              {/* Widget 2: Recent Activity Timeline */}
+              <div className="bg-white border border-slate-200/80 rounded-xl shadow-sm p-3.5 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 className="text-xs font-semibold text-[#0a192f] tracking-tight mb-2">
+                    Recent Activity
+                  </h3>
+
+                  <div className="space-y-2">
+                    {recentActivities.map((act, idx) => (
+                      <div key={act.id || idx} className="flex items-start gap-2 text-xs">
+                        <div className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center shrink-0 mt-0.5">
+                          {act.description.includes('Resolved') ? (
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          ) : act.description.includes('Progress') ? (
+                            <RefreshCw className="w-2.5 h-2.5 text-sky-600" />
+                          ) : (
+                            <Plus className="w-2.5 h-2.5 text-slate-600" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-normal text-slate-800 text-xs leading-snug line-clamp-2">
+                            {act.description}
+                          </p>
+                          <span className="text-xs text-slate-400 mt-0.5 block">
+                            {formatRelativeTime(act.created_at)}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-1.5 text-right border-t border-slate-100 mt-1">
+                  <Link
+                    href="/admin/audit"
+                    className="text-xs font-semibold text-[#0284c7] hover:text-[#0f2d59] inline-flex items-center gap-1 transition-colors"
+                  >
+                    <span>View All Activity</span>
+                    <span>→</span>
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Manual Ticket Creation Modal */}
-      {manualModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h3 className="text-sm font-semibold text-[#0a192f]">
-                  + New Log (Manual Entry)
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Record an issue reported directly by staff via phone or desk walk-in.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setManualModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {modalSuccessRef ? (
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-2.5">
-                <CheckCircle2 className="w-7 h-7 text-emerald-600 mx-auto" />
-                <h4 className="font-semibold text-emerald-900 text-sm">
-                  Log Registered Successfully!
-                </h4>
-                <p className="font-mono text-sm font-semibold text-emerald-800">
-                  {modalSuccessRef}
-                </p>
+        {/* Manual Ticket Creation Modal */}
+        {manualModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-fade-in">
+            <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-[#0a192f]">
+                    + New Log (Manual Entry)
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Record an issue reported directly by staff via phone or desk walk-in.
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => setManualModalOpen(false)}
-                  className="mt-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer"
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer"
                 >
-                  Close & View in List
+                  <X className="w-5 h-5" />
                 </button>
               </div>
-            ) : (
-              <form onSubmit={handleManualSubmit} className="space-y-3">
-                {modalError && (
-                  <div className="p-2 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>{modalError}</span>
-                  </div>
-                )}
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Staff Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={modalFullName}
-                      onChange={(e) => setModalFullName(e.target.value)}
-                      placeholder="e.g. Oluwaseun Adeyemi"
-                      className="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:border-[#0284c7] outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Official Email *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={modalEmail}
-                      onChange={(e) => setModalEmail(e.target.value)}
-                      placeholder="e.g. o.adeyemi@joehan.com"
-                      className="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:border-[#0284c7] outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Staff ID (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      value={modalStaffId}
-                      onChange={(e) => setModalStaffId(e.target.value)}
-                      placeholder="e.g. JH-EMP-104"
-                      className="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:border-[#0284c7] outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Department
-                    </label>
-                    <CustomSelect
-                      value={modalDeptId}
-                      onChange={(e) => setModalDeptId(e.target.value)}
-                      className="w-full h-8 px-2 rounded-lg border border-slate-200 text-xs text-slate-800 bg-white focus:border-[#0284c7] outline-none"
-                    >
-                      {departments.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.name}
-                        </option>
-                      ))}
-                    </CustomSelect>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Category *
-                    </label>
-                    <CustomSelect
-                      value={modalCatId}
-                      onChange={(e) => setModalCatId(e.target.value)}
-                      className="w-full h-8 px-2 rounded-lg border border-slate-200 text-xs text-slate-800 bg-white focus:border-[#0284c7] outline-none"
-                    >
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </CustomSelect>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Priority
-                    </label>
-                    <CustomSelect
-                      value={modalPriority}
-                      onChange={(e) => setModalPriority(e.target.value as TicketPriority)}
-                      className="w-full h-8 px-2 rounded-lg border border-slate-200 text-xs text-slate-800 bg-white focus:border-[#0284c7] outline-none"
-                    >
-                      <option value="low">Low</option>
-                      <option value="medium">Medium</option>
-                      <option value="high">High</option>
-                      <option value="critical">Critical</option>
-                    </CustomSelect>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Log Title *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={modalTitle}
-                    onChange={(e) => setModalTitle(e.target.value)}
-                    placeholder="e.g. Laptop not powering on"
-                    className="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:border-[#0284c7] outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Description *
-                  </label>
-                  <textarea
-                    required
-                    rows={2}
-                    value={modalDesc}
-                    onChange={(e) => setModalDesc(e.target.value)}
-                    placeholder="Describe what occurred, any error messages..."
-                    className="w-full p-2 rounded-lg border border-slate-200 text-xs text-slate-800 focus:border-[#0284c7] outline-none resize-none"
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              {modalSuccessRef ? (
+                <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-2.5">
+                  <CheckCircle2 className="w-7 h-7 text-emerald-600 mx-auto" />
+                  <h4 className="font-semibold text-emerald-900 text-sm">
+                    Log Registered Successfully!
+                  </h4>
+                  <p className="font-mono text-sm font-semibold text-emerald-800">
+                    {modalSuccessRef}
+                  </p>
                   <button
                     type="button"
                     onClick={() => setManualModalOpen(false)}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                    className="mt-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={modalSubmitting}
-                    className="px-4 py-1.5 rounded-lg bg-[#0f2d59] hover:bg-[#163e77] text-white text-xs font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-50"
-                  >
-                    {modalSubmitting ? 'Registering…' : 'Register Log'}
+                    Close & View in List
                   </button>
                 </div>
-              </form>
-            )}
+              ) : (
+                <form onSubmit={handleManualSubmit} className="space-y-3">
+                  {modalError && (
+                    <div className="p-2 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>{modalError}</span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Staff Full Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={modalFullName}
+                        onChange={(e) => setModalFullName(e.target.value)}
+                        placeholder="e.g. Oluwaseun Adeyemi"
+                        className="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:border-[#0284c7] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Official Email *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={modalEmail}
+                        onChange={(e) => setModalEmail(e.target.value)}
+                        placeholder="e.g. o.adeyemi@joehan.com"
+                        className="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:border-[#0284c7] outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Staff ID (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={modalStaffId}
+                        onChange={(e) => setModalStaffId(e.target.value)}
+                        placeholder="e.g. JH-EMP-104"
+                        className="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:border-[#0284c7] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Department
+                      </label>
+                      <CustomSelect
+                        value={modalDeptId}
+                        onChange={(e) => setModalDeptId(e.target.value)}
+                        className="w-full h-8 px-2 rounded-lg border border-slate-200 text-xs text-slate-800 bg-white focus:border-[#0284c7] outline-none"
+                      >
+                        {departments.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {d.name}
+                          </option>
+                        ))}
+                      </CustomSelect>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Category *
+                      </label>
+                      <CustomSelect
+                        value={modalCatId}
+                        onChange={(e) => setModalCatId(e.target.value)}
+                        className="w-full h-8 px-2 rounded-lg border border-slate-200 text-xs text-slate-800 bg-white focus:border-[#0284c7] outline-none"
+                      >
+                        {categories.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </CustomSelect>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Priority
+                      </label>
+                      <CustomSelect
+                        value={modalPriority}
+                        onChange={(e) => setModalPriority(e.target.value as TicketPriority)}
+                        className="w-full h-8 px-2 rounded-lg border border-slate-200 text-xs text-slate-800 bg-white focus:border-[#0284c7] outline-none"
+                      >
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                      </CustomSelect>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Log Title *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={modalTitle}
+                      onChange={(e) => setModalTitle(e.target.value)}
+                      placeholder="e.g. Laptop not powering on"
+                      className="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:border-[#0284c7] outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Description *
+                    </label>
+                    <textarea
+                      required
+                      rows={2}
+                      value={modalDesc}
+                      onChange={(e) => setModalDesc(e.target.value)}
+                      placeholder="Describe what occurred, any error messages..."
+                      className="w-full p-2 rounded-lg border border-slate-200 text-xs text-slate-800 focus:border-[#0284c7] outline-none resize-none"
+                    />
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => setManualModalOpen(false)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={modalSubmitting}
+                      className="px-4 py-1.5 rounded-lg bg-[#0f2d59] hover:bg-[#163e77] text-white text-xs font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      {modalSubmitting ? 'Registering…' : 'Register Log'}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
     </PortalShell>
   );
 }

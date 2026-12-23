@@ -47,7 +47,8 @@ const DATA_DIR = path.join(process.cwd(), '.data');
 const DB_FILE_PATH = path.join(DATA_DIR, 'joehan-service-desk.db.json');
 
 function createInitialDatabase(): DatabaseSchema {
-  const seedPassword = process.env.SEED_STAFF_PASSWORD || 'JoeHan@Desk2026';
+  const seedPassword = process.env.SEED_STAFF_PASSWORD?.trim();
+  const initialPasswordHash = seedPassword ? hashPassword(seedPassword) : undefined;
 
   const roles: Role[] = [
     {
@@ -165,7 +166,7 @@ function createInitialDatabase(): DatabaseSchema {
       phone: '+234 803 409 3347',
       avatar_url: null,
       is_active: true,
-      password_hash: hashPassword(seedPassword),
+      password_hash: initialPasswordHash,
       created_at: '2026-01-15T09:00:00.000Z',
     },
     {
@@ -181,7 +182,7 @@ function createInitialDatabase(): DatabaseSchema {
       phone: '+234 916 796 5298',
       avatar_url: null,
       is_active: true,
-      password_hash: hashPassword(seedPassword),
+      password_hash: initialPasswordHash,
       created_at: '2026-01-15T09:00:00.000Z',
     },
   ];
@@ -428,7 +429,8 @@ export function readDatabase(): DatabaseSchema {
  *  - Enforces distinct reference generation and Lagos timezone settings.
  */
 function migrateDatabase(db: DatabaseSchema): DatabaseSchema {
-  const seedPassword = process.env.SEED_STAFF_PASSWORD || 'JoeHan@Desk2026';
+  const seedPassword = process.env.SEED_STAFF_PASSWORD?.trim();
+  const initialPasswordHash = seedPassword ? hashPassword(seedPassword) : undefined;
 
   // Real staff emails
   const realStaffEmails = new Set([
@@ -504,7 +506,7 @@ function migrateDatabase(db: DatabaseSchema): DatabaseSchema {
       phone: '+234 803 409 3347',
       avatar_url: null,
       is_active: true,
-      password_hash: hashPassword(seedPassword),
+      password_hash: initialPasswordHash,
       created_at: '2026-01-15T09:00:00.000Z',
     },
     {
@@ -520,7 +522,7 @@ function migrateDatabase(db: DatabaseSchema): DatabaseSchema {
       phone: '+234 916 796 5298',
       avatar_url: null,
       is_active: true,
-      password_hash: hashPassword(seedPassword),
+      password_hash: initialPasswordHash,
       created_at: '2026-01-15T09:00:00.000Z',
     },
   ];
@@ -559,18 +561,30 @@ function migrateDatabase(db: DatabaseSchema): DatabaseSchema {
   if (!db.password_reset_tokens) {
     db.password_reset_tokens = [];
   }
+  if (!db.login_otp_tokens) {
+    db.login_otp_tokens = [];
+  }
 
   db.schemaVersion = CURRENT_SCHEMA_VERSION;
   return db;
 }
 
 export function writeDatabase(db: DatabaseSchema): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const tempPath = `${DB_FILE_PATH}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tempPath, JSON.stringify(db, null, 2), 'utf8');
+    fs.renameSync(tempPath, DB_FILE_PATH);
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === 'EROFS' || code === 'EACCES') {
+      console.warn('[Server DB] Local filesystem is read-only; relying on remote database persistence.');
+      return;
+    }
+    throw err;
   }
-  const tempPath = `${DB_FILE_PATH}.${process.pid}.${Date.now()}.tmp`;
-  fs.writeFileSync(tempPath, JSON.stringify(db, null, 2), 'utf8');
-  fs.renameSync(tempPath, DB_FILE_PATH);
 }
 
 export function mutateDatabase<T>(mutator: (db: DatabaseSchema) => T): T {

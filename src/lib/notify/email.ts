@@ -41,34 +41,50 @@ function getSenderAddress(): string {
 }
 
 let cachedTransporter: Transporter | null = null;
+let cachedPortConfigKey = '';
+
+function buildSmtpTransporter(host: string, port: number, secure: boolean): Transporter {
+  const hasAuth = Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
+  return nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    requireTLS: !secure && port === 587,
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+    auth: hasAuth
+      ? {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      }
+      : undefined,
+    tls: {
+      rejectUnauthorized:
+        process.env.NODE_ENV === 'production' &&
+        process.env.SMTP_TLS_REJECT_UNAUTHORIZED !== 'false',
+    },
+  });
+}
 
 function getTransporter(): Transporter {
-  if (cachedTransporter) return cachedTransporter;
-
   if (isSmtpConfigured()) {
     const host = process.env.SMTP_HOST || 'localhost';
     const port = Number(process.env.SMTP_PORT) || 587;
     const secure = process.env.SMTP_SECURE === 'true' || port === 465;
-    const hasAuth = Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
+    const key = `${host}:${port}:${secure}`;
 
-    cachedTransporter = nodemailer.createTransport({
-      host,
-      port,
-      secure,
-      auth: hasAuth
-        ? {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS,
-        }
-        : undefined,
-      tls: {
-        rejectUnauthorized:
-          process.env.NODE_ENV === 'production' &&
-          process.env.SMTP_TLS_REJECT_UNAUTHORIZED !== 'false',
-      },
-    });
+    if (cachedTransporter && cachedPortConfigKey === key) {
+      return cachedTransporter;
+    }
 
-    console.log(`[Open-Source Mailer] Connected to SMTP server at ${host}:${port} (secure: ${secure})`);
+    cachedTransporter = buildSmtpTransporter(host, port, secure);
+    cachedPortConfigKey = key;
+    console.log(`[Open-Source Mailer] Configured SMTP server at ${host}:${port} (secure: ${secure})`);
+    return cachedTransporter;
+  }
+
+  if (cachedTransporter && cachedPortConfigKey === 'json') {
     return cachedTransporter;
   }
 
@@ -76,8 +92,18 @@ function getTransporter(): Transporter {
   cachedTransporter = nodemailer.createTransport({
     jsonTransport: true,
   });
+  cachedPortConfigKey = 'json';
 
   return cachedTransporter;
+}
+
+function isSmtpConnectionError(err: unknown): boolean {
+  const code = typeof err === 'object' && err && 'code' in err ? String((err as { code?: unknown }).code) : '';
+  const msg = err instanceof Error ? err.message : String(err ?? '');
+  return (
+    ['ETIMEDOUT', 'ECONNREFUSED', 'ESOCKET', 'ENETUNREACH', 'EHOSTUNREACH', 'ECONNRESET'].includes(code) ||
+    /timeout|ETIMEDOUT|ECONNREFUSED|Greeting never received/i.test(msg)
+  );
 }
 
 function escapeHtml(value: string): string {
@@ -89,7 +115,24 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-const appBaseUrl = () => process.env.APP_BASE_URL || 'http://localhost:3000';
+let warnedMissingBaseUrl = false;
+
+const appBaseUrl = () => {
+  const configured =
+    process.env.APP_BASE_URL?.trim() ||
+    process.env.NEXT_PUBLIC_APP_BASE_URL?.trim() ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL.trim()}` : '');
+  if (configured) {
+    return configured.replace(/\/+$/, '');
+  }
+  if (process.env.NODE_ENV === 'production' && !warnedMissingBaseUrl) {
+    warnedMissingBaseUrl = true;
+    console.warn(
+      '[Mailer] APP_BASE_URL is not configured in production; email links will default to http://localhost:3000.'
+    );
+  }
+  return 'http://localhost:3000';
+};
 const trackUrl = () => `${appBaseUrl()}/track`;
 
 interface EmailPayload {
@@ -105,15 +148,19 @@ interface EmailPayload {
 async function deliverEmail(payload: EmailPayload): Promise<{ ok: boolean; error?: string }> {
   const from = getSenderAddress();
 
-  // Print high-visibility mail delivery notice to the console
-  console.log('\n======================================================');
-  console.log(`[OPEN-SOURCE MAILER DELIVERY]`);
-  console.log(`From    : ${from}`);
-  console.log(`To      : ${payload.to}`);
-  console.log(`Subject : ${payload.subject}`);
-  console.log('------------------------------------------------------');
-  console.log(payload.text);
-  console.log('======================================================\n');
+  // Never log plaintext email contents (which include live OTP codes) in production
+  if (process.env.NODE_ENV !== 'production') {
+    console.log('\n======================================================');
+    console.log(`[OPEN-SOURCE MAILER DELIVERY]`);
+    console.log(`From    : ${from}`);
+    console.log(`To      : ${payload.to}`);
+    console.log(`Subject : ${payload.subject}`);
+    console.log('------------------------------------------------------');
+    console.log(payload.text);
+    console.log('======================================================\n');
+  } else {
+    console.log(`[Mailer] Dispatching "${payload.subject}" to ${payload.to}`);
+  }
 
   // If Resend is explicitly configured and SMTP is not, use Resend API
   if (!isSmtpConfigured() && process.env.RESEND_API_KEY && process.env.EMAIL_FROM) {
@@ -142,22 +189,52 @@ async function deliverEmail(payload: EmailPayload): Promise<{ ok: boolean; error
     }
   }
 
-  // Otherwise, use Nodemailer
+  // Otherwise, use Nodemailer (with automatic 465 <-> 587 TLS port failover if one port is blocked)
+  const mailOptions = {
+    from,
+    to: payload.to,
+    subject: payload.subject,
+    text: payload.text,
+    html: payload.html,
+  };
+
   try {
     const transporter = getTransporter();
-    const info = await transporter.sendMail({
-      from,
-      to: payload.to,
-      subject: payload.subject,
-      text: payload.text,
-      html: payload.html,
-    });
+    const info = await transporter.sendMail(mailOptions);
 
     if (info.messageId) {
       console.log(`[Nodemailer] Email dispatched successfully (ID: ${info.messageId})`);
     }
     return { ok: true };
   } catch (err) {
+    if (isSmtpConfigured() && isSmtpConnectionError(err)) {
+      const host = process.env.SMTP_HOST || 'localhost';
+      const primaryPort = Number(process.env.SMTP_PORT) || 587;
+      const fallbackPort = primaryPort === 465 ? 587 : 465;
+      const fallbackSecure = fallbackPort === 465;
+
+      console.warn(
+        `[Nodemailer] Primary SMTP port ${primaryPort} failed (${err instanceof Error ? err.message : String(err)}); retrying ${host}:${fallbackPort} (secure: ${fallbackSecure})...`
+      );
+      try {
+        const fallbackTransporter = buildSmtpTransporter(host, fallbackPort, fallbackSecure);
+        const info = await fallbackTransporter.sendMail(mailOptions);
+        cachedTransporter = fallbackTransporter;
+        cachedPortConfigKey = `${host}:${fallbackPort}:${fallbackSecure}`;
+        if (info.messageId) {
+          console.log(`[Nodemailer] Email dispatched via fallback port ${fallbackPort} (ID: ${info.messageId})`);
+        }
+        return { ok: true };
+      } catch (fallbackErr) {
+        cachedTransporter = null;
+        cachedPortConfigKey = '';
+        console.error('[Nodemailer] Fallback SMTP port delivery also failed:', fallbackErr);
+        return { ok: false, error: String(fallbackErr) };
+      }
+    }
+
+    cachedTransporter = null;
+    cachedPortConfigKey = '';
     console.error('[Nodemailer] Email delivery failed:', err);
     return { ok: false, error: String(err) };
   }

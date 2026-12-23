@@ -7,6 +7,7 @@ import {
   BarChart3,
   Building2,
   FolderKanban,
+  HardDrive,
   ShieldAlert,
   Sliders,
   UserCheck,
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react';
 import { PortalShell } from '@/components/layout/portal-shell';
 import { useWorkspace } from '@/components/providers/workspace-provider';
-import { formatLagosDateTime } from '@/lib/utils';
+import { formatFileSize, formatLagosDateTime } from '@/lib/utils';
 
 export default function AdminOverviewPage() {
   const {
@@ -24,10 +25,11 @@ export default function AdminOverviewPage() {
     departments,
     categories,
     tickets,
+    attachments,
     activityLogs,
   } = useWorkspace();
 
-  const isAuthorized = currentUser && ['admin', 'it_lead', 'it_support', 'it_specialist'].includes(currentUser.role);
+  const isAuthorized = currentUser && ['admin', 'it_lead'].includes(currentUser.role);
   if (!isAuthorized) {
     return (
       <PortalShell
@@ -59,6 +61,7 @@ export default function AdminOverviewPage() {
     (p) => p.account_status === 'active'
   ).length;
   const activeDeptCount = departments.filter((d) => d.is_active).length;
+  const totalAttachmentBytes = attachments.reduce((sum, a) => sum + (a.file_size || 0), 0);
 
   const adminModules = [
     {
@@ -109,6 +112,18 @@ export default function AdminOverviewPage() {
       stat: `${activityLogs.length} Recorded Events`,
       icon: Activity,
     },
+    ...(currentUser.role === 'admin'
+      ? [
+          {
+            href: '/admin/cleanup',
+            title: 'Storage & Old Log Cleanup',
+            description:
+              'Purge old attachments, resolved ticket logs, audit history, and orphaned upload files by date to reclaim space.',
+            stat: `${attachments.length} Files · ${formatFileSize(totalAttachmentBytes)}`,
+            icon: HardDrive,
+          },
+        ]
+      : []),
     {
       href: '/admin/settings',
       title: 'System Settings',

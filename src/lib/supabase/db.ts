@@ -563,3 +563,54 @@ export async function clearAllActivityLogsInSupabase(): Promise<boolean> {
   }
 }
 
+async function batchDeleteByIds(table: string, ids: string[]): Promise<boolean> {
+  const uniqueIds = Array.from(new Set(ids.filter(Boolean)));
+  if (uniqueIds.length === 0) return true;
+
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return false;
+
+  try {
+    for (let i = 0; i < uniqueIds.length; i += 200) {
+      const chunk = uniqueIds.slice(i, i + 200);
+      const { error } = await supabase.from(table).delete().in('id', chunk);
+      if (error) {
+        if (isSupabaseNetworkError(error)) {
+          markSupabaseUnreachable();
+          return false;
+        }
+        console.error(`[Supabase DB] Failed to delete from ${table}:`, error);
+        return false;
+      }
+    }
+    return true;
+  } catch (err) {
+    if (isSupabaseNetworkError(err)) {
+      markSupabaseUnreachable();
+    } else {
+      console.error(`[Supabase DB] Exception deleting from ${table}:`, err);
+    }
+    return false;
+  }
+}
+
+/** Deletes selected ticket attachment metadata rows from Supabase. */
+export async function deleteAttachmentsFromSupabase(ids: string[]): Promise<boolean> {
+  return batchDeleteByIds('ticket_attachments', ids);
+}
+
+/** Deletes selected ticket records from Supabase (cascades comments, attachments, and assignments). */
+export async function deleteTicketsFromSupabase(ids: string[]): Promise<boolean> {
+  return batchDeleteByIds('tickets', ids);
+}
+
+/** Deletes selected activity/audit log rows from Supabase. */
+export async function deleteActivityLogsByIdsFromSupabase(ids: string[]): Promise<boolean> {
+  return batchDeleteByIds('ticket_activity_logs', ids);
+}
+
+/** Deletes selected notification rows from Supabase. */
+export async function deleteNotificationsByIdsFromSupabase(ids: string[]): Promise<boolean> {
+  return batchDeleteByIds('notifications', ids);
+}
+

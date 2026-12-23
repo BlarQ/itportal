@@ -28,9 +28,17 @@ import type {
 
 async function requireAdminSession() {
   const session = await getCurrentUser();
-  const isAuthorized = session && ['admin', 'it_lead', 'it_support', 'it_specialist'].includes(session.profile.role);
+  const isAuthorized = session && ['admin', 'it_lead'].includes(session.profile.role);
   if (!isAuthorized) {
-    return { allowed: false as const, error: 'Only authorised IT personnel or Administrators can perform this action.' };
+    return { allowed: false as const, error: 'Only IT Team Leads or System Administrators can perform this action.' };
+  }
+  return { allowed: true as const, profile: session.profile };
+}
+
+async function requireStrictAdminSession() {
+  const session = await getCurrentUser();
+  if (!session || session.profile.role !== 'admin') {
+    return { allowed: false as const, error: 'Only a System Administrator can perform this action.' };
   }
   return { allowed: true as const, profile: session.profile };
 }
@@ -804,7 +812,7 @@ export async function updateUserRoleAndStatusAction(input: {
   departmentId?: string;
   isActive: boolean;
 }): Promise<{ ok: boolean; error?: string; user?: Profile }> {
-  const auth = await requireAdminSession();
+  const auth = await requireStrictAdminSession();
   if (!auth.allowed) {
     return { ok: false, error: auth.error };
   }
@@ -815,6 +823,20 @@ export async function updateUserRoleAndStatusAction(input: {
     const user = db.profiles.find((p) => p.id === input.userId);
     if (!user) {
       return { ok: false, error: 'User profile not found.' };
+    }
+
+    // Prevent demoting or deactivating the last active System Administrator
+    const losingAdminAccess = user.role === 'admin' && (input.role !== 'admin' || !input.isActive);
+    if (losingAdminAccess) {
+      const otherActiveAdmins = db.profiles.filter(
+        (p) => p.id !== user.id && p.role === 'admin' && p.is_active
+      );
+      if (otherActiveAdmins.length === 0) {
+        return {
+          ok: false,
+          error: 'Cannot remove or deactivate the last active System Administrator account.',
+        };
+      }
     }
 
     const oldRole = user.role;
@@ -876,7 +898,7 @@ export async function updateSystemSettingAction(input: {
   key: string;
   value: string | number | boolean;
 }): Promise<{ ok: boolean; error?: string }> {
-  const auth = await requireAdminSession();
+  const auth = await requireStrictAdminSession();
   if (!auth.allowed) {
     return { ok: false, error: auth.error };
   }
@@ -906,7 +928,7 @@ export async function updateSystemSettingAction(input: {
 }
 
 export async function clearAllAuditLogsAction(): Promise<{ ok: boolean; error?: string }> {
-  const auth = await requireAdminSession();
+  const auth = await requireStrictAdminSession();
   if (!auth.allowed) {
     return { ok: false, error: auth.error };
   }

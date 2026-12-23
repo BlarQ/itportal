@@ -520,8 +520,8 @@ ON CONFLICT (name) DO NOTHING;
 INSERT INTO public.it_personnel (
   id, full_name, staff_id, email, department_unit, designation, contact_phone, specialisation, account_status
 ) VALUES
-  ('itp-ebere', 'Engr. Ebere Emelike', 'JH-IT-005', 'ebere.emelike@joehanmarketing.org', 'Network & Core Infrastructure', 'Senior IT Engineer', '+234 803 409 3347', 'Hardware, Network & Server Infrastructure', 'active'),
-  ('itp-adedamola', 'Adedamola Ogunlala', 'JH-IT-006', 'adedamola.ogunlala@joehanmarketing.org', 'Enterprise Systems & Support Desk', 'IT Systems Specialist', '+234 916 796 5298 / +234 901 691 6974', 'Software, ERP, Systems Support & Database', 'active')
+  ('itp-ebere', 'Engr. Ebere Emelike', 'JH-IT-005', 'ebere.emelike@joehanmarketing.org', 'Network & Core Infrastructure', 'IT Team Lead', '+234 803 409 3347', 'Hardware, Network & Server Infrastructure', 'active'),
+  ('itp-adedamola', 'Adedamola Ogunlala', 'JH-IT-006', 'adedamola.ogunlala@joehanmarketing.org', 'Enterprise Systems & Support Desk', 'Application Support Engineer', '+234 916 796 5298 / +234 901 691 6974', 'Software, ERP, Systems Support & Database', 'active')
 ON CONFLICT (staff_id) DO UPDATE SET
   full_name = EXCLUDED.full_name,
   email = EXCLUDED.email,
@@ -539,4 +539,22 @@ INSERT INTO public.system_settings (id, key, value, description) VALUES
   ('set-6', 'support_hours', '"Monday – Friday, 8:00 AM – 6:00 PM (WAT)"'::jsonb, 'Service desk operating hours.'),
   ('set-7', 'support_location', '"IT Operations Office, Head Office"'::jsonb, 'Walk-in IT support location.')
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+
+-- Two-Step Sign-In OTP Tokens (for multi-instance/cloud deployments)
+CREATE TABLE IF NOT EXISTS public.login_otp_tokens (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  email TEXT NOT NULL,
+  otp_hash TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  used BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_login_otp_tokens_email_active
+  ON public.login_otp_tokens (LOWER(email), used, expires_at);
+
+ALTER TABLE public.login_otp_tokens ENABLE ROW LEVEL SECURITY;
+
 
