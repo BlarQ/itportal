@@ -5,7 +5,7 @@ export async function GET() {
   const options = getPublicFormOptions();
   return NextResponse.json(options, {
     headers: {
-      'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+      'Cache-Control': 'no-store',
     },
   });
 }

@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
   CheckCircle2,
+  Clock,
   Lock,
   MessageSquare,
   Send,
+  Star,
   UserCheck,
   Wrench,
   AlertCircle,
@@ -27,6 +29,10 @@ import {
   updateTroubleshootingAction,
 } from '@/actions/tickets';
 import { TICKET_STATUS_CONFIG } from '@/lib/constants';
+import {
+  getCloseEligibility,
+  RESOLUTION_FEEDBACK_WINDOW_MINUTES,
+} from '@/lib/ticket-lifecycle';
 import {
   cn,
   formatDateTime,
@@ -90,6 +96,13 @@ export function TicketDetailView({
     message: string;
   } | null>(null);
 
+  // Live clock tick so the 30-minute resolution feedback countdown updates automatically
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  useEffect(() => {
+    const interval = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(interval);
+  }, []);
+
   if (!ticket) {
     return (
       <div className="bg-white border border-slate-200 rounded-lg p-10 text-center space-y-3">
@@ -118,6 +131,7 @@ export function TicketDetailView({
     resolutionText !== null ? resolutionText : ticket.resolution_notes || '';
   const effectiveStatus = (selectedStatus || ticket.status) as TicketStatus;
   const effectiveAssignee = assigneeId || ticket.assigned_personnel_id || '';
+  const closeEligibility = getCloseEligibility(ticket, nowMs);
 
   async function handleSendComment(e: React.FormEvent) {
     e.preventDefault();
@@ -232,6 +246,31 @@ export function TicketDetailView({
     });
   }
 
+  async function handleQuickResolve() {
+    if (!ticket) return;
+
+    setUpdatingStatus(true);
+    const res = await updateTicketStatusAction({
+      ticketId: ticket.id,
+      status: 'resolved',
+      note: 'Marked as resolved. Requester may now confirm or provide feedback.',
+      troubleshootingSteps: effectiveTroubleshooting,
+      resolutionNotes: effectiveResolution,
+    });
+    setUpdatingStatus(false);
+
+    if (!res.ok) {
+      setFeedbackBanner({ type: 'error', message: res.error || 'Failed to mark log resolved.' });
+      return;
+    }
+
+    await refreshWorkspace();
+    setFeedbackBanner({
+      type: 'success',
+      message: `Log ${ticket.reference} marked as Resolved. The requester can now submit feedback; if none is received after ${RESOLUTION_FEEDBACK_WINDOW_MINUTES} minutes, you may mark it Closed.`,
+    });
+  }
+
   async function handleQuickClose() {
     if (!ticket) return;
 
@@ -239,7 +278,7 @@ export function TicketDetailView({
     const res = await updateTicketStatusAction({
       ticketId: ticket.id,
       status: 'closed',
-      note: 'Marked as closed after issue completion.',
+      note: 'Marked as closed after resolution verification.',
       troubleshootingSteps: effectiveTroubleshooting,
       resolutionNotes: effectiveResolution,
     });
@@ -298,18 +337,49 @@ export function TicketDetailView({
 
         <div className="flex flex-wrap items-center gap-2">
           <ReferenceBadge reference={ticket.reference} />
+          {ticket.organization_name && (
+            <span className="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-md border bg-sky-50 text-sky-800 border-sky-200 whitespace-nowrap">
+              {ticket.organization_name}
+            </span>
+          )}
           <PriorityBadge priority={ticket.priority} />
           <StatusBadge status={ticket.status} />
           {ticket.is_personnel_complaint && <ComplaintTag />}
-          {ticket.status !== 'closed' && (
+          {canWork && ticket.status !== 'resolved' && ticket.status !== 'closed' && (
             <button
               type="button"
               disabled={updatingStatus}
-              onClick={() => void handleQuickClose()}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+              onClick={() => void handleQuickResolve()}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{updatingStatus ? 'Closing…' : 'Mark as Closed'}</span>
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>{updatingStatus ? 'Updating…' : 'Mark as Resolved'}</span>
+            </button>
+          )}
+          {canWork && ticket.status === 'resolved' && (
+            <button
+              type="button"
+              disabled={updatingStatus || !closeEligibility.canClose}
+              onClick={() => void handleQuickClose()}
+              title={closeEligibility.label}
+              className={cn(
+                'inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-semibold text-xs shadow-xs transition-colors',
+                closeEligibility.canClose
+                  ? 'bg-slate-900 hover:bg-slate-800 text-white cursor-pointer disabled:opacity-50'
+                  : 'bg-amber-50 border border-amber-200 text-amber-800 cursor-not-allowed'
+              )}
+            >
+              {closeEligibility.canClose ? (
+                <>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>{updatingStatus ? 'Closing…' : 'Mark as Closed'}</span>
+                </>
+              ) : (
+                <>
+                  <Clock className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Close in {closeEligibility.remainingMinutes}m</span>
+                </>
+              )}
             </button>
           )}
         </div>
@@ -342,6 +412,44 @@ export function TicketDetailView({
         </div>
       )}
 
+      {/* Resolution Feedback Window Banner */}
+      {ticket.status === 'resolved' && (
+        <div
+          className={cn(
+            'px-4 py-3 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2',
+            closeEligibility.canClose
+              ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
+              : 'bg-amber-50 border-amber-200 text-amber-900'
+          )}
+        >
+          <div className="flex items-start gap-2">
+            {closeEligibility.canClose ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+            ) : (
+              <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            )}
+            <div className="space-y-0.5">
+              <p className="font-semibold">
+                {closeEligibility.reason === 'feedback_received'
+                  ? 'Requester confirmed resolution — ready to mark as Closed.'
+                  : closeEligibility.reason === 'window_elapsed'
+                    ? `${RESOLUTION_FEEDBACK_WINDOW_MINUTES}-minute feedback window elapsed with no feedback — ready to mark as Closed.`
+                    : `Awaiting requester feedback — closing unlocks in ${closeEligibility.remainingMinutes} minute(s).`}
+              </p>
+              {!closeEligibility.canClose && closeEligibility.closeableAtIso && (
+                <p className="font-normal text-amber-800">
+                  The requester can search reference <span className="font-mono font-semibold">{ticket.reference}</span> to share feedback. Closing will be enabled at{' '}
+                  <span className="font-mono font-semibold">
+                    {formatDateTime(closeEligibility.closeableAtIso)}
+                  </span>{' '}
+                  or immediately once feedback is submitted.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Main Grid: Details (Left) + IT Actions (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Issue Details & Activity */}
@@ -355,6 +463,50 @@ export function TicketDetailView({
             <div className="p-4 rounded-lg bg-slate-50 border border-slate-100 text-xs text-slate-800 leading-relaxed whitespace-pre-line">
               {ticket.description}
             </div>
+
+            {/* Requester Resolution Feedback Card */}
+            {(ticket.requester_confirmed_resolved || ticket.requester_feedback) && (
+              <div className="p-4 rounded-lg bg-emerald-50/70 border border-emerald-200 space-y-1.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-emerald-900 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>
+                      {ticket.requester_confirmed_resolved
+                        ? 'Requester Confirmed Resolution'
+                        : 'Requester Feedback'}
+                    </span>
+                  </span>
+                  {ticket.requester_feedback_rating && (
+                    <span className="inline-flex items-center gap-0.5 text-amber-600 font-semibold">
+                      {Array.from({ length: 5 }).map((_, idx) => (
+                        <Star
+                          key={idx}
+                          className={cn(
+                            'w-3 h-3',
+                            idx < (ticket.requester_feedback_rating || 0)
+                              ? 'fill-amber-400 text-amber-500'
+                              : 'text-slate-300'
+                          )}
+                        />
+                      ))}
+                      <span className="ml-1 text-slate-700">
+                        {ticket.requester_feedback_rating}/5
+                      </span>
+                    </span>
+                  )}
+                </div>
+                {ticket.requester_feedback && (
+                  <p className="text-emerald-950 font-normal leading-relaxed whitespace-pre-line">
+                    {ticket.requester_feedback}
+                  </p>
+                )}
+                {ticket.requester_feedback_at && (
+                  <p className="text-emerald-700 font-normal">
+                    Submitted {formatDateTime(ticket.requester_feedback_at)}
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* Attachments Section */}
             <TicketAttachmentsSection attachments={ticketAttachments} />
@@ -489,6 +641,15 @@ export function TicketDetailView({
               <span className="font-mono text-slate-800">{ticket.requester_staff_id}</span>
             </div>
 
+            {ticket.organization_name && (
+              <div>
+                <span className="text-slate-400 block text-xs">Organization / Client</span>
+                <span className="inline-flex items-center mt-0.5 px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-900 font-semibold text-xs">
+                  {ticket.organization_name}
+                </span>
+              </div>
+            )}
+
             <div>
               <span className="text-slate-400 block text-xs">Department</span>
               <span className="text-slate-800">{ticket.department_name}</span>
@@ -603,9 +764,23 @@ export function TicketDetailView({
                   <option value="in_progress">In Progress</option>
                   <option value="pending_requester">Pending Requester (Waiting for user)</option>
                   <option value="pending_third_party">Pending Third Party (Vendor / ISP)</option>
-                  <option value="resolved">Resolved</option>
-                  <option value="closed">Closed (Archived)</option>
+                  <option value="resolved">Resolved (Starts 30m feedback window)</option>
+                  <option value="closed" disabled={!closeEligibility.canClose && ticket.status !== 'closed'}>
+                    {ticket.status === 'closed' || closeEligibility.canClose
+                      ? 'Closed (Archived)'
+                      : closeEligibility.reason === 'must_resolve_first'
+                        ? 'Closed (Mark Resolved first)'
+                        : `Closed (Available in ${closeEligibility.remainingMinutes}m)`}
+                  </option>
                 </CustomSelect>
+
+                {effectiveStatus === 'closed' && !closeEligibility.canClose && ticket.status !== 'closed' && (
+                  <p className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-2">
+                    {closeEligibility.reason === 'must_resolve_first'
+                      ? 'Mark this log as Resolved first so the requester can share feedback.'
+                      : `Waiting for requester feedback (${closeEligibility.remainingMinutes}m remaining).`}
+                  </p>
+                )}
 
                 <input
                   type="text"

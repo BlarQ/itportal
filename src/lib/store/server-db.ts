@@ -6,6 +6,7 @@ import type {
   ITPersonnel,
   LoginOtpToken,
   NotificationItem,
+  Organization,
   PasswordResetOtp,
   Permission,
   Profile,
@@ -28,6 +29,7 @@ export interface DatabaseSchema {
   nextSerial: number;
   roles: Role[];
   permissions: Permission[];
+  organizations: Organization[];
   departments: Department[];
   profiles: (Profile & { password_hash?: string })[];
   it_personnel: ITPersonnel[];
@@ -45,6 +47,47 @@ export interface DatabaseSchema {
 
 const DATA_DIR = path.join(process.cwd(), '.data');
 const DB_FILE_PATH = path.join(DATA_DIR, 'joehan-service-desk.db.json');
+
+export function createDefaultOrganizations(): Organization[] {
+  return [
+    {
+      id: 'org-joehan',
+      name: 'JoeHan Staff',
+      code: 'JH-STAFF',
+      kind: 'internal',
+      description: 'JoeHan Network Marketing LTD internal staff members.',
+      is_active: true,
+      created_at: '2026-01-10T08:00:00.000Z',
+    },
+    {
+      id: 'org-uba',
+      name: 'UBA',
+      code: 'UBA',
+      kind: 'client',
+      description: 'United Bank for Africa (Client).',
+      is_active: true,
+      created_at: '2026-01-10T08:00:00.000Z',
+    },
+    {
+      id: 'org-feps',
+      name: 'Our FEPs',
+      code: 'FEPS',
+      kind: 'client',
+      description: 'Field Executive Partners (FEPs).',
+      is_active: true,
+      created_at: '2026-01-10T08:00:00.000Z',
+    },
+    {
+      id: 'org-fidelity',
+      name: 'Fidelity',
+      code: 'FIDELITY',
+      kind: 'client',
+      description: 'Fidelity Bank (Client).',
+      is_active: true,
+      created_at: '2026-01-10T08:00:00.000Z',
+    },
+  ];
+}
 
 function createInitialDatabase(): DatabaseSchema {
   const seedPassword = process.env.SEED_STAFF_PASSWORD?.trim();
@@ -381,6 +424,7 @@ function createInitialDatabase(): DatabaseSchema {
     nextSerial: 1,
     roles,
     permissions,
+    organizations: createDefaultOrganizations(),
     departments,
     profiles,
     it_personnel,
@@ -412,6 +456,11 @@ export function readDatabase(): DatabaseSchema {
       const migrated = migrateDatabase(parsed);
       writeDatabase(migrated);
       return migrated;
+    }
+    // Non-destructive backfill: ensure default Clients & Organizations exist on upgraded stores
+    if (!Array.isArray(parsed.organizations)) {
+      parsed.organizations = createDefaultOrganizations();
+      writeDatabase(parsed);
     }
     return parsed;
   } catch (err) {

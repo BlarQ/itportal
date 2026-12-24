@@ -6,18 +6,17 @@ import { useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
   Search,
-  CheckCircle2,
   Clock,
   AlertCircle,
   MessageSquare,
   ShieldCheck,
   Calendar,
   Layers,
-  ArrowRight,
 } from 'lucide-react';
 import { StatusBadge } from '@/components/shared/badges';
 import { IpAttribution } from '@/components/shared/ip-attribution';
-import { formatRelativeTime } from '@/lib/utils';
+import { PublicTicketFeedbackCard } from '@/components/public/public-ticket-feedback-card';
+import { cn, formatRelativeTime } from '@/lib/utils';
 import type { PublicTicketView } from '@/types';
 
 function TrackContent() {
@@ -159,10 +158,17 @@ function TrackContent() {
           </div>
 
           <div className="p-6 sm:p-8 space-y-6">
+            {/* Requester Resolution Feedback Section */}
+            <PublicTicketFeedbackCard
+              ticket={ticket}
+              verifier={verifier}
+              onTicketUpdated={(updated) => setTicket(updated)}
+            />
+
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-2">
                 <MessageSquare className="w-3.5 h-3.5 text-emerald-700" />
-                <span>Public Updates & Responses from IT Support</span>
+                <span>Public Updates &amp; Feedback History</span>
               </h4>
 
               {ticket.responses.length === 0 ? (
@@ -176,7 +182,15 @@ function TrackContent() {
               ) : (
                 <div className="space-y-3">
                   {ticket.responses.map((resp, i) => (
-                    <div key={i} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                    <div
+                      key={i}
+                      className={cn(
+                        'p-4 rounded-xl border space-y-1.5',
+                        resp.is_requester
+                          ? 'bg-emerald-50/50 border-emerald-200'
+                          : 'bg-slate-50 border-slate-200'
+                      )}
+                    >
                       <div className="flex items-center justify-between text-xs font-semibold text-slate-900">
                         <span>{resp.author}</span>
                         <span className="text-xs text-slate-400 font-normal">

@@ -76,6 +76,7 @@ export async function POST(request: NextRequest) {
   const parsed = publicTicketSchema.safeParse({
     full_name: str('full_name')?.trim(),
     staff_id: str('staff_id')?.trim(),
+    organization_id: str('organization_id'),
     department_id: str('department_id'),
     email: str('email')?.trim(),
     phone: str('phone')?.trim(),

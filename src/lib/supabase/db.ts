@@ -8,6 +8,7 @@ import type {
   Department,
   ITPersonnel,
   NotificationItem,
+  Organization,
   PasswordResetOtp,
   Profile,
   SystemSetting,
@@ -18,6 +19,7 @@ import type {
   TicketComment,
 } from '@/types';
 import type { DatabaseSchema } from '@/lib/store/server-db';
+import { createDefaultOrganizations, readDatabase } from '@/lib/store/server-db';
 
 /**
  * Checks if Supabase is connected and ready.
@@ -49,6 +51,7 @@ export async function fetchFromSupabase(): Promise<DatabaseSchema | null> {
       supabase.from('ticket_assignments').select('*').order('created_at', { ascending: false }),
       supabase.from('notifications').select('*').order('created_at', { ascending: false }),
       supabase.from('system_settings').select('*'),
+      supabase.from('organizations').select('*').order('created_at', { ascending: true }),
     ]);
 
     if (results.some((r) => r.error && isSupabaseNetworkError(r.error))) {
@@ -70,16 +73,23 @@ export async function fetchFromSupabase(): Promise<DatabaseSchema | null> {
       { data: assignments },
       { data: notifications },
       { data: settings },
+      { data: organizations },
     ] = results;
 
     if (!departments || !categories || !personnel || !tickets) {
       return null;
     }
 
+    const resolvedOrganizations: Organization[] =
+      Array.isArray(organizations) && organizations.length > 0
+        ? (organizations as Organization[])
+        : readDatabase().organizations || createDefaultOrganizations();
+
     return {
       nextSerial: (tickets.length || 0) + 1,
       roles: roles || [],
       permissions: permissions || [],
+      organizations: resolvedOrganizations,
       departments: departments || [],
       profiles: profiles || [],
       it_personnel: personnel || [],
@@ -112,18 +122,44 @@ export async function syncTicketInsertToSupabase(ticket: Ticket): Promise<boolea
   try {
     const { error } = await supabase.from('tickets').insert([ticket]);
     if (error) {
+      if (isSupabaseNetworkError(error)) {
+        markSupabaseUnreachable();
+        return false;
+      }
+      if (/organization_id|organization_name|requester_feedback/i.test(error.message || '')) {
+        const {
+          organization_id: _oid,
+          organization_name: _oname,
+          requester_feedback: _rf,
+          requester_feedback_rating: _rfr,
+          requester_feedback_at: _rfa,
+          ...legacyTicket
+        } = ticket;
+        void _oid;
+        void _oname;
+        void _rf;
+        void _rfr;
+        void _rfa;
+        const retry = await supabase.from('tickets').insert([legacyTicket]);
+        if (!retry.error) return true;
+      }
       console.error('[Supabase DB] Failed to insert ticket:', error);
       return false;
     }
     return true;
   } catch (err) {
-    console.error('[Supabase DB] Exception inserting ticket:', err);
+    if (isSupabaseNetworkError(err)) {
+      markSupabaseUnreachable();
+    } else {
+      console.error('[Supabase DB] Exception inserting ticket:', err);
+    }
     return false;
   }
 }
 
 /**
  * Updates an existing ticket in Supabase.
+ * Gracefully falls back if optional newer feedback columns have not yet been migrated on remote Postgres.
  */
 export async function syncTicketUpdateToSupabase(
   ticketId: string,
@@ -139,12 +175,38 @@ export async function syncTicketUpdateToSupabase(
       .eq('id', ticketId);
 
     if (error) {
+      if (isSupabaseNetworkError(error)) {
+        markSupabaseUnreachable();
+        return false;
+      }
+      // Retry without newly introduced optional feedback/organization columns if schema migration hasn't been applied yet
+      if (/requester_feedback|organization_id|organization_name/i.test(error.message || '')) {
+        const {
+          requester_feedback: _rf,
+          requester_feedback_rating: _rfr,
+          requester_feedback_at: _rfa,
+          organization_id: _oid,
+          organization_name: _oname,
+          ...legacyUpdates
+        } = updates;
+        void _rf;
+        void _rfr;
+        void _rfa;
+        void _oid;
+        void _oname;
+        const retry = await supabase.from('tickets').update(legacyUpdates).eq('id', ticketId);
+        if (!retry.error) return true;
+      }
       console.error('[Supabase DB] Failed to update ticket:', error);
       return false;
     }
     return true;
   } catch (err) {
-    console.error('[Supabase DB] Exception updating ticket:', err);
+    if (isSupabaseNetworkError(err)) {
+      markSupabaseUnreachable();
+    } else {
+      console.error('[Supabase DB] Exception updating ticket:', err);
+    }
     return false;
   }
 }
@@ -299,6 +361,62 @@ export async function syncPersonnelToSupabase(personnel: ITPersonnel): Promise<b
     return true;
   } catch (err) {
     console.error('[Supabase DB] Exception upserting personnel:', err);
+    return false;
+  }
+}
+
+/**
+ * Upserts an organization / client option in Supabase.
+ */
+export async function syncOrganizationToSupabase(org: Organization): Promise<boolean> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return false;
+
+  try {
+    const { error } = await supabase.from('organizations').upsert([org]);
+    if (error) {
+      if (isSupabaseNetworkError(error)) {
+        markSupabaseUnreachable();
+        return false;
+      }
+      console.error('[Supabase DB] Failed to upsert organization:', error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    if (isSupabaseNetworkError(err)) {
+      markSupabaseUnreachable();
+    } else {
+      console.error('[Supabase DB] Exception upserting organization:', err);
+    }
+    return false;
+  }
+}
+
+/**
+ * Deletes an organization / client option from Supabase.
+ */
+export async function deleteOrganizationFromSupabase(id: string): Promise<boolean> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return false;
+
+  try {
+    const { error } = await supabase.from('organizations').delete().eq('id', id);
+    if (error) {
+      if (isSupabaseNetworkError(error)) {
+        markSupabaseUnreachable();
+        return false;
+      }
+      console.error('[Supabase DB] Failed to delete organization from Supabase:', error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    if (isSupabaseNetworkError(err)) {
+      markSupabaseUnreachable();
+    } else {
+      console.error('[Supabase DB] Exception deleting organization from Supabase:', err);
+    }
     return false;
   }
 }

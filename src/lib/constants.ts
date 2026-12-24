@@ -63,7 +63,8 @@ export const TICKET_STATUS_CONFIG: Record<
   resolved: {
     label: 'Resolved',
     shortLabel: 'Resolved',
-    description: 'IT personnel has provided a resolution. Can be confirmed or reopened.',
+    description:
+      'IT personnel has provided a resolution. Requester can submit feedback; IT may mark Closed once feedback is received or after 30 minutes.',
     dotColor: '#15803d',
     badgeClass: 'bg-green-50 text-green-800 border-green-200',
     allowedNext: ['closed', 'in_progress', 'open'],

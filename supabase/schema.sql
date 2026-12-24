@@ -35,7 +35,21 @@ CREATE TABLE IF NOT EXISTS public.role_permissions (
 );
 
 -- -----------------------------------------------------------------------------
--- 2. CORPORATE DEPARTMENTS
+-- 2. CLIENTS & ORGANIZATIONS (INTERNAL STAFF + EXTERNAL CLIENTS)
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.organizations (
+  id TEXT PRIMARY KEY DEFAULT ('org-' || substr(gen_random_uuid()::text, 1, 8)),
+  name TEXT NOT NULL UNIQUE,
+  code TEXT NOT NULL UNIQUE,
+  kind TEXT NOT NULL DEFAULT 'client' CHECK (kind IN ('internal', 'client')),
+  description TEXT,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- -----------------------------------------------------------------------------
+-- 2B. CORPORATE DEPARTMENTS
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.departments (
   id TEXT PRIMARY KEY DEFAULT ('dept-' || substr(gen_random_uuid()::text, 1, 8)),
@@ -211,6 +225,8 @@ CREATE TABLE IF NOT EXISTS public.tickets (
   priority_source TEXT NOT NULL DEFAULT 'requester',
   department_id TEXT REFERENCES public.departments(id) ON DELETE SET NULL,
   department_name TEXT NOT NULL,
+  organization_id TEXT REFERENCES public.organizations(id) ON DELETE SET NULL,
+  organization_name TEXT,
   target_personnel_id TEXT REFERENCES public.it_personnel(id) ON DELETE SET NULL,
   target_personnel_name TEXT,
   target_personnel_staff_id TEXT,
@@ -223,6 +239,9 @@ CREATE TABLE IF NOT EXISTS public.tickets (
   troubleshooting_steps TEXT,
   resolution_notes TEXT,
   requester_confirmed_resolved BOOLEAN NOT NULL DEFAULT false,
+  requester_feedback TEXT,
+  requester_feedback_rating SMALLINT CHECK (requester_feedback_rating IS NULL OR (requester_feedback_rating BETWEEN 1 AND 5)),
+  requester_feedback_at TIMESTAMPTZ,
   reopen_count INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),

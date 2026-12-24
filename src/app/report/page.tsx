@@ -23,6 +23,13 @@ import type { PublicSubmissionReceipt } from '@/lib/services/public-tickets';
 import { CustomSelect } from '@/components/shared/custom-select';
 import { IpAttribution } from '@/components/shared/ip-attribution';
 
+interface OrganizationOption {
+  id: string;
+  name: string;
+  code: string;
+  kind: 'internal' | 'client';
+}
+
 interface DepartmentOption {
   id: string;
   name: string;
@@ -36,6 +43,7 @@ interface CategoryOption {
 }
 
 export default function PublicReportPage() {
+  const [organizations, setOrganizations] = useState<OrganizationOption[]>([]);
   const [departments, setDepartments] = useState<DepartmentOption[]>([]);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [personnel, setPersonnel] = useState<PublicPersonnelOption[]>([]);
@@ -45,6 +53,7 @@ export default function PublicReportPage() {
   // Form Fields
   const [fullName, setFullName] = useState('');
   const [staffId, setStaffId] = useState('');
+  const [organizationId, setOrganizationId] = useState('');
   const [departmentId, setDepartmentId] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -94,6 +103,7 @@ export default function PublicReportPage() {
         const optRes = await fetch('/api/public/options');
         if (optRes.ok) {
           const optData = await optRes.json();
+          setOrganizations(optData.organizations || []);
           setDepartments(optData.departments || []);
           setCategories(optData.categories || []);
           setPersonnel(optData.personnel || []);
@@ -174,6 +184,7 @@ export default function PublicReportPage() {
     formData.append(HONEYPOT_FIELD, ''); // honeypot left blank
     formData.append('full_name', fullName);
     formData.append('staff_id', staffId);
+    formData.append('organization_id', organizationId);
     formData.append('department_id', departmentId);
     formData.append('email', email);
     formData.append('phone', phone);
@@ -403,6 +414,28 @@ export default function PublicReportPage() {
                     className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs text-slate-900 font-mono placeholder:font-sans placeholder:text-slate-400 focus:border-slate-900 outline-none"
                   />
                   {errors.staff_id && <p className="mt-1 text-xs text-red-600">{errors.staff_id}</p>}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Organization / Client <span className="text-red-500">*</span>
+                  </label>
+                  <CustomSelect
+                    required
+                    value={organizationId}
+                    onChange={(e) => setOrganizationId(e.target.value)}
+                    className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white focus:border-slate-900 outline-none"
+                  >
+                    <option value="">Select where you belong…</option>
+                    {organizations.map((org) => (
+                      <option key={org.id} value={org.id}>
+                        {org.name}
+                      </option>
+                    ))}
+                  </CustomSelect>
+                  {errors.organization_id && (
+                    <p className="mt-1 text-xs text-red-600">{errors.organization_id}</p>
+                  )}
                 </div>
 
                 <div>

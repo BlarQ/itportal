@@ -7,7 +7,7 @@ import { TicketTable } from '@/components/tickets/ticket-table';
 import { CustomSelect } from '@/components/shared/custom-select';
 
 export default function AssignedTicketsPage() {
-  const { currentUser, currentPersonnel, tickets, categories, itPersonnel } =
+  const { currentUser, currentPersonnel, tickets, categories, itPersonnel, refreshWorkspace } =
     useWorkspace();
 
   const [selectedPersonnelId, setSelectedPersonnelId] = useState<string>('mine');
@@ -62,6 +62,8 @@ export default function AssignedTicketsPage() {
         detailHrefPrefix="/it/tickets"
         emptyTitle="No assigned tickets in this view"
         emptyDescription="Accept unassigned tickets from the General Queue or switch the specialist filter above."
+        enableBulkClose
+        onBulkClosed={refreshWorkspace}
       />
     </PortalShell>
   );

@@ -130,6 +130,20 @@ export default function AdminAuditLogsPage() {
             Storage Cleanup
           </span>
         );
+      case 'requester_feedback':
+        return (
+          <span className="inline-flex items-center gap-1 font-mono text-xs px-2 py-0.5 rounded font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Requester Feedback
+          </span>
+        );
+      case 'ticket_reopened':
+        return (
+          <span className="inline-flex items-center gap-1 font-mono text-xs px-2 py-0.5 rounded font-semibold bg-amber-50 border border-amber-200 text-amber-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            Log Reopened
+          </span>
+        );
       default:
         return (
           <code className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700">

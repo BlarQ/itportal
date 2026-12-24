@@ -26,6 +26,7 @@ const emptySnapshot: WorkspaceSnapshot = {
   demoAccounts: [],
   roles: [],
   permissions: [],
+  organizations: [],
   departments: [],
   categories: [],
   itPersonnel: [],

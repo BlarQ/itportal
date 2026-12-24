@@ -14,6 +14,7 @@ export const publicTicketSchema = z.object({
     .min(2, 'Staff ID is required.')
     .max(30, 'Staff ID is too long.')
     .regex(STAFF_ID_REGEX, 'Staff ID may only contain letters, numbers, "-" or "/".'),
+  organization_id: z.string().min(1, 'Please select your organization or client.').max(64),
   department_id: z.string().min(1, 'Please select your department.').max(64),
   email: z.string().max(160).email('Enter a valid official email address.'),
   phone: z
@@ -48,6 +49,37 @@ export const publicTrackSchema = z.object({
     .min(3, 'Enter a valid ticket reference ID (e.g. IT-2026-48201 or IT20261102014501234).'),
   verifier: z.string().trim().min(2, 'Enter the email address or Staff ID used on the report.').max(160),
 });
+
+export const publicResolutionFeedbackSchema = z
+  .object({
+    reference: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .min(3, 'Valid ticket reference ID is required.'),
+    verifier: z
+      .string()
+      .trim()
+      .min(2, 'Verification email or Staff ID is required.')
+      .max(160),
+    outcome: z.enum(['resolved', 'reopen']),
+    rating: z.number().int().min(1).max(5).optional(),
+    feedback: z
+      .string()
+      .trim()
+      .max(2000, 'Feedback must be under 2,000 characters.')
+      .optional()
+      .default(''),
+  })
+  .refine(
+    (data) => data.outcome === 'resolved' || data.feedback.length >= 5,
+    {
+      message: 'Please describe what still needs attention (at least 5 characters) to reopen this log.',
+      path: ['feedback'],
+    }
+  );
+
+export type PublicResolutionFeedbackInput = z.infer<typeof publicResolutionFeedbackSchema>;
 
 export const ticketCommentSchema = z.object({
   ticket_id: z.string().min(1),
@@ -99,6 +131,39 @@ export const departmentSchema = z.object({
   code: z.string().min(2, 'Department code is required.').max(10),
   description: z.string().max(500).optional(),
   is_active: z.boolean().default(true),
+});
+
+export const organizationSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Organization / client name is required.')
+    .max(80, 'Name must be under 80 characters.'),
+  code: z
+    .string()
+    .trim()
+    .min(2, 'Short code is required.')
+    .max(16, 'Code must be 16 characters or fewer.'),
+  kind: z.enum(['internal', 'client']).default('client'),
+  description: z.string().trim().max(500).optional(),
+  is_active: z.boolean().default(true),
+});
+
+export const helpDeskContactSchema = z.object({
+  id: z.string().trim().min(1).max(64),
+  name: z.string().trim().min(2, 'Contact name is required.').max(100),
+  position: z.string().trim().min(2, 'Position / role title is required.').max(100),
+  hotline: z.string().trim().min(3, 'Hotline phone number is required.').max(80),
+  email: z.string().trim().email('Enter a valid email address.').max(160),
+});
+
+export const helpDeskConfigSchema = z.object({
+  title: z.string().trim().min(2, 'Help Desk heading is required.').max(100),
+  subtitle: z.string().trim().min(2, 'Help Desk intro text is required.').max(240),
+  contacts: z
+    .array(helpDeskContactSchema)
+    .min(1, 'At least one Help Desk contact is required.')
+    .max(10, 'Maximum 10 Help Desk contacts allowed.'),
 });
 
 export const loginSchema = z.object({

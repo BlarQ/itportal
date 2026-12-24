@@ -521,6 +521,7 @@ export async function sendSubmissionConfirmationToRequester(input: {
     `Issue Title      : ${ticket.title}`,
     `Category         : ${ticket.category_name}`,
     `Priority         : ${ticket.priority.toUpperCase()}`,
+    ...(ticket.organization_name ? [`Organization     : ${ticket.organization_name}`] : []),
     `Department       : ${ticket.department_name}`,
     ``,
     `ASSIGNMENT STATUS:`,
@@ -555,6 +556,9 @@ export async function sendSubmissionConfirmationToRequester(input: {
         { label: 'Issue Title', value: ticket.title },
         { label: 'Category', value: ticket.category_name },
         { label: 'Priority Level', value: ticket.priority.toUpperCase() },
+        ...(ticket.organization_name
+          ? [{ label: 'Organization / Client', value: ticket.organization_name }]
+          : []),
         { label: 'Department', value: ticket.department_name },
         {
           label: 'Assigned IT Personnel',
@@ -629,6 +633,7 @@ export async function sendSubmissionNotificationToITPersonnel(input: {
     `Priority Level   : ${ticket.priority.toUpperCase()}`,
     `Requester        : ${ticket.requester_name} (${ticket.requester_staff_id})`,
     `Requester Email  : ${ticket.requester_email}`,
+    ...(ticket.organization_name ? [`Organization     : ${ticket.organization_name}`] : []),
     `Department       : ${ticket.department_name}`,
     ``,
     `ASSIGNMENT STATUS:`,
@@ -675,6 +680,9 @@ export async function sendSubmissionNotificationToITPersonnel(input: {
         },
         { label: 'Requester', value: `${ticket.requester_name} (${ticket.requester_staff_id})` },
         { label: 'Requester Email', value: ticket.requester_email },
+        ...(ticket.organization_name
+          ? [{ label: 'Organization / Client', value: ticket.organization_name }]
+          : []),
         { label: 'Department', value: ticket.department_name },
         { label: 'Priority', value: ticket.priority.toUpperCase() },
         { label: 'Category', value: ticket.category_name },

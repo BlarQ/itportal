@@ -13,6 +13,7 @@ import {
   Activity,
   BarChart3,
   Bell,
+  Briefcase,
   Building2,
   ChevronDown,
   FileText,
@@ -120,6 +121,9 @@ export function PortalShell({
         { href: '/admin', label: 'Admin Overview', icon: LayoutDashboard, exact: true },
         { href: '/admin/personnel', label: 'IT Personnel Directory', icon: UserCheck },
         { href: '/admin/users', label: 'User & Role Management', icon: UserCog },
+        ...(currentUser?.role === 'admin'
+          ? [{ href: '/admin/organizations', label: 'Clients & Organizations', icon: Briefcase }]
+          : []),
         { href: '/admin/departments', label: 'Departments', icon: Building2 },
         { href: '/admin/categories', label: 'Categories & Priorities', icon: FolderKanban },
         { href: '/admin/reports', label: 'Reports & Analytics', icon: BarChart3 },

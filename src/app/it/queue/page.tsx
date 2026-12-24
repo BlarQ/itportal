@@ -78,6 +78,8 @@ export default function GeneralTicketQueuePage() {
         categories={categories}
         detailHrefPrefix="/it/tickets"
         onQuickAccept={handleQuickTake}
+        enableBulkClose
+        onBulkClosed={refreshWorkspace}
       />
     </PortalShell>
   );

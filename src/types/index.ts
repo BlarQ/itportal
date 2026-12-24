@@ -13,6 +13,18 @@ export type TicketStatus =
 
 export type PersonnelAccountStatus = 'active' | 'inactive';
 
+export type OrganizationKind = 'internal' | 'client';
+
+export interface Organization {
+  id: string;
+  name: string;
+  code: string;
+  kind: OrganizationKind;
+  description: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
 export interface Department {
   id: string;
   name: string;
@@ -102,6 +114,8 @@ export interface Ticket {
   submission_channel?: 'public_form' | 'staff_portal';
   department_id: string | null;
   department_name: string;
+  organization_id?: string | null;
+  organization_name?: string | null;
   target_personnel_id: string | null;
   target_personnel_name?: string | null;
   target_personnel_staff_id?: string | null;
@@ -114,6 +128,9 @@ export interface Ticket {
   troubleshooting_steps: string | null;
   resolution_notes: string | null;
   requester_confirmed_resolved: boolean;
+  requester_feedback?: string | null;
+  requester_feedback_rating?: number | null;
+  requester_feedback_at?: string | null;
   reopen_count: number;
   created_at: string;
   updated_at: string;
@@ -160,8 +177,16 @@ export interface PublicTicketView {
   category_name: string;
   created_at: string;
   updated_at: string;
+  resolved_at: string | null;
+  closed_at: string | null;
+  requester_confirmed_resolved: boolean;
+  requester_feedback: string | null;
+  requester_feedback_rating: number | null;
+  requester_feedback_at: string | null;
+  feedback_window_ends_at: string | null;
+  can_submit_feedback: boolean;
   last_public_update: string | null;
-  responses: { author: string; body: string; created_at: string }[];
+  responses: { author: string; body: string; created_at: string; is_requester?: boolean }[];
 }
 
 /** Public-safe IT personnel option (no contact details). */
@@ -218,6 +243,20 @@ export interface SystemSetting {
   value: string | number | boolean;
   description: string;
   updated_at: string;
+}
+
+export interface HelpDeskContact {
+  id: string;
+  name: string;
+  position: string;
+  hotline: string;
+  email: string;
+}
+
+export interface HelpDeskConfig {
+  title: string;
+  subtitle: string;
+  contacts: HelpDeskContact[];
 }
 
 export interface PasswordResetOtp {

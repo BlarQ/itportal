@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   Activity,
   BarChart3,
+  Briefcase,
   Building2,
   FolderKanban,
   HardDrive,
@@ -22,6 +23,7 @@ export default function AdminOverviewPage() {
     currentUser,
     allProfiles,
     itPersonnel,
+    organizations,
     departments,
     categories,
     tickets,
@@ -61,6 +63,7 @@ export default function AdminOverviewPage() {
     (p) => p.account_status === 'active'
   ).length;
   const activeDeptCount = departments.filter((d) => d.is_active).length;
+  const activeOrgCount = organizations.filter((o) => o.is_active).length;
   const totalAttachmentBytes = attachments.reduce((sum, a) => sum + (a.file_size || 0), 0);
 
   const adminModules = [
@@ -80,6 +83,18 @@ export default function AdminOverviewPage() {
       stat: `${allProfiles.length} Registered Accounts`,
       icon: UserCog,
     },
+    ...(currentUser.role === 'admin'
+      ? [
+          {
+            href: '/admin/organizations',
+            title: 'Clients & Organizations',
+            description:
+              'Add, edit, or remove client and staff affiliation options (e.g., JoeHan Staff, UBA, Our FEPs, Fidelity) shown on the log form.',
+            stat: `${activeOrgCount} Active Options`,
+            icon: Briefcase,
+          },
+        ]
+      : []),
     {
       href: '/admin/departments',
       title: 'Department Management',
@@ -126,9 +141,9 @@ export default function AdminOverviewPage() {
       : []),
     {
       href: '/admin/settings',
-      title: 'System Settings',
+      title: 'System Settings & Help Desk Info',
       description:
-        'Manage global service desk policies, reference ID parameters, and attachment limits.',
+        'Edit public IT Support Help Desk contact cards, global service desk policies, and attachment limits.',
       stat: 'Africa/Lagos (WAT)',
       icon: Sliders,
     },

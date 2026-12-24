@@ -2,11 +2,19 @@
 
 import { getCurrentUser } from '@/lib/auth';
 import { generateUuid, mutateDatabase, readDatabase } from '@/lib/store/server-db';
-import { departmentSchema, itPersonnelSchema } from '@/lib/validations';
+import {
+  departmentSchema,
+  helpDeskConfigSchema,
+  itPersonnelSchema,
+  organizationSchema,
+} from '@/lib/validations';
+import { HELP_DESK_SETTING_KEY } from '@/lib/help-desk';
 import {
   syncPersonnelToSupabase,
   syncProfileToSupabase,
   deletePersonnelFromSupabase,
+  syncOrganizationToSupabase,
+  deleteOrganizationFromSupabase,
   syncDepartmentToSupabase,
   deleteDepartmentFromSupabase,
   syncCategoryToSupabase,
@@ -17,9 +25,13 @@ import {
 } from '@/lib/supabase/db';
 import type {
   Department,
+  HelpDeskConfig,
   ITPersonnel,
+  Organization,
+  OrganizationKind,
   PersonnelAccountStatus,
   Profile,
+  SystemSetting,
   TicketActivityLog,
   TicketCategory,
   TicketPriority,
@@ -927,6 +939,86 @@ export async function updateSystemSettingAction(input: {
   return res;
 }
 
+export async function updateHelpDeskConfigAction(
+  rawInput: HelpDeskConfig
+): Promise<{ ok: boolean; error?: string; config?: HelpDeskConfig }> {
+  const auth = await requireStrictAdminSession();
+  if (!auth.allowed) {
+    return { ok: false, error: auth.error };
+  }
+
+  const parsed = helpDeskConfigSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message || 'Invalid Help Desk contact details.',
+    };
+  }
+
+  const cleanConfig: HelpDeskConfig = {
+    title: parsed.data.title.trim(),
+    subtitle: parsed.data.subtitle.trim(),
+    contacts: parsed.data.contacts.map((c, idx) => ({
+      id: c.id.trim() || `hd-${idx + 1}`,
+      name: c.name.trim(),
+      position: c.position.trim(),
+      hotline: c.hotline.trim(),
+      email: c.email.trim().toLowerCase(),
+    })),
+  };
+
+  let savedSetting: SystemSetting | undefined;
+  let createdLog: TicketActivityLog | undefined;
+
+  const res = mutateDatabase((db) => {
+    const nowIso = new Date().toISOString();
+    const serialized = JSON.stringify(cleanConfig);
+    let setting = db.system_settings.find((s) => s.key === HELP_DESK_SETTING_KEY);
+
+    if (setting) {
+      setting.value = serialized;
+      setting.updated_at = nowIso;
+    } else {
+      setting = {
+        id: generateUuid('set'),
+        key: HELP_DESK_SETTING_KEY,
+        value: serialized,
+        description: 'Public IT Support Help Desk emergency contact cards displayed on the Help tab.',
+        updated_at: nowIso,
+      };
+      db.system_settings.push(setting);
+    }
+    savedSetting = { ...setting };
+
+    createdLog = {
+      id: generateUuid('act'),
+      ticket_id: 'system-audit',
+      actor_id: auth.profile.id,
+      actor_name: auth.profile.full_name,
+      actor_role: auth.profile.role,
+      action: 'help_desk_updated',
+      old_value: null,
+      new_value: `${cleanConfig.contacts.length} contact(s)`,
+      description: `Updated public IT Support Help Desk contact details (${cleanConfig.contacts.map((c) => c.name).join(', ')}).`,
+      created_at: nowIso,
+    };
+    db.ticket_activity_logs.unshift(createdLog);
+
+    return { ok: true, config: cleanConfig };
+  });
+
+  if (res.ok && savedSetting) {
+    try {
+      await syncSettingToSupabase(savedSetting);
+      if (createdLog) await syncActivityLogInsertToSupabase(createdLog);
+    } catch (err) {
+      console.error('[Admin Action] Supabase sync error in updateHelpDeskConfigAction:', err);
+    }
+  }
+
+  return res;
+}
+
 export async function clearAllAuditLogsAction(): Promise<{ ok: boolean; error?: string }> {
   const auth = await requireStrictAdminSession();
   if (!auth.allowed) {
@@ -947,4 +1039,293 @@ export async function clearAllAuditLogsAction(): Promise<{ ok: boolean; error?: 
   }
 
   return { ok: true };
+}
+
+export async function createOrganizationAction(rawInput: {
+  name: string;
+  code: string;
+  kind?: OrganizationKind;
+  description?: string;
+}): Promise<{ ok: boolean; error?: string; organization?: Organization }> {
+  const auth = await requireStrictAdminSession();
+  if (!auth.allowed) {
+    return { ok: false, error: auth.error };
+  }
+
+  const parsed = organizationSchema.safeParse({
+    ...rawInput,
+    kind: rawInput.kind || 'client',
+    is_active: true,
+  });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message || 'Invalid organization details.' };
+  }
+
+  let createdLog: TicketActivityLog | undefined;
+
+  const res = mutateDatabase((db) => {
+    if (!Array.isArray(db.organizations)) db.organizations = [];
+
+    const cleanName = parsed.data.name.trim();
+    const cleanCode = parsed.data.code.trim().toUpperCase();
+
+    if (
+      db.organizations.some(
+        (o) =>
+          o.name.toLowerCase() === cleanName.toLowerCase() ||
+          o.code.toUpperCase() === cleanCode
+      )
+    ) {
+      return {
+        ok: false,
+        error: 'An organization or client with that name or code already exists.',
+      };
+    }
+
+    const nowIso = new Date().toISOString();
+    const org: Organization = {
+      id: generateUuid('org'),
+      name: cleanName,
+      code: cleanCode,
+      kind: parsed.data.kind,
+      description: parsed.data.description?.trim() || null,
+      is_active: true,
+      created_at: nowIso,
+    };
+
+    db.organizations.push(org);
+
+    createdLog = {
+      id: generateUuid('act'),
+      ticket_id: 'system-audit',
+      actor_id: auth.profile.id,
+      actor_name: auth.profile.full_name,
+      actor_role: auth.profile.role,
+      action: 'organization_created',
+      old_value: null,
+      new_value: `${org.name} (${org.code})`,
+      description: `Added ${org.kind === 'internal' ? 'internal staff group' : 'client organization'} "${org.name}" (${org.code}).`,
+      created_at: nowIso,
+    };
+    db.ticket_activity_logs.unshift(createdLog);
+
+    return { ok: true, organization: org };
+  });
+
+  if (res.ok && res.organization) {
+    try {
+      await syncOrganizationToSupabase(res.organization);
+      if (createdLog) await syncActivityLogInsertToSupabase(createdLog);
+    } catch (err) {
+      console.error('[Admin Action] Supabase sync error in createOrganizationAction:', err);
+    }
+  }
+
+  return res;
+}
+
+export async function updateOrganizationAction(
+  id: string,
+  rawInput: {
+    name: string;
+    code: string;
+    kind: OrganizationKind;
+    description?: string;
+    is_active: boolean;
+  }
+): Promise<{ ok: boolean; error?: string; organization?: Organization }> {
+  const auth = await requireStrictAdminSession();
+  if (!auth.allowed) {
+    return { ok: false, error: auth.error };
+  }
+
+  const parsed = organizationSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message || 'Invalid organization details.' };
+  }
+
+  let createdLog: TicketActivityLog | undefined;
+
+  const res = mutateDatabase((db) => {
+    if (!Array.isArray(db.organizations)) db.organizations = [];
+    const org = db.organizations.find((o) => o.id === id);
+    if (!org) return { ok: false, error: 'Organization / client not found.' };
+
+    const cleanName = parsed.data.name.trim();
+    const cleanCode = parsed.data.code.trim().toUpperCase();
+
+    if (
+      db.organizations.some(
+        (o) =>
+          o.id !== id &&
+          (o.name.toLowerCase() === cleanName.toLowerCase() ||
+            o.code.toUpperCase() === cleanCode)
+      )
+    ) {
+      return {
+        ok: false,
+        error: 'Another organization or client already uses that name or code.',
+      };
+    }
+
+    if (!parsed.data.is_active) {
+      const otherActive = db.organizations.filter((o) => o.id !== id && o.is_active).length;
+      if (otherActive === 0) {
+        return {
+          ok: false,
+          error: 'At least one active organization or client option must remain enabled.',
+        };
+      }
+    }
+
+    const oldName = org.name;
+    org.name = cleanName;
+    org.code = cleanCode;
+    org.kind = parsed.data.kind;
+    org.description = parsed.data.description?.trim() || null;
+    org.is_active = parsed.data.is_active;
+
+    // Keep linked tickets' displayed organization_name in sync when renamed
+    if (oldName !== cleanName) {
+      for (const t of db.tickets) {
+        if (t.organization_id === org.id) {
+          t.organization_name = cleanName;
+        }
+      }
+    }
+
+    createdLog = {
+      id: generateUuid('act'),
+      ticket_id: 'system-audit',
+      actor_id: auth.profile.id,
+      actor_name: auth.profile.full_name,
+      actor_role: auth.profile.role,
+      action: 'organization_updated',
+      old_value: oldName,
+      new_value: `${org.name} (${org.is_active ? 'Active' : 'Inactive'})`,
+      description: `Updated organization / client "${org.name}" (${org.code}).`,
+      created_at: new Date().toISOString(),
+    };
+    db.ticket_activity_logs.unshift(createdLog);
+
+    return { ok: true, organization: { ...org } };
+  });
+
+  if (res.ok && res.organization) {
+    try {
+      await syncOrganizationToSupabase(res.organization);
+      if (createdLog) await syncActivityLogInsertToSupabase(createdLog);
+    } catch (err) {
+      console.error('[Admin Action] Supabase sync error in updateOrganizationAction:', err);
+    }
+  }
+
+  return res;
+}
+
+export async function toggleOrganizationStatusAction(
+  id: string
+): Promise<{ ok: boolean; error?: string; organization?: Organization }> {
+  const auth = await requireStrictAdminSession();
+  if (!auth.allowed) {
+    return { ok: false, error: auth.error };
+  }
+
+  let updatedOrg: Organization | undefined;
+
+  const res = mutateDatabase((db) => {
+    if (!Array.isArray(db.organizations)) db.organizations = [];
+    const org = db.organizations.find((o) => o.id === id);
+    if (!org) return { ok: false, error: 'Organization / client not found.' };
+
+    if (org.is_active) {
+      const otherActive = db.organizations.filter((o) => o.id !== id && o.is_active).length;
+      if (otherActive === 0) {
+        return {
+          ok: false,
+          error: 'At least one active organization or client option must remain enabled.',
+        };
+      }
+    }
+
+    org.is_active = !org.is_active;
+    updatedOrg = { ...org };
+    return { ok: true, organization: updatedOrg };
+  });
+
+  if (res.ok && updatedOrg) {
+    try {
+      await syncOrganizationToSupabase(updatedOrg);
+    } catch (err) {
+      console.error('[Admin Action] Supabase sync error in toggleOrganizationStatusAction:', err);
+    }
+  }
+
+  return res;
+}
+
+export async function deleteOrganizationAction(
+  id: string
+): Promise<{ ok: boolean; error?: string }> {
+  const auth = await requireStrictAdminSession();
+  if (!auth.allowed) {
+    return { ok: false, error: auth.error };
+  }
+
+  let deletedOrg: Organization | undefined;
+  let createdLog: TicketActivityLog | undefined;
+
+  const res = mutateDatabase((db) => {
+    if (!Array.isArray(db.organizations)) db.organizations = [];
+    const idx = db.organizations.findIndex((o) => o.id === id);
+    if (idx === -1) return { ok: false, error: 'Organization / client not found.' };
+
+    const org = db.organizations[idx];
+    const remainingActive = db.organizations.filter((o) => o.id !== id && o.is_active).length;
+    if (remainingActive === 0) {
+      return {
+        ok: false,
+        error:
+          'Cannot remove the last active organization / client option. Add or activate another option first.',
+      };
+    }
+
+    db.organizations.splice(idx, 1);
+    deletedOrg = org;
+
+    // Preserve organization_name text on historical tickets while unlinking the deleted ID
+    for (const t of db.tickets) {
+      if (t.organization_id === id) {
+        t.organization_id = null;
+        if (!t.organization_name) t.organization_name = org.name;
+      }
+    }
+
+    createdLog = {
+      id: generateUuid('act'),
+      ticket_id: 'system-audit',
+      actor_id: auth.profile.id,
+      actor_name: auth.profile.full_name,
+      actor_role: auth.profile.role,
+      action: 'organization_deleted',
+      old_value: `${org.name} (${org.code})`,
+      new_value: 'Removed',
+      description: `Removed organization / client option "${org.name}" (${org.code}).`,
+      created_at: new Date().toISOString(),
+    };
+    db.ticket_activity_logs.unshift(createdLog);
+
+    return { ok: true };
+  });
+
+  if (res.ok && deletedOrg) {
+    try {
+      await deleteOrganizationFromSupabase(id);
+      if (createdLog) await syncActivityLogInsertToSupabase(createdLog);
+    } catch (err) {
+      console.error('[Admin Action] Supabase sync error in deleteOrganizationAction:', err);
+    }
+  }
+
+  return res;
 }

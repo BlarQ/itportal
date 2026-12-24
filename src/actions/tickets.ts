@@ -3,6 +3,10 @@
 import { requireStaff } from '@/lib/auth';
 import { canViewTicket, canWorkTicket } from '@/lib/permissions';
 import { TICKET_STATUS_CONFIG } from '@/lib/constants';
+import {
+  getCloseEligibility,
+  RESOLUTION_FEEDBACK_WINDOW_MINUTES,
+} from '@/lib/ticket-lifecycle';
 import { allocateNextTicketReference, generateUuid, mutateDatabase } from '@/lib/store/server-db';
 import { sendPublicUpdate } from '@/lib/notify/email';
 import {
@@ -153,7 +157,24 @@ export async function updateTicketStatusAction(input: {
 
     const oldStatus = ticket.status;
     const newStatus = input.status;
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+
+    if (newStatus === 'closed' && oldStatus !== 'closed') {
+      const eligibility = getCloseEligibility(ticket, nowMs);
+      if (!eligibility.canClose) {
+        if (eligibility.reason === 'must_resolve_first') {
+          return {
+            ok: false,
+            error: `Mark this log as Resolved first so the requester can share feedback. After ${RESOLUTION_FEEDBACK_WINDOW_MINUTES} minutes with no feedback (or immediately after requester feedback), you can mark it Closed.`,
+          };
+        }
+        return {
+          ok: false,
+          error: `Waiting for requester feedback — this resolved log can be marked Closed in ${eligibility.remainingMinutes} minute(s) (after the ${RESOLUTION_FEEDBACK_WINDOW_MINUTES}-minute feedback window), or immediately once the requester submits feedback.`,
+        };
+      }
+    }
 
     if (typeof input.troubleshootingSteps === 'string') {
       ticket.troubleshooting_steps = input.troubleshootingSteps.trim() || null;
@@ -167,11 +188,21 @@ export async function updateTicketStatusAction(input: {
 
     if (newStatus === 'resolved') {
       ticket.resolved_at = nowIso;
+      ticket.closed_at = null;
+      ticket.requester_confirmed_resolved = false;
+      ticket.requester_feedback = null;
+      ticket.requester_feedback_rating = null;
+      ticket.requester_feedback_at = null;
     } else if (newStatus === 'closed') {
       ticket.closed_at = nowIso;
-    } else if ((oldStatus === 'resolved' || oldStatus === 'closed') && (newStatus === 'open' || newStatus === 'in_progress')) {
+    } else if (
+      (oldStatus === 'resolved' || oldStatus === 'closed') &&
+      (newStatus === 'open' || newStatus === 'in_progress')
+    ) {
       ticket.reopen_count = (ticket.reopen_count || 0) + 1;
+      ticket.resolved_at = null;
       ticket.closed_at = null;
+      ticket.requester_confirmed_resolved = false;
     }
 
     const oldLabel = TICKET_STATUS_CONFIG[oldStatus]?.label || oldStatus;
@@ -197,32 +228,44 @@ export async function updateTicketStatusAction(input: {
     };
     db.ticket_activity_logs.unshift(createdLog);
 
-    if (input.note?.trim()) {
-      createdComment = {
-        id: generateUuid('cmt'),
-        ticket_id: ticket.id,
-        author_id: profile.id,
-        author_name: profile.full_name,
-        author_role: profile.role,
-        author_designation: profile.job_title || undefined,
-        body: input.note.trim(),
-        is_internal: false,
-        created_at: nowIso,
-      };
-      db.ticket_comments.push(createdComment);
+      const trimmedNote = input.note?.trim() || '';
+      if (trimmedNote) {
+        createdComment = {
+          id: generateUuid('cmt'),
+          ticket_id: ticket.id,
+          author_id: profile.id,
+          author_name: profile.full_name,
+          author_role: profile.role,
+          author_designation: profile.job_title || undefined,
+          body: trimmedNote,
+          is_internal: false,
+          created_at: nowIso,
+        };
+        db.ticket_comments.push(createdComment);
 
-      // Send update email to employee
-      void sendPublicUpdate({
-        to: ticket.requester_email,
-        name: ticket.requester_name,
-        reference: ticket.reference,
-        title: ticket.title,
-        message: input.note.trim(),
-      });
-    }
+        // Send update email to employee
+        void sendPublicUpdate({
+          to: ticket.requester_email,
+          name: ticket.requester_name,
+          reference: ticket.reference,
+          title: ticket.title,
+          message:
+            newStatus === 'resolved'
+              ? `${trimmedNote}\n\nYour log has been marked as Resolved. You can search for reference ${ticket.reference} on the IT Support portal to confirm resolution or share feedback.`
+              : trimmedNote,
+        });
+      } else if (newStatus === 'resolved' && oldStatus !== 'resolved') {
+        void sendPublicUpdate({
+          to: ticket.requester_email,
+          name: ticket.requester_name,
+          reference: ticket.reference,
+          title: ticket.title,
+          message: `Your IT support log (${ticket.reference}) has been marked as Resolved. You can search for this log on the IT Support portal to submit your feedback or confirm resolution. If no feedback is received within ${RESOLUTION_FEEDBACK_WINDOW_MINUTES} minutes, IT Support may mark the log as Closed.`,
+        });
+      }
 
-    return { ok: true, ticket };
-  });
+      return { ok: true, ticket };
+    });
 
   if (res.ok && res.ticket) {
     try {
@@ -413,6 +456,7 @@ export async function manualCreateTicketAction(input: {
   fullName: string;
   email: string;
   staffId?: string;
+  organizationId?: string;
   departmentId?: string;
   categoryId: string;
   title: string;
@@ -431,6 +475,7 @@ export async function manualCreateTicketAction(input: {
     const nowIso = new Date().toISOString();
     const ticketId = generateUuid('tkt');
 
+    const org = (db.organizations || []).find((o) => o.id === input.organizationId) || (db.organizations || [])[0];
     const dept = db.departments.find((d) => d.id === input.departmentId);
     const cat = db.ticket_categories.find((c) => c.id === input.categoryId);
     if (!cat) return { ok: false, error: 'Category not found.' };
@@ -452,6 +497,8 @@ export async function manualCreateTicketAction(input: {
       requester_staff_id: input.staffId?.trim().toUpperCase() || 'MANUAL-ENTRY',
       department_id: dept?.id || db.departments[0]?.id || 'dept-gen',
       department_name: dept?.name || db.departments[0]?.name || 'General Operations',
+      organization_id: org?.id || null,
+      organization_name: org?.name || null,
       assigned_personnel_id: null,
       assigned_personnel_name: null,
       target_personnel_id: null,
@@ -501,4 +548,158 @@ export async function manualCreateTicketAction(input: {
   }
 
   return res;
+}
+
+export interface BulkCloseTicketsResult {
+  ok: boolean;
+  error?: string;
+  closedCount: number;
+  closedReferences: string[];
+  skipped: { id: string; reference: string; reason: string }[];
+}
+
+/**
+ * Bulk-closes multiple resolved logs selected by an IT rep.
+ * Enforces the 30-minute requester feedback grace window per ticket (or immediate close if feedback was given).
+ */
+export async function bulkCloseTicketsAction(input: {
+  ticketIds: string[];
+  note?: string;
+}): Promise<BulkCloseTicketsResult> {
+  const auth = await requireStaff();
+  if (!auth.ok) {
+    return { ok: false, error: auth.error, closedCount: 0, closedReferences: [], skipped: [] };
+  }
+
+  const uniqueIds = Array.from(new Set((input.ticketIds || []).filter(Boolean))).slice(0, 500);
+  if (uniqueIds.length === 0) {
+    return {
+      ok: false,
+      error: 'Select at least one resolved log to mark as closed.',
+      closedCount: 0,
+      closedReferences: [],
+      skipped: [],
+    };
+  }
+
+  const { profile } = auth.session;
+  const trimmedNote = input.note?.trim() || '';
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+
+  const updatedTickets: Ticket[] = [];
+  const createdLogs: TicketActivityLog[] = [];
+  const createdComments: TicketComment[] = [];
+  const closedReferences: string[] = [];
+  const skipped: { id: string; reference: string; reason: string }[] = [];
+
+  mutateDatabase((db) => {
+    const ticketById = new Map(db.tickets.map((t) => [t.id, t]));
+
+    for (const ticketId of uniqueIds) {
+      const ticket = ticketById.get(ticketId);
+      if (!ticket) {
+        skipped.push({ id: ticketId, reference: ticketId, reason: 'Ticket not found.' });
+        continue;
+      }
+
+      if (!canWorkTicket(auth.session, ticket)) {
+        skipped.push({
+          id: ticket.id,
+          reference: ticket.reference,
+          reason: 'Not authorized to close this log.',
+        });
+        continue;
+      }
+
+      const eligibility = getCloseEligibility(ticket, nowMs);
+      if (!eligibility.canClose) {
+        skipped.push({
+          id: ticket.id,
+          reference: ticket.reference,
+          reason: eligibility.label,
+        });
+        continue;
+      }
+
+      ticket.status = 'closed';
+      ticket.closed_at = nowIso;
+      ticket.updated_at = nowIso;
+      updatedTickets.push({ ...ticket });
+      closedReferences.push(ticket.reference);
+
+      const closeReasonText =
+        eligibility.reason === 'feedback_received'
+          ? 'requester feedback received'
+          : `${RESOLUTION_FEEDBACK_WINDOW_MINUTES}-minute feedback window elapsed`;
+
+      const logEntry: TicketActivityLog = {
+        id: generateUuid('act'),
+        ticket_id: ticket.id,
+        ticket_reference: ticket.reference,
+        actor_id: profile.id,
+        actor_name: profile.full_name,
+        actor_role: profile.role,
+        action: 'status_changed',
+        old_value: 'resolved',
+        new_value: 'closed',
+        description: trimmedNote
+          ? `Bulk closed log (${closeReasonText}) — "${trimmedNote}"`
+          : `Bulk closed log (${closeReasonText}).`,
+        created_at: nowIso,
+      };
+      db.ticket_activity_logs.unshift(logEntry);
+      createdLogs.push(logEntry);
+
+      if (trimmedNote) {
+        const comment: TicketComment = {
+          id: generateUuid('cmt'),
+          ticket_id: ticket.id,
+          author_id: profile.id,
+          author_name: profile.full_name,
+          author_role: profile.role,
+          author_designation: profile.job_title || undefined,
+          body: trimmedNote,
+          is_internal: false,
+          created_at: nowIso,
+        };
+        db.ticket_comments.push(comment);
+        createdComments.push(comment);
+      }
+    }
+
+    return { ok: true };
+  });
+
+  if (updatedTickets.length === 0) {
+    const firstReason = skipped[0]?.reason || 'No selected logs are eligible to be closed yet.';
+    return {
+      ok: false,
+      error: `No logs were closed. ${firstReason}`,
+      closedCount: 0,
+      closedReferences: [],
+      skipped,
+    };
+  }
+
+  try {
+    for (const ticket of updatedTickets) {
+      await syncTicketUpdateToSupabase(ticket.id, ticket);
+    }
+    for (const log of createdLogs) {
+      await syncActivityLogInsertToSupabase(log);
+    }
+    for (const comment of createdComments) {
+      await syncCommentInsertToSupabase(comment);
+    }
+  } catch (err) {
+    console.error('[Tickets Action] Supabase sync error in bulkCloseTicketsAction:', err);
+  }
+
+  return {
+    ok: true,
+    closedCount: updatedTickets.length,
+    closedReferences,
+    skipped,
+  };
 }

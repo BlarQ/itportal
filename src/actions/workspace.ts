@@ -8,6 +8,7 @@ import type {
   Department,
   ITPersonnel,
   NotificationItem,
+  Organization,
   Permission,
   Profile,
   Role,
@@ -27,6 +28,7 @@ export interface WorkspaceSnapshot {
   demoAccounts: Profile[];
   roles: Role[];
   permissions: Permission[];
+  organizations: Organization[];
   departments: Department[];
   categories: TicketCategory[];
   itPersonnel: ITPersonnel[];
@@ -84,6 +86,7 @@ export async function getWorkspaceSnapshotAction(): Promise<WorkspaceSnapshot> {
       demoAccounts: cleanProfiles.filter((p) => p.is_active),
       roles: db.roles,
       permissions: db.permissions,
+      organizations: db.organizations || [],
       departments: db.departments,
       categories: db.ticket_categories,
       itPersonnel: enrichedPersonnel,
@@ -125,6 +128,7 @@ export async function getWorkspaceSnapshotAction(): Promise<WorkspaceSnapshot> {
     demoAccounts: cleanProfiles.filter((p) => p.is_active),
     roles: db.roles,
     permissions: db.permissions,
+    organizations: db.organizations || [],
     departments: db.departments,
     categories: db.ticket_categories,
     itPersonnel: enrichedPersonnel,
