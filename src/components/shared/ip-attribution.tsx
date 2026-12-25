@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { Mail, Shield } from 'lucide-react';
 import {
   IP_AUTHOR_EMAIL,
+  IP_AUTHOR_LINKEDIN,
   IP_AUTHOR_MAILTO,
   IP_AUTHOR_NAME,
   IP_BENEFICIARY_SHORT,
@@ -38,9 +39,11 @@ export function IpAttribution({
         <p className="text-slate-300/90 font-normal">
           Built to support the {IP_BENEFICIARY_SHORT} team by{' '}
           <a
-            href={IP_AUTHOR_MAILTO}
-            className="text-white font-semibold hover:text-sky-300 transition-colors"
-            title={`Email ${IP_AUTHOR_NAME} (${IP_AUTHOR_EMAIL})`}
+            href={IP_AUTHOR_LINKEDIN}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-white font-semibold hover:text-sky-300 hover:underline underline-offset-2 transition-colors"
+            title={`View ${IP_AUTHOR_NAME} on LinkedIn`}
           >
             {IP_AUTHOR_NAME}
           </a>
@@ -78,9 +81,11 @@ export function IpAttribution({
           <span>
             Built to support the {IP_BENEFICIARY_SHORT} team by{' '}
             <a
-              href={IP_AUTHOR_MAILTO}
-              className="text-slate-200 font-semibold hover:text-sky-300 transition-colors"
-              title={`Email ${IP_AUTHOR_NAME}`}
+              href={IP_AUTHOR_LINKEDIN}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-200 font-semibold hover:text-sky-300 hover:underline underline-offset-2 transition-colors"
+              title={`View ${IP_AUTHOR_NAME} on LinkedIn`}
             >
               {IP_AUTHOR_NAME}
             </a>
@@ -124,9 +129,11 @@ export function IpAttribution({
         <span>
           Built to support the {IP_BENEFICIARY_SHORT} team by{' '}
           <a
-            href={IP_AUTHOR_MAILTO}
-            className="font-semibold text-slate-700 hover:text-[#0284c7] transition-colors"
-            title={`Email ${IP_AUTHOR_NAME}`}
+            href={IP_AUTHOR_LINKEDIN}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-slate-700 hover:text-[#0284c7] hover:underline underline-offset-2 transition-colors"
+            title={`View ${IP_AUTHOR_NAME} on LinkedIn`}
           >
             {IP_AUTHOR_NAME}
           </a>

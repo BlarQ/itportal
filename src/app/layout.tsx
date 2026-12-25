@@ -8,7 +8,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { WorkspaceProvider } from '@/components/providers/workspace-provider';
 import {
   IP_AUTHOR_EMAIL,
-  IP_AUTHOR_MAILTO,
+  IP_AUTHOR_LINKEDIN,
   IP_AUTHOR_NAME,
   IP_AUTHOR_WITH_EMAIL,
   IP_BENEFICIARY_LEGAL,
@@ -31,7 +31,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: `${IP_PRODUCT_NAME} — ${IP_BENEFICIARY_LEGAL}`,
   description: `Enterprise IT Service Desk, Incident Reporting & Registered IT Personnel Portal for ${IP_BENEFICIARY_LEGAL}. Designed and built by ${IP_AUTHOR_WITH_EMAIL} to support the IT team at JoeHan (not transferable to JoeHan; permitted for internal use only).`,
-  authors: [{ name: IP_AUTHOR_NAME, url: IP_AUTHOR_MAILTO }],
+  authors: [{ name: IP_AUTHOR_NAME, url: IP_AUTHOR_LINKEDIN }],
   creator: IP_AUTHOR_WITH_EMAIL,
   other: {
     copyright: getCopyrightLine(),

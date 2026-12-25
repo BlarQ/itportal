@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import {
   IP_AUTHOR_EMAIL,
+  IP_AUTHOR_LINKEDIN,
   IP_AUTHOR_MAILTO,
   IP_AUTHOR_NAME,
   IP_BENEFICIARY_LEGAL,
@@ -111,7 +112,15 @@ export default function LegalNoticePage() {
                 <span className="block text-xs uppercase tracking-wider text-sky-300 font-semibold">
                   Creator &amp; IP Owner
                 </span>
-                <span className="mt-1 block font-semibold text-white">{IP_AUTHOR_NAME}</span>
+                <a
+                  href={IP_AUTHOR_LINKEDIN}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-block font-semibold text-white hover:text-sky-300 hover:underline underline-offset-2 transition-colors"
+                  title={`View ${IP_AUTHOR_NAME} on LinkedIn`}
+                >
+                  {IP_AUTHOR_NAME}
+                </a>
                 <a
                   href={IP_AUTHOR_MAILTO}
                   className="mt-0.5 inline-flex items-center gap-1 text-xs text-sky-300 hover:text-sky-200 hover:underline break-all"
@@ -314,7 +323,17 @@ export default function LegalNoticePage() {
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
               For product inquiries, customization requests, written permissions, or formal
-              licensing discussions, please contact <strong>{IP_AUTHOR_NAME}</strong> directly:
+              licensing discussions, please contact{' '}
+              <a
+                href={IP_AUTHOR_LINKEDIN}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#0a192f] hover:text-[#0284c7] hover:underline underline-offset-2 transition-colors"
+                title={`View ${IP_AUTHOR_NAME} on LinkedIn`}
+              >
+                {IP_AUTHOR_NAME}
+              </a>{' '}
+              directly:
             </p>
             <div>
               <a
@@ -331,7 +350,17 @@ export default function LegalNoticePage() {
         {/* Bottom signature bar */}
         <div className="mt-6 text-center text-xs text-slate-500 space-y-1">
           <p className="font-semibold text-slate-700">
-            Built to support the {IP_BENEFICIARY_SHORT} team by {IP_AUTHOR_NAME} ·{' '}
+            Built to support the {IP_BENEFICIARY_SHORT} team by{' '}
+            <a
+              href={IP_AUTHOR_LINKEDIN}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-900 hover:text-[#0284c7] hover:underline underline-offset-2 transition-colors"
+              title={`View ${IP_AUTHOR_NAME} on LinkedIn`}
+            >
+              {IP_AUTHOR_NAME}
+            </a>{' '}
+            ·{' '}
             <a
               href={IP_AUTHOR_MAILTO}
               className="text-[#0284c7] hover:text-[#0f2d59] hover:underline"

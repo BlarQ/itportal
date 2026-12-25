@@ -10,6 +10,7 @@
 export const IP_AUTHOR_NAME = 'Adedamola Ogunlala' as const;
 export const IP_AUTHOR_EMAIL = 'collinsogunlala@gmail.com' as const;
 export const IP_AUTHOR_MAILTO = `mailto:${IP_AUTHOR_EMAIL}` as const;
+export const IP_AUTHOR_LINKEDIN = 'https://www.linkedin.com/in/adedamolaogunlala' as const;
 export const IP_AUTHOR_WITH_EMAIL = `${IP_AUTHOR_NAME} (${IP_AUTHOR_EMAIL})` as const;
 export const IP_BENEFICIARY_SHORT = 'JoeHan' as const;
 export const IP_BENEFICIARY_LEGAL = 'JoeHan Network Marketing LTD' as const;

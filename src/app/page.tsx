@@ -35,6 +35,7 @@ import { CustomSelect } from '@/components/shared/custom-select';
 import { StatusBadge } from '@/components/shared/badges';
 import { PublicTicketFeedbackCard } from '@/components/public/public-ticket-feedback-card';
 import { DEFAULT_HELP_DESK_CONFIG, splitHotlineNumbers } from '@/lib/help-desk';
+import { IP_AUTHOR_LINKEDIN, IP_AUTHOR_NAME } from '@/lib/ip-notice';
 import type { PublicSubmissionReceipt } from '@/lib/services/public-tickets';
 import type { HelpDeskConfig, PublicTicketView, PublicPersonnelOption } from '@/types';
 
@@ -845,62 +846,75 @@ export default function LandingPage() {
             {/* TAB 3: HELP */}
             {activeTab === 'help' && (
               <div className="space-y-3 py-1 text-xs">
-                  <h3 className="text-sm font-semibold text-[#0a192f]">{helpDesk.title}</h3>
-                  <p className="text-slate-600 text-xs">{helpDesk.subtitle}</p>
-                  <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-0.5">
-                    {helpDesk.contacts.map((contact) => {
-                      const phoneNumbers = splitHotlineNumbers(contact.hotline);
-                      return (
-                        <div
-                          key={contact.id}
-                          className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1 text-xs"
-                        >
-                          <p className="font-semibold text-slate-800">
-                            Name:{' '}
+                <h3 className="text-sm font-semibold text-[#0a192f]">{helpDesk.title}</h3>
+                <p className="text-slate-600 text-xs">{helpDesk.subtitle}</p>
+                <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-0.5">
+                  {helpDesk.contacts.map((contact) => {
+                    const phoneNumbers = splitHotlineNumbers(contact.hotline);
+                    return (
+                      <div
+                        key={contact.id}
+                        className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1 text-xs"
+                      >
+                        <p className="font-semibold text-slate-800">
+                          Name:{' '}
+                          {contact.name.trim().toLowerCase() ===
+                            IP_AUTHOR_NAME.toLowerCase() ? (
+                            <a
+                              href={IP_AUTHOR_LINKEDIN}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-semibold text-[#0a192f] hover:text-[#0284c7] hover:underline underline-offset-2 transition-colors"
+                              title={`View ${contact.name} on LinkedIn`}
+                            >
+                              {contact.name}
+                            </a>
+                          ) : (
                             <span className="font-semibold text-[#0a192f]">{contact.name}</span>
+                          )}
+                        </p>
+                        {contact.position && (
+                          <p className="font-semibold text-slate-800">
+                            Position:{' '}
+                            <span className="font-normal text-slate-700">
+                              {contact.position}
+                            </span>
                           </p>
-                          {contact.position && (
-                            <p className="font-semibold text-slate-800">
-                              Position:{' '}
-                              <span className="font-normal text-slate-700">
-                                {contact.position}
-                              </span>
-                            </p>
-                          )}
-                          {phoneNumbers.length > 0 && (
-                            <p className="font-semibold text-slate-800">
-                              Hotline:{' '}
-                              <span className="font-mono text-[#0284c7]">
-                                {phoneNumbers.map((num, idx) => (
-                                  <React.Fragment key={`${contact.id}-tel-${idx}`}>
-                                    {idx > 0 && <span className="text-slate-400"> / </span>}
-                                    <a href={num.telHref} className="hover:underline">
-                                      {num.display}
-                                    </a>
-                                  </React.Fragment>
-                                ))}
-                              </span>
-                            </p>
-                          )}
-                          {contact.email && (
-                            <p className="font-semibold text-slate-800">
-                              Email:{' '}
-                              <a
-                                href={`mailto:${contact.email}`}
-                                className="text-[#0284c7] hover:underline break-all"
-                              >
-                                {contact.email}
-                              </a>
-                            </p>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
+                        )}
+                        {phoneNumbers.length > 0 && (
+                          <p className="font-semibold text-slate-800">
+                            Hotline:{' '}
+                            <span className="font-mono text-[#0284c7]">
+                              {phoneNumbers.map((num, idx) => (
+                                <React.Fragment key={`${contact.id}-tel-${idx}`}>
+                                  {idx > 0 && <span className="text-slate-400"> / </span>}
+                                  <a href={num.telHref} className="hover:underline">
+                                    {num.display}
+                                  </a>
+                                </React.Fragment>
+                              ))}
+                            </span>
+                          </p>
+                        )}
+                        {contact.email && (
+                          <p className="font-semibold text-slate-800">
+                            Email:{' '}
+                            <a
+                              href={`mailto:${contact.email}`}
+                              className="text-[#0284c7] hover:underline break-all"
+                            >
+                              {contact.email}
+                            </a>
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-                )}
               </div>
+            )}
           </div>
+        </div>
       </main>
 
       {/* Strategic Attribution & IP Footer */}

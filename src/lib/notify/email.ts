@@ -8,6 +8,7 @@ import type { Ticket } from '@/types';
 import { ORGANIZATION_NAME, PORTAL_TITLE } from '@/lib/constants';
 import {
   IP_AUTHOR_EMAIL,
+  IP_AUTHOR_LINKEDIN,
   IP_AUTHOR_MAILTO,
   IP_AUTHOR_NAME,
   IP_BENEFICIARY_SHORT,
@@ -355,7 +356,7 @@ function buildBrandedHtmlEmail(options: {
                 This is an automated system notification. For assistance, visit the IT Support Desk or contact your system administrator.
               </p>
               <p style="margin:0;font-size:12px;color:#64748b;">
-                Built to support the ${escapeHtml(IP_BENEFICIARY_SHORT)} team by ${escapeHtml(IP_AUTHOR_NAME)} (<a href="${escapeHtml(IP_AUTHOR_MAILTO)}" style="color:#0284c7;text-decoration:none;">${escapeHtml(IP_AUTHOR_EMAIL)}</a>) · ${escapeHtml(getCopyrightLine())}
+                Built to support the ${escapeHtml(IP_BENEFICIARY_SHORT)} team by <a href="${escapeHtml(IP_AUTHOR_LINKEDIN)}" target="_blank" rel="noopener noreferrer" style="color:#0f172a;font-weight:600;text-decoration:none;">${escapeHtml(IP_AUTHOR_NAME)}</a> (<a href="${escapeHtml(IP_AUTHOR_MAILTO)}" style="color:#0284c7;text-decoration:none;">${escapeHtml(IP_AUTHOR_EMAIL)}</a>) · ${escapeHtml(getCopyrightLine())}
               </p>
             </td>
           </tr>

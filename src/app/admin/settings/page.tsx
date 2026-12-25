@@ -28,6 +28,7 @@ import {
 } from '@/lib/help-desk';
 import {
   IP_AUTHOR_EMAIL,
+  IP_AUTHOR_LINKEDIN,
   IP_AUTHOR_MAILTO,
   IP_AUTHOR_NAME,
   IP_BENEFICIARY_LEGAL,
@@ -531,7 +532,15 @@ export default function AdminSystemSettingsPage() {
               <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Author &amp; IP Holder
               </span>
-              <span className="mt-0.5 block font-semibold text-slate-900">{IP_AUTHOR_NAME}</span>
+              <a
+                href={IP_AUTHOR_LINKEDIN}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-0.5 inline-block font-semibold text-slate-900 hover:text-[#0284c7] hover:underline underline-offset-2 transition-colors"
+                title={`View ${IP_AUTHOR_NAME} on LinkedIn`}
+              >
+                {IP_AUTHOR_NAME}
+              </a>
               <a
                 href={IP_AUTHOR_MAILTO}
                 className="mt-1 inline-flex items-center gap-1 text-xs font-normal text-[#0284c7] hover:text-[#0f2d59] hover:underline break-all"
